@@ -1,0 +1,123 @@
+{
+ "session": "market/sessions/2026-11-30_weekly",
+ "collected": "2026-11-30",
+ "markets": [
+  "japan",
+  "us"
+ ],
+ "mode": "update",
+ "tasks": [
+  {
+   "type": "summarize-doc",
+   "docs": [
+    {
+     "market": "japan",
+     "title": "月例経済報告（2026-11-24）",
+     "doc_key": "monthly-report-2026-11-24",
+     "output": "market/policy/japan/raw/2026-11-30_monthly-report-2026-11-24.md",
+     "inputs": [
+      "market/policy/japan/sources/2026-11-30/main.pdf.excerpt.txt",
+      "market/policy/japan/raw/2026-10-29_monthly-report-2026-10-27.md"
+     ],
+     "template": ".ai/templates/collect-market-info/raw/policy-doc.md"
+    },
+    {
+     "market": "us",
+     "title": "ベージュブック（Beige Book）（2026-11-01）",
+     "doc_key": "beige-book-2026-11-01",
+     "output": "market/policy/us/raw/2026-11-30_beige-book-2026-11-01.md",
+     "inputs": [
+      "market/policy/us/sources/2026-11-30/beigebook202611-summary.htm.excerpt.txt",
+      "market/policy/us/raw/2026-10-19_beige-book-2026-10-01.md"
+     ],
+     "template": ".ai/templates/collect-market-info/raw/monetary-doc.md"
+    }
+   ],
+   "allowed_files": [
+    "market/policy/japan/raw/2026-11-30_monthly-report-2026-11-24.md",
+    "market/policy/us/raw/2026-11-30_beige-book-2026-11-01.md"
+   ],
+   "id": "T01"
+  },
+  {
+   "type": "search-calendar",
+   "market": "japan",
+   "title": "政治・イベント日程（日本）",
+   "output": "market/sessions/2026-11-30_weekly/raw/calendar-japan.md",
+   "inputs": [],
+   "max_searches": 12,
+   "template": ".ai/templates/collect-market-info/raw/calendar.md",
+   "allowed_files": [
+    "market/sessions/2026-11-30_weekly/raw/calendar-japan.md"
+   ],
+   "id": "T02"
+  },
+  {
+   "type": "search-calendar",
+   "market": "us",
+   "title": "政治・イベント日程（米国）",
+   "output": "market/sessions/2026-11-30_weekly/raw/calendar-us.md",
+   "inputs": [],
+   "max_searches": 12,
+   "template": ".ai/templates/collect-market-info/raw/calendar.md",
+   "allowed_files": [
+    "market/sessions/2026-11-30_weekly/raw/calendar-us.md"
+   ],
+   "id": "T03"
+  }
+ ],
+ "new_docs": [
+  {
+   "doc_key": "monthly-report-2026-11-24",
+   "watch_key": "monthly-report",
+   "layer": "D",
+   "title": "月例経済報告（2026-11-24）",
+   "published": "2026-11-24",
+   "url": "https://www5.cao.go.jp/keizai3/getsurei/2026/1124getsurei/main.pdf",
+   "page_url": "",
+   "raw_path": "market/policy/japan/raw/2026-11-30_monthly-report-2026-11-24.md",
+   "collected": "2026-11-30",
+   "status": "pending",
+   "market": "japan"
+  },
+  {
+   "doc_key": "presidential-actions-2026-11-25",
+   "watch_key": "presidential-actions",
+   "layer": "A",
+   "title": "Thanksgiving Day, 2026",
+   "published": "2026-11-25",
+   "url": "https://www.whitehouse.gov/presidential-actions/2026/11/thanksgiving-day-2026/",
+   "page_url": "",
+   "raw_path": "market/policy/us/raw/2026-11-30_presidential-actions.md",
+   "collected": "2026-11-30",
+   "status": "listed",
+   "market": "us"
+  },
+  {
+   "doc_key": "presidential-actions-2026-11-23",
+   "watch_key": "presidential-actions",
+   "layer": "A",
+   "title": "Expeditious Enforcement of Capital Sentences and the Pursuit of Justice for Victims of Heinous Crimes",
+   "published": "2026-11-23",
+   "url": "https://www.whitehouse.gov/presidential-actions/2026/11/expeditious-enforcement-of-capital-sentences-and-the-pursuit-of-justice-for-victims-of-heinous-crimes/",
+   "page_url": "",
+   "raw_path": "market/policy/us/raw/2026-11-30_presidential-actions.md",
+   "collected": "2026-11-30",
+   "status": "listed",
+   "market": "us"
+  },
+  {
+   "doc_key": "beige-book-2026-11-01",
+   "watch_key": "beige-book",
+   "layer": "C",
+   "title": "ベージュブック（Beige Book）（2026-11-01）",
+   "published": "2026-11-01",
+   "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202611-summary.htm",
+   "page_url": "",
+   "raw_path": "market/policy/us/raw/2026-11-30_beige-book-2026-11-01.md",
+   "collected": "2026-11-30",
+   "status": "pending",
+   "market": "us"
+  }
+ ]
+}
