@@ -2,7 +2,7 @@
  "rules_version": 4,
  "company": "3798_uls-group",
  "name": "ULSグループ（3798）",
- "date": "2026-11-26",
+ "date": "2026-11-30",
  "market": "日本",
  "horizons": {
   "short": {
@@ -43,8 +43,8 @@
   "note": "割安だが理由あり（キャッシュフロー）"
  },
  "price": {
-  "value": 456.0,
-  "date": "2026-11-24",
+  "value": 473.0,
+  "date": "2026-11-27",
   "currency": "円"
  },
  "legends": {
@@ -67,10 +67,10 @@
  },
  "price_range": {
   "source": "prices",
-  "current": 456.0,
+  "current": 473.0,
   "first": "2016-10-24",
-  "last": "2026-11-24",
-  "position_52w": 2.3
+  "last": "2026-11-27",
+  "position_52w": 8.8
  },
  "analyses": {
   "five_forces": {
@@ -110,16 +110,16 @@
    "verdict": "懸念"
   },
   "valuation": {
-   "date": "2026-11-26",
+   "date": "2026-11-30",
    "verdict": "割安"
   }
  },
- "outlook": "market/report/2026-11-23_outlook.md",
+ "outlook": "market/report/2026-11-30_outlook.md",
  "review": "2027年3月期 第3四半期決算の発表（日付は IR カレンダーで要確認）",
  "warnings": [
   "自動チェック（読みにくい書き方。レポートには出さない）: 2重の括弧が 1 か所（例: （良好の条件を満たさない））"
  ],
  "used_existing": [],
- "md": "companies/3798_uls-group/reports/2026-11-26_company-report.md",
- "html": "companies/3798_uls-group/reports/2026-11-26_company-report.html"
+ "md": "companies/3798_uls-group/reports/2026-11-30_company-report.md",
+ "html": "companies/3798_uls-group/reports/2026-11-30_company-report.html"
 }
