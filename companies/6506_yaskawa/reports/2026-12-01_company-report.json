@@ -2,7 +2,7 @@
  "rules_version": 4,
  "company": "6506_yaskawa",
  "name": "安川電機（6506）",
- "date": "2026-11-26",
+ "date": "2026-12-01",
  "market": "日本",
  "horizons": {
   "short": {
@@ -43,8 +43,8 @@
   "note": ""
  },
  "price": {
-  "value": 3446.0,
-  "date": "2026-11-24",
+  "value": 3380.0,
+  "date": "2026-11-27",
   "currency": "円"
  },
  "legends": {
@@ -67,10 +67,10 @@
  },
  "price_range": {
   "source": "prices",
-  "current": 3446.0,
+  "current": 3380.0,
   "first": "2016-10-24",
-  "last": "2026-11-24",
-  "position_52w": 5.9
+  "last": "2026-11-27",
+  "position_52w": 4.5
  },
  "analyses": {
   "five_forces": {
@@ -110,16 +110,16 @@
    "verdict": "普通"
   },
   "valuation": {
-   "date": "2026-11-26",
+   "date": "2026-11-30",
    "verdict": "妥当"
   }
  },
- "outlook": "market/report/2026-11-23_outlook.md",
+ "outlook": "market/report/2026-11-30_outlook.md",
  "review": "次回決算発表予定日: 未告知（第3四半期は例年1月上旬〜中旬。2026-01-09、2025-01-10）",
  "warnings": [
   "自動チェック（読みにくい書き方。レポートには出さない）: 2重の括弧が 1 か所（例: （良好の条件を満たさない））"
  ],
  "used_existing": [],
- "md": "companies/6506_yaskawa/reports/2026-11-26_company-report.md",
- "html": "companies/6506_yaskawa/reports/2026-11-26_company-report.html"
+ "md": "companies/6506_yaskawa/reports/2026-12-01_company-report.md",
+ "html": "companies/6506_yaskawa/reports/2026-12-01_company-report.html"
 }
