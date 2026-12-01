@@ -9,7 +9,9 @@ dividends. A Japanese ticker (4 characters, digits first) is fetched as {code}.T
 Writes companies/{ticker}_{name}/data/prices.csv (date,open,high,low,close,adj_close,volume,retrieved): the
 rows fetched today replace the stored ones from the oldest fetched date on; when a split happened after the
 stored rows were retrieved, the stored rows are dropped (they are on the old basis). The bar of a session that is
-still open is not stored (its close is a live price). stdout is one JSON line. Exit 1 on failure.
+still open is not stored (its close is a live price). Between a session's close and the next open the source leaves
+that day's close null in the bars and gives it only in meta; that close is taken from meta, so a run at night or
+before the open has the previous trading day's close. stdout is one JSON line. Exit 1 on failure.
 """
 from __future__ import annotations
 
@@ -62,9 +64,26 @@ def _live_day(meta: dict, now: int | None) -> str | None:
     return _day(start, int(meta.get("gmtoffset") or 0))
 
 
+def _closed_day_quote(meta: dict, live_day: str | None) -> tuple[str, dict] | None:
+    """(day, close/high/low/volume) of the last regular session from meta, when that session is over.
+
+    Between a session's close and the next open, the chart API returns that day's bar with close null and puts the
+    closing price only in meta (regularMarketPrice); the bar is filled in after the next session opens (Tokyo:
+    09:00 JST the next trading day). Without this, a run before the next open misses the previous close."""
+    price, ts = meta.get("regularMarketPrice"), meta.get("regularMarketTime")
+    if price is None or ts is None:
+        return None
+    day = _day(ts, int(meta.get("gmtoffset") or 0))
+    if day == live_day:  # the session is still open: regularMarketPrice is a live price
+        return None
+    return day, {"close": price, "high": meta.get("regularMarketDayHigh"), "low": meta.get("regularMarketDayLow"),
+                 "volume": meta.get("regularMarketVolume")}
+
+
 def parse_chart(payload: dict, retrieved: str, now: int | None = None) -> tuple[list[dict], dict]:
     """(rows oldest first, meta) from a chart API response; bars without a close and the bar of a session still
-    open at `now` (epoch seconds) are dropped."""
+    open at `now` (epoch seconds) are dropped, except the bar of the last session that is over, whose close null
+    is filled from meta (see _closed_day_quote; its adj_close is the close: no later dividend adjusts it yet)."""
     chart = payload.get("chart") or {}
     if chart.get("error") or not chart.get("result"):
         raise ProviderError(f"Yahoo chart API: {(chart.get('error') or {}).get('description', 'no result')}")
@@ -74,18 +93,24 @@ def parse_chart(payload: dict, retrieved: str, now: int | None = None) -> tuple[
     indicators = result.get("indicators") or {}
     quote = (indicators.get("quote") or [{}])[0]
     adj = (indicators.get("adjclose") or [{}])[0].get("adjclose")
+    live = _live_day(meta, now)
+    closed = _closed_day_quote(meta, live)
     rows: dict[str, dict] = {}
     for i, ts in enumerate(result.get("timestamp") or []):
-        close = _at(quote.get("close"), i)
+        day = _day(ts, offset)  # a later bar of the same day wins
+        close, adj_close = _at(quote.get("close"), i), _at(adj, i)
+        high, low, volume = _at(quote.get("high"), i), _at(quote.get("low"), i), _at(quote.get("volume"), i)
+        if close is None and closed and closed[0] == day:
+            fill = closed[1]
+            close, adj_close = fill["close"], adj_close if adj_close is not None else fill["close"]
+            high, low = high or fill["high"], low or fill["low"]
+            volume = volume if volume is not None else fill["volume"]
         if close is None:
             continue
-        day = _day(ts, offset)  # a later bar of the same day wins
         rows[day] = {"date": day, "open": _number(_at(quote.get("open"), i)),
-                     "high": _number(_at(quote.get("high"), i) or close),
-                     "low": _number(_at(quote.get("low"), i) or close), "close": _number(close),
-                     "adj_close": _number(_at(adj, i)), "volume": _number(_at(quote.get("volume"), i)),
-                     "retrieved": retrieved}
-    rows.pop(_live_day(meta, now) or "", None)
+                     "high": _number(high or close), "low": _number(low or close), "close": _number(close),
+                     "adj_close": _number(adj_close), "volume": _number(volume), "retrieved": retrieved}
+    rows.pop(live or "", None)
     splits = sorted(((result.get("events") or {}).get("splits") or {}).values(), key=lambda s: s.get("date", 0))
     info = {"currency": meta.get("currency"), "exchange": meta.get("exchangeName"),
             "splits": [{"date": _day(s["date"], offset), "ratio": s.get("splitRatio")} for s in splits

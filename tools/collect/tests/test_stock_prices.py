@@ -65,6 +65,38 @@ def test_parse_chart_drops_the_open_session_and_null_splits():
     assert rows[-1]["date"] == "2025-10-29"
 
 
+def _after_close_payload() -> dict:
+    """The last bar (2025-10-29) after its close: close null in the bars, the closing price only in meta."""
+    payload = _payload([100, 101, None])
+    result = payload["chart"]["result"][0]
+    result["indicators"]["quote"][0]["volume"][2] = 3000
+    result["meta"].update({"regularMarketPrice": 103, "regularMarketTime": T0 + 2 * DAY + 23400,
+                           "regularMarketDayHigh": 104, "regularMarketDayLow": 99, "regularMarketVolume": 5000,
+                           "currentTradingPeriod": {"regular": {"start": T0 + 2 * DAY,
+                                                                "end": T0 + 2 * DAY + 23400}}})
+    return payload
+
+
+def test_parse_chart_fills_the_closed_session_from_meta():
+    # 00:30 JST the next day: the session of 2025-10-29 is over, its close is only in meta
+    rows, _ = SP.parse_chart(_after_close_payload(), "2025-10-30", now=T0 + 3 * DAY - 30600)
+    assert [r["date"] for r in rows] == ["2025-10-27", "2025-10-28", "2025-10-29"]
+    assert rows[-1] == {"date": "2025-10-29", "open": "", "high": "104", "low": "99", "close": "103",
+                        "adj_close": "103", "volume": "3000", "retrieved": "2025-10-30"}
+
+
+def test_parse_chart_does_not_fill_a_session_still_open():
+    rows, _ = SP.parse_chart(_after_close_payload(), "2025-10-29", now=T0 + 2 * DAY + 3600)
+    assert rows[-1]["date"] == "2025-10-28"
+
+
+def test_parse_chart_fills_only_the_day_of_meta():
+    payload = _after_close_payload()
+    payload["chart"]["result"][0]["meta"]["regularMarketTime"] = T0 + DAY + 23400  # meta is of 2025-10-28
+    rows, _ = SP.parse_chart(payload, "2025-10-30", now=T0 + 3 * DAY)
+    assert rows[-1] == {**rows[-1], "date": "2025-10-28", "close": "101"}
+
+
 def test_merge_drops_stored_rows_after_a_split():
     stored = [{"date": "2020-01-06", "close": "1000", "retrieved": "2025-01-10"}]
     fetched = [{"date": "2021-01-04", "close": "100"}]
