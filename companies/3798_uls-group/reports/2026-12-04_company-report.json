@@ -2,7 +2,7 @@
  "rules_version": 4,
  "company": "3798_uls-group",
  "name": "ULSグループ（3798）",
- "date": "2026-12-01",
+ "date": "2026-12-04",
  "market": "日本",
  "horizons": {
   "short": {
@@ -15,8 +15,8 @@
   "mid": {
    "verdict": "ウォッチ",
    "provisional": null,
-   "why": "重み付けの点数 +0.21（+0.25 以上 投資検討、-0.25 以下 見送り。投資検討の境目（+0.25）まであと 0.04 点）。プラス: 株価の割安さ（STEP 3）・安全性／マイナス: キャッシュフロー・株価のテクニカル（13・26・52週線・勢い・位置）",
-   "score": 0.208,
+   "why": "重み付けの点数 +0.23（+0.25 以上 投資検討、-0.25 以下 見送り。投資検討の境目（+0.25）まであと 0.02 点）。プラス: 株価の割安さ（STEP 3）・安全性／マイナス: キャッシュフロー",
+   "score": 0.225,
    "coverage": 1.0
   },
   "long": {
@@ -43,18 +43,18 @@
   "note": "割安だが理由あり（キャッシュフロー）"
  },
  "price": {
-  "value": 473.0,
-  "date": "2026-11-27",
+  "value": 484.0,
+  "date": "2026-12-03",
   "currency": "円"
  },
  "legends": {
   "buffett": "避ける",
   "soros": "保留",
-  "rogers": "好む"
+  "rogers": "保留"
  },
  "technical": {
   "state": "下降トレンド",
-  "score": -0.167
+  "score": 0.0
  },
  "projection": {
   "ok": true,
@@ -67,10 +67,10 @@
  },
  "price_range": {
   "source": "prices",
-  "current": 473.0,
+  "current": 484.0,
   "first": "2016-10-24",
-  "last": "2026-11-27",
-  "position_52w": 8.8
+  "last": "2026-12-03",
+  "position_52w": 13.1
  },
  "analyses": {
   "five_forces": {
@@ -110,17 +110,16 @@
    "verdict": "懸念"
   },
   "valuation": {
-   "date": "2026-11-30",
+   "date": "2026-12-04",
    "verdict": "割安"
   }
  },
  "outlook": "market/report/2026-11-30_outlook.md",
  "review": "2027年3月期 第3四半期決算の発表（日付は IR カレンダーで要確認）",
  "warnings": [
-  "6.2 が 305 字（目安 300 字以内）",
   "自動チェック（読みにくい書き方。レポートには出さない）: 2重の括弧が 1 か所（例: （良好の条件を満たさない））"
  ],
  "used_existing": [],
- "md": "companies/3798_uls-group/reports/2026-12-01_company-report.md",
- "html": "companies/3798_uls-group/reports/2026-12-01_company-report.html"
+ "md": "companies/3798_uls-group/reports/2026-12-04_company-report.md",
+ "html": "companies/3798_uls-group/reports/2026-12-04_company-report.html"
 }
