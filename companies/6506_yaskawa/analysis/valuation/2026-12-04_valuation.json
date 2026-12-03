@@ -1,25 +1,25 @@
 {
  "company": "6506_yaskawa",
  "name": "安川電機（6506）",
- "date": "2026-11-30",
- "valid_until": "2026-12-07",
+ "date": "2026-12-04",
+ "valid_until": "2026-12-11",
  "verdict": "妥当",
  "verdict_reason": "4 指標の平均点 +0.25（+0.5 以上で割安、−0.5 以下で割高）。ネットキャッシュ比率（妥当）は割高にならない指標のため参考",
  "conservative": [],
  "price": {
-  "value": 3380.0,
-  "date": "2026-11-27",
+  "value": 3893.0,
+  "date": "2026-12-03",
   "currency": "円"
  },
  "ncr": {
   "rating": "妥当",
-  "sentence": "ネットキャッシュ比率 0.25倍: 資産ベースのネットキャッシュ 216,065（流動資産 471,517 ＋ 投資有価証券 90,424 × 0.7 − 負債合計 318,749） ÷ 時価総額 876,905。1倍以上で割安、0〜1倍で妥当 → 妥当",
-  "value": 0.2464,
+  "sentence": "ネットキャッシュ比率 0.21倍: 資産ベースのネットキャッシュ 216,065（流動資産 471,517 ＋ 投資有価証券 90,424 × 0.7 − 負債合計 318,749） ÷ 時価総額 1,009,997。1倍以上で割安、0〜1倍で妥当 → 妥当",
+  "value": 0.2139,
   "asset_net_cash": 216064.8
  },
  "per": {
   "rating": "妥当",
-  "sentence": "実績PER 24.9倍: 過去レンジ 割安圏 × 同業比較 妥当圏 → 割安（成長性分析で会社計画を「割り引いて扱う」ため実績PER も判定し、割高寄りの実績PERを採る（予想 割安 / 実績 割安））。業態の目安（優良顧客型 15倍以下）で割高圏。2軸の判定（割安）と逆のため妥当",
+  "sentence": "実績PER 28.7倍: 過去レンジ 妥当圏 × 同業比較 妥当圏 → 妥当（成長性分析で会社計画を「割り引いて扱う」ため実績PER も判定し、割高寄りの実績PERを採る（予想 妥当 / 実績 妥当））。業態の目安（優良顧客型 15倍以下）で割高圏",
   "used": "実績PER",
   "guide": {
    "type": "優良顧客型",
@@ -27,29 +27,29 @@
    "basis": "売上の10%以上の販売先なし（特定の顧客に依存しない）",
    "zone": "割高"
   },
-  "per_actual": 24.8749,
-  "per_forecast": 18.4588,
+  "per_actual": 28.6503,
+  "per_forecast": 21.2604,
   "discount": true,
   "na": null,
   "rule": {
-   "rating": "割安",
-   "basis": "過去レンジ 割安圏 × 同業比較 妥当圏 → 割安",
+   "rating": "妥当",
+   "basis": "過去レンジ 妥当圏 × 同業比較 妥当圏 → 妥当",
    "single_axis": false,
    "axis1": {
-    "zone": "割安",
-    "position": 30,
+    "zone": "妥当",
+    "position": 46,
     "low": 17.63,
     "high": 41.85,
-    "basis": "現在 24.9倍、2022-02〜2026-02 の 5 期のレンジ 17.6〜41.9倍で位置 30%（割安圏）"
+    "basis": "現在 28.7倍、2022-02〜2026-02 の 5 期のレンジ 17.6〜41.9倍で位置 46%（妥当圏）"
    },
    "axis2": {
     "zone": "妥当",
     "raw_zone": "妥当",
-    "median": 23.5893,
-    "diff": 0.0545,
+    "median": 25.7072,
+    "diff": 0.1145,
     "count": 3,
     "explained": false,
-    "basis": "同業 3 社の中央値 23.6倍に対して +5%（妥当圏）"
+    "basis": "同業 3 社の中央値 25.7倍に対して +11%（妥当圏）"
    }
   },
   "eps": {
@@ -64,8 +64,8 @@
  },
  "pbr": {
   "rating": "割安",
-  "sentence": "PBR 1.81倍: 手順2（適正PBR）で判定。適正PBR 2.92倍（予想ROE 9.8%（予想EPS ÷ BPS）× 平均PER 29.8倍（有報の期末PER 5 期の平均））に対して現在 1.81倍で -38%（割安）",
-  "pbr": 1.813,
+  "sentence": "PBR 2.09倍: 手順2（適正PBR）で判定。適正PBR 2.92倍（予想ROE 9.8%（予想EPS ÷ BPS）× 平均PER 29.8倍（有報の期末PER 5 期の平均））に対して現在 2.09倍で -29%（割安）",
+  "pbr": 2.0882,
   "before_trap": "割安",
   "rule": {
    "rating": "割安",
@@ -73,19 +73,19 @@
    "single_axis": false,
    "axis1": {
     "zone": "割安",
-    "position": 10,
+    "position": 17,
     "low": 1.38,
     "high": 5.51,
-    "basis": "現在 1.8倍、2022-02〜2026-02 の 5 期のレンジ 1.4〜5.5倍で位置 10%（割安圏）"
+    "basis": "現在 2.1倍、2022-02〜2026-02 の 5 期のレンジ 1.4〜5.5倍で位置 17%（割安圏）"
    },
    "axis2": {
     "zone": "妥当",
     "raw_zone": "妥当",
-    "median": 2.039,
-    "diff": -0.1109,
+    "median": 2.2221,
+    "diff": -0.0603,
     "count": 3,
     "explained": false,
-    "basis": "同業 3 社の中央値 2.0倍に対して -11%（妥当圏）"
+    "basis": "同業 3 社の中央値 2.2倍に対して -6%（妥当圏）"
    }
   },
   "fair": {
@@ -94,7 +94,7 @@
    "roe_basis": "予想EPS ÷ BPS",
    "average_per": 29.762,
    "average_basis": "有報の期末PER 5 期の平均",
-   "diff": -0.3798,
+   "diff": -0.2857,
    "rating": "割安"
   },
   "trap": {
@@ -107,7 +107,7 @@
  },
  "peg": {
   "rating": "割高",
-  "sentence": "PEG（標準）2.30倍 = PER 24.9倍 ÷ 成長率 10.8%（割高）。悲観ケース 4.61倍で2倍超（安全域なし）。成長率の候補が2つだけ（過去の EPS CAGR（成長性分析）・会社計画（予想EPS ÷ 実績EPS − 1））で、標準ケースはその最小",
+  "sentence": "PEG（標準）2.65倍 = PER 28.7倍 ÷ 成長率 10.8%（割高）。悲観ケース 5.31倍で2倍超（安全域なし）。成長率の候補が2つだけ（過去の EPS CAGR（成長性分析）・会社計画（予想EPS ÷ 実績EPS − 1））で、標準ケースはその最小",
   "na": null,
   "margin": false,
   "candidates": [
@@ -126,34 +126,34 @@
    "optimistic": 34.7586
   },
   "peg": {
-   "standard": 2.3032,
-   "pessimistic": 4.6065,
-   "optimistic": 0.7156
+   "standard": 2.6528,
+   "pessimistic": 5.3056,
+   "optimistic": 0.8243
   }
  },
  "ev": {
   "rating": "割安",
-  "sentence": "EV/EBITDA 13.9倍: 過去レンジ 割安圏 × 同業比較 妥当圏 → 割安（過去レンジは算出値）。株式数が未確定のため上限（266,690,497株）でも計算: 14.2倍で割安（判定は同じ）。EV に リース負債 +14,822・非支配持分 +10,073・短期投資 −3,162 を含む（同業の EV は含まない）",
-  "value": 13.8533,
+  "sentence": "EV/EBITDA 15.8倍: 過去レンジ 割安圏 × 同業比較 妥当圏 → 割安（過去レンジは算出値）。株式数が未確定のため上限（266,690,497株）でも計算: 16.2倍で妥当（判定が変わる）。EV に リース負債 +14,822・非支配持分 +10,073・短期投資 −3,162 を含む（同業の EV は含まない）",
+  "value": 15.7994,
   "rule": {
    "rating": "割安",
    "basis": "過去レンジ 割安圏 × 同業比較 妥当圏 → 割安",
    "single_axis": false,
    "axis1": {
     "zone": "割安",
-    "position": 20,
+    "position": 33,
     "low": 10.8216,
     "high": 26.0368,
-    "basis": "現在 13.9倍、2022-02〜2026-02 の 5 期のレンジ 10.8〜26.0倍で位置 20%（割安圏）"
+    "basis": "現在 15.8倍、2022-02〜2026-02 の 5 期のレンジ 10.8〜26.0倍で位置 33%（割安圏）"
    },
    "axis2": {
     "zone": "妥当",
     "raw_zone": "妥当",
-    "median": 13.8061,
-    "diff": 0.0034,
+    "median": 15.0952,
+    "diff": 0.0467,
     "count": 3,
     "explained": false,
-    "basis": "同業 3 社の中央値 13.8倍に対して +0%（妥当圏）"
+    "basis": "同業 3 社の中央値 15.1倍に対して +5%（妥当圏）"
    }
   },
   "year": "2026-02",
@@ -162,9 +162,9 @@
   "operating_income": 47307.0,
   "depreciation": 21084.0,
   "ebitda": 68391.0,
-  "ev": 947444.003,
+  "ev": 1080536.3895,
   "net_cash": -70539.0,
-  "market_cap": 876905.003,
+  "market_cap": 1009997.3895,
   "history": [
    {
     "year": "2022-02",
@@ -200,10 +200,10 @@
   "divergence": null,
   "sensitivity": {
    "shares": 266690497.0,
-   "market_cap": 901413.8799,
-   "value": 14.2117,
-   "rating": "割安",
-   "changes": false
+   "market_cap": 1038226.1048,
+   "value": 16.2121,
+   "rating": "妥当",
+   "changes": true
   }
  },
  "step3": {
@@ -232,7 +232,7 @@
    "applies": false
   }
  },
- "sheet": "PER 妥当／PBR 割安／PEG 割高（悲観ケース：4.61倍）／EV/EBITDA 割安／STEP 3 妥当（平均点：+0.25）",
+ "sheet": "PER 妥当／PBR 割安／PEG 割高（悲観ケース：5.31倍）／EV/EBITDA 割安／STEP 3 妥当（平均点：+0.25）",
  "flip_prices": [
   "PER: 過去レンジの割安圏（位置33%以下）になる株価 3,498円 以下、割高圏（67%以上）になる株価 4,584円 以上",
   "PBR: 適正PBR 2.92倍 から割安（−20%）になる株価 4,360円 以下、割高（+20%）になる株価 6,540円 以上",
@@ -246,7 +246,8 @@
   "pbr_rich": 6539.66
  },
  "borderline": [
-  "PER: 過去レンジでの位置 30% が境界（33% / 67%）に近い"
+  "EV/EBITDA: 過去レンジでの位置 33% が境界（33% / 67%）に近い",
+  "EV/EBITDA: 株式数の上限（266,690,497株）では 16.2倍で妥当（判定が変わる。株式数の確定が必要）"
  ],
  "handoff": {
   "report_points": "STEP 3 は妥当（4 指標の平均点 +0.25（+0.5 以上で割安、−0.5 以下で割高）。ネットキャッシュ比率（妥当）は割高にならない指標のため参考）。指標ごとの判定は PER 妥当・PBR 割安・PEG 割高・EV/EBITDA 割安・ネットキャッシュ比率 妥当（根拠は1〜5章）。",
@@ -257,7 +258,7 @@
   "cheap_reason": "該当なし（STEP 3 が割安でない）"
  },
  "changes": [
-  "株価: 3446.0 → 3380.0（前回 2026-11-26）"
+  "株価: 3641.0 → 3893.0（前回 2026-12-02）"
  ],
  "gaps": [
   "警告: 株式数: 期末後のコーポレートアクション: なし（確認範囲: IRBANK 適時開示一覧の 2026-04 以降 6 件。最新は 2026-10-09 の中間期短信。株式分割・株式交換・新株予約権・自己株。時価総額・EV は 259,439,350株で計算した（上限は自己株式を含む 266,690,497株。PER・PBR は1株指標なので影響しない。4章に上限での EV/EBITDA の判定を記入）"
@@ -265,28 +266,28 @@
  "peers": [
   {
    "name": "ファナック",
-   "per_actual": 29.9154,
-   "per_forecast": 21.7024,
-   "pbr": 2.6081,
-   "ev_ebitda_calc": 18.6704,
+   "per_actual": 32.2967,
+   "per_forecast": 23.4299,
+   "pbr": 2.8158,
+   "ev_ebitda_calc": 20.3681,
    "cagr": 0.2293,
    "roe": 8.93
   },
   {
    "name": "三菱電機",
-   "per_actual": 23.5893,
-   "per_forecast": 20.5898,
-   "pbr": 2.039,
-   "ev_ebitda_calc": 13.8061,
+   "per_actual": 25.7072,
+   "per_forecast": 22.4384,
+   "pbr": 2.2221,
+   "ev_ebitda_calc": 15.0952,
    "cagr": 5.6148,
    "roe": 9.09
   },
   {
    "name": "山洋電気",
-   "per_actual": 17.8974,
-   "per_forecast": 10.9539,
-   "pbr": 1.1473,
-   "ev_ebitda_calc": 8.0119,
+   "per_actual": 19.7425,
+   "per_forecast": 12.0831,
+   "pbr": 1.2656,
+   "ev_ebitda_calc": 8.9951,
    "cagr": -3.8603,
    "roe": 6.77
   }
@@ -295,9 +296,9 @@
   "companies/6506_yaskawa/raw/filings/2026-11-01_2026-02_yuho.md",
   "companies/6506_yaskawa/raw/ir/2026-11-01_mid-term-plan.md",
   "companies/6506_yaskawa/raw/ir/2026-11-01_valuation-data.md",
-  "companies/6506_yaskawa/raw/ir/2026-11-30_valuation-data.md",
+  "companies/6506_yaskawa/raw/ir/2026-12-04_valuation-data.md",
   "companies/6506_yaskawa/raw/market/2026-11-01_competitors.md",
-  "companies/6506_yaskawa/raw/market/2026-11-30_competitors.md"
+  "companies/6506_yaskawa/raw/market/2026-12-04_competitors.md"
  ],
  "seen": [
   "companies/6506_yaskawa/raw/filings/2026-11-01_2026-02_yuho.md",
@@ -311,6 +312,8 @@
   "companies/6506_yaskawa/raw/ir/2026-11-26_valuation-data.md",
   "companies/6506_yaskawa/raw/ir/2026-11-27_valuation-data.md",
   "companies/6506_yaskawa/raw/ir/2026-11-30_valuation-data.md",
+  "companies/6506_yaskawa/raw/ir/2026-12-02_valuation-data.md",
+  "companies/6506_yaskawa/raw/ir/2026-12-04_valuation-data.md",
   "companies/6506_yaskawa/raw/market/2026-11-01_competitors.md",
   "companies/6506_yaskawa/raw/market/2026-11-10_competitors.md",
   "companies/6506_yaskawa/raw/market/2026-11-19_competitors.md",
@@ -319,15 +322,17 @@
   "companies/6506_yaskawa/raw/market/2026-11-24_competitors.md",
   "companies/6506_yaskawa/raw/market/2026-11-26_competitors.md",
   "companies/6506_yaskawa/raw/market/2026-11-27_competitors.md",
-  "companies/6506_yaskawa/raw/market/2026-11-30_competitors.md"
+  "companies/6506_yaskawa/raw/market/2026-11-30_competitors.md",
+  "companies/6506_yaskawa/raw/market/2026-12-02_competitors.md",
+  "companies/6506_yaskawa/raw/market/2026-12-04_competitors.md"
  ],
  "input_digests": {
-  "price": "75d76dace0c5895359b0c117555bd978b317b882",
+  "price": "77fd17367b929dd8327bbdec94f8b4a4b2b33ed4",
   "per_share": "9039b0b901e2f8b7490fc694c1a21d39e2e5078e",
-  "current": "0d28bdd73cdee0b4b823dab27c1d1ba6a576c6e7",
+  "current": "601b0afc6372c4e1fb3757d1d4af38a8239d11f7",
   "history": "526957a7bdf46ed5168758920994b5c981e89a1b",
   "analyst": "d3c944efd4a02607b1c8b04f0b81285aa8d77652",
-  "peer_valuation": "c8a530d4492f5a25b525178cdd48ef03fef591ec",
+  "peer_valuation": "3a9801a5779e9de944efc3c35439f2a64c5f1763",
   "peer_cagr": "655aba99a06d0b9e3cfdd6a26c40428e511aa1b6",
   "peer_roe": "01f259970ae44a8e1ddee4c78fe5b2666ae37f04",
   "peer_dupont": "3452689170b736e48a277368bc8a5b1f575b36eb",
@@ -336,7 +341,7 @@
   "special": "cdb2192d14cc7b41c4b1f26b9f37653b82113a0b",
   "policy": "9d2f422862d4794c3ef60676d5a9b1c9e93a5311",
   "capital": "803353416bbd6597f47fc13ae38e0209ec649c5c",
-  "numbers": "604be4893f0d1c5bcf6f39699c4f4763413c092f"
+  "numbers": "976c598fd8db1479d8106e184055662fb39fb1bf"
  },
  "growth": {
   "date": "2026-11-24"
@@ -370,8 +375,8 @@
  },
  "outlook": "market/report/2026-11-30_outlook.md",
  "previous": {
-  "date": "2026-11-26",
+  "date": "2026-12-02",
   "verdict": "妥当"
  },
- "md": "companies/6506_yaskawa/analysis/valuation/2026-11-30_valuation.md"
+ "md": "companies/6506_yaskawa/analysis/valuation/2026-12-04_valuation.md"
 }
