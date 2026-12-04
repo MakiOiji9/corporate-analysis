@@ -19,7 +19,7 @@ DISCLAIMER = ("ここに示すのは過去の値動きから計算した見立�
 DIR = {P.UP: "上向き", P.DOWN: "下向き", P.FLAT: "中立", None: "判定できない"}
 DIR_CLASS = {P.UP: "v-consider", P.DOWN: "v-pass", P.FLAT: "v-watch", None: "v-pending"}
 CONF_NOTE = "確度は、切り口の向きがどれだけそろっているかで決めた目安（高・中・低）。当たる確率ではない。"
-UNIT = {P.DAILY: "日", P.WEEKLY: "週"}
+UNIT = {P.DAILY: "日", P.WEEKLY: "週", P.HOURLY: "本"}
 
 
 def _badge(direction: str | None, text: str | None = None) -> str:
@@ -113,10 +113,12 @@ def _chart(v: dict) -> str:
             hlines.append({"label": "失敗の線", "value": p["invalidation"], "cls": "stop"})
     legend += [("hl " + h["cls"], h["label"]) for h in hlines]
     title = f"{v['label']}の株価とチャートパターン"
+    hourly = tf == P.HOURLY
+    source = "1時間ごとの株価（Yahoo Finance。夜と休日の間は詰めて描く）" if hourly else "日々の株価（Yahoo Finance）"
     return (f'<figure class="chartbox tech"><figcaption><b>{esc(title)}</b>{_legend(legend)}</figcaption>'
-            f'{C.line_chart(series, title, 0, hlines=hlines)}'
+            f'{C.line_chart(series, title, 0, hlines=hlines, even=hourly)}'
             '<div class="source">支持線・抵抗線は直近の水準、目標・失敗の線は上のチャートパターンの値。'
-            '出典: 日々の株価（Yahoo Finance）</div></figure>')
+            f'出典: {source}</div></figure>')
 
 
 def _aspect(a: dict) -> str:

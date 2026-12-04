@@ -105,6 +105,8 @@ everything-claude-code プラグインの Fact-Forcing Gate（ファイル作成
 
 株価の取得は `tools/collect/stock_prices.py --company X [--years 10]`（Yahoo Finance のチャート API。非公式・キー不要。日本株は `{コード}.T`）。分割調整済みの日足を `companies/{ticker}_{name}/data/prices.csv`（`date,open,high,low,close,adj_close,volume,retrieved`）に保存する。
 
+1時間足の取得は `tools/collect/stock_prices_hourly.py --company X [--days 730]`（同じ API の interval=60m。取得元が持つのは約730日分）。`data/prices_1h.csv`（`date,open,high,low,close,volume,retrieved`。`date` は取引所の現地時刻の足の始まり `YYYY-MM-DD HH:MM`、東京は 09:00〜15:00 の7本）に保存し、取得した最古の足から後ろを置き換えて古い行は残す。15:30 の引け（クロージング・オークション）の足は 15:00 の足にまとめる（その日の終値が prices.csv と一致する）。取得元が出来高 0 を返す足（東京では 09:00・11:00・15:00 に多い）はそのまま残す。取引中の日の足は保存しない。日次レポートの prepare が呼ぶ。
+
 ### 日次レポート用（`tools/report/daily_report.py`）
 
 コマンド `daily-report`（`.ai/prompts/daily-report.md`、エントリーポイントは `.claude/commands/daily-report.md`）から呼び出す。入口は `daily_report.py` だけ。出力はすべて `companies/{ticker}_{name}/reports/{作成日}_daily-report*`（月次の `_company-report*` と同じ場所。古いものの削除・`--redo` の退避は種類ごとに行う）。
@@ -114,7 +116,7 @@ everything-claude-code プラグインの Fact-Forcing Gate（ファイル作成
 | `news_daily.py run --company DIR [--days N]` | 前回の daily-news 以降（既定7日・最大31日）の開示（日本は TDnet の適時開示一覧、米国は SEC EDGAR の提出書類）と、次の決算発表予定日（日本は JPX の決算発表予定日の xlsx）を取り、報道の web 検索の FILL 欄を付けて書く。同じ日には上書きしない。TDnet の過去の日の一覧は `.cache/tdnet/`、JPX の xlsx は `.cache/jpx/` にキャッシュ | `raw/news/{作成日}_daily-news.md` |
 | `news_daily.py check --company DIR` | daily-news の FILL が残っていないか・報道の表（5行まで・日付・URL）と決算発表予定日の形式（state: write / issues / done） | 1行の JSON |
 | `daily_report.py check --company X` | 月次の企業分析レポートが一度でも build されているか（無ければ `next: company-report`。古くても作り直さない）と、今日の daily-news（無い・未記入・誤り → `news` / `news_write` / `news_fix`）、今日の日次レポートの状態から `next`（company-report / news / news_write / news_fix / prepare / write / build / report_existing） | 1行の JSON |
-| `daily_report.py prepare --company X [--redo] [--skip-prices] [--skip-news]` | 今日の daily-news が done でなければ止まる（`--skip-news` で警告つきで進む）。株価を取得し、終値が変わっていればテクニカル分析（`cr_tech_cache.py`）を作り直し、注目ポイントを選んで（`dr_watch.py`）facts.json・brief.md・md の骨組みを作る。書きかけの md は残す | `{日付}_daily-report_facts.json`・`_brief.md`・`.md` |
+| `daily_report.py prepare --company X [--redo] [--skip-prices] [--skip-news]` | 今日の daily-news が done でなければ止まる（`--skip-news` で警告つきで進む）。株価と1時間足（`stock_prices_hourly.py`。`--skip-prices` でどちらも取らない）を取得し、終値が変わっていればテクニカル分析（`cr_tech_cache.py`）を作り直し、1時間足の見立て（`cr_tech_views.view` の HOURLY。直近3500本から。analysis/technical には保存しない）を出し、注目ポイントを選んで（`dr_watch.py`。1時間足の支持線・抵抗線とチャートパターンも日足より10低い注目度で候補にする）facts.json・brief.md・md の骨組みを作る。書きかけの md は残す | `{日付}_daily-report_facts.json`・`_brief.md`・`.md` |
 | `daily_report.py fill --company X [--from JSON] [--build]` | 書き手の JSON（省略時は `{日付}_daily-report_fills.json`）を md の FILL に流し込む | md・（`--build` なら）HTML・json |
 | `daily_report.py build --company X [--date …]` | md を検証（スクリプトの行が変わっていないか・FILL・3行まとめの行数と長さ・各説明の長さ・推奨と株価の予想の表現・brief に無い数字は警告）し、単一 HTML と要約の json を出力。古い日次レポートは新しい10日分を残して削除 | `{日付}_daily-report.html`・`.json` |
 

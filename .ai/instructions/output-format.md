@@ -103,6 +103,7 @@ companies/{ticker}_{name}/
 ```
 
 - `data/prices.csv` は日々の株価（分割調整済み、最大10年。`tools/collect/stock_prices.py` が company-report の prepare で更新する）
+- `data/prices_1h.csv` は1時間足の株価（取得元が持つ約730日分から、取得のたびに古い行を残して積み上げる。`tools/collect/stock_prices_hourly.py` が daily-report の prepare で更新する。日次レポートだけが使う）
 - 企業分析レポートの期間ごとの判定（短期〜3ヶ月・中期6ヶ月〜1年・長期3年以上）は総合判断の表記（`投資検討` / `ウォッチ` / `見送り`）を使い、材料不足で確定しないものは `判定保留（暫定: …）` と書く
 
 ### 地合い分析

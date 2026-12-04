@@ -89,12 +89,13 @@ def _px(v: float | None) -> str:
 
 def _tech_lines(t: dict) -> list[str]:
     out = []
-    for key in ("daily", "weekly"):
+    for key in ("daily", "weekly", "hourly"):
         v = t.get(key) or {}
         if not v.get("ok"):
-            out += [f"- {v.get('label') or key}: 本数が足りず判定しない"]
+            out += [f"- {v.get('label') or key}: 本数が足りず判定しない", ""]
             continue
-        out += [f"### {v['label']}", "", f"- 総合: {v['headline']}"]
+        asof = f"（{v['date']} の足まで。数日の短い動きを見るもので、日足より早く変わる）" if key == "hourly" else ""
+        out += [f"### {v['label']}{asof}", "", f"- 総合: {v['headline']}"]
         out += [f"- {a['name']}: {a['state']}（確度 {a['confidence']}）。見立て: {a['outlook']}" for a in v["aspects"]]
         for s in v.get("scenarios") or []:
             out.append(f"- シナリオ（{s['name']}、確度 {s['confidence']}）: {s['text']}")

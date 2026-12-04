@@ -19,13 +19,17 @@ import datetime as dt
 from statistics import median
 
 VERSION = 1
-DAILY, WEEKLY = "daily", "weekly"
-LABEL = {DAILY: "日足", WEEKLY: "週足"}
+DAILY, WEEKLY, HOURLY = "daily", "weekly", "hourly"
+LABEL = {DAILY: "日足", WEEKLY: "週足", HOURLY: "1時間足"}
 CONFIG = {
     DAILY: dict(zig=0.07, recent=90, break_recent=40, min_gap=8, depth=0.06, pole=0.15, pole_bars=30, cup_min=60,
                 cup_depth=(0.12, 0.5), stride=3, after=(20, 60), window=700, min_rows=60, unit="日"),
     WEEKLY: dict(zig=0.12, recent=40, break_recent=16, min_gap=3, depth=0.08, pole=0.25, pole_bars=12, cup_min=15,
                  cup_depth=(0.12, 0.5), stride=1, after=(4, 12), window=400, min_rows=30, unit="週"),
+    # 1-hour bars (the daily report): about 7 bars a trading day, so the turns and depths are smaller and the windows
+    # count bars (recent ≈ 13 days, after = 1 and 5 trading days)
+    HOURLY: dict(zig=0.03, recent=90, break_recent=35, min_gap=7, depth=0.025, pole=0.06, pole_bars=30, cup_min=60,
+                 cup_depth=(0.05, 0.3), stride=7, after=(7, 35), window=700, min_rows=60, unit="本"),
 }
 TOL = dict(top=0.03, triple=0.04, shoulder=0.08, head=0.03, neck=0.05, flat=0.03, rim=0.06)
 SENSITIVITY = (0.8, 1.25)

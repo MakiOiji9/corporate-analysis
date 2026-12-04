@@ -2,8 +2,8 @@
 
 Uses the company report's page (stylesheet, theme switch) with the daily report's few extra rules appended. Every
 piece of text goes through esc() (cr_html.py). One vertical page:
-  01 今日の注目 (3行まとめ, the key numbers, one card per point)   02 チャート (daily, with the levels and the pattern)
-  03 テクニカルの状態 (daily aspects and scenarios, the weekly view)   04 開示・ニュース   05 前提 (the monthly report, 地合い)
+  01 今日の注目 (3行まとめ, the key numbers, one card per point)   02 チャート (daily and 1-hour, with the levels and
+  the pattern)   03 テクニカルの状態 (daily aspects and scenarios, the weekly and 1-hour views)   04 開示・ニュース   05 前提 (the monthly report, 地合い)
 """
 from __future__ import annotations
 
@@ -83,11 +83,14 @@ def watch(facts: dict, parsed: dict) -> str:
 
 
 def chart(facts: dict) -> str:
-    view = facts["technical"].get("daily_view") or {}
-    if not view.get("ok"):
-        return section("chart", "02", "チャート", "", '<p class="muted">日々の株価が足りないため、チャートを出せない。</p>')
-    return section("chart", "02", "チャート（日足）",
-                   "直近1年ほどの終値と移動平均、いちばん近い支持線・抵抗線、見つかったチャートパターンの線。", CT._chart(view))
+    t = facts["technical"]
+    view, hourly = t.get("daily_view") or {}, t.get("hourly_view") or {}
+    daily = CT._chart(view) if view.get("ok") else '<p class="muted">日々の株価が足りないため、日足のチャートを出せない。</p>'
+    hour = (CT._chart(hourly) if hourly.get("ok")
+            else '<p class="muted">1時間足が無い・本数が足りないため、1時間足のチャートを出せない。</p>')
+    lead = ("日足は直近1年ほど、1時間足は直近20営業日ほどの終値と移動平均（1時間足の移動平均は本数で数える）、"
+            "いちばん近い支持線・抵抗線、見つかったチャートパターンの線。")
+    return section("chart", "02", "チャート（日足・1時間足）", lead, daily + hour)
 
 
 def _aspect_rows(v: dict) -> list[list[str]]:
@@ -98,7 +101,7 @@ def _aspect_rows(v: dict) -> list[list[str]]:
 def technical(facts: dict) -> str:
     t = facts["technical"]
     parts = []
-    for key in ("daily", "weekly"):
+    for key in ("daily", "weekly", "hourly"):
         v = t.get(key) or {}
         if not v.get("ok"):
             parts.append(f'<h3>{esc(v.get("label") or key)}</h3><p class="muted">本数が足りず判定しない。</p>')
@@ -108,7 +111,9 @@ def technical(facts: dict) -> str:
                      + table(["切り口", "向き", "状態", "確度", "見立て"], _aspect_rows(v), nowrap=frozenset({1, 3}))
                      + (table(["見立て", "内容（きっかけ・目安・崩れる条件）", "確度"], rows, nowrap=frozenset({2})) if rows else ""))
     align = f'<p><b>日足と週足の関係</b>: {esc(t["alignment"])}</p>' if t.get("alignment") else ""
-    lead = (f"終値 {t.get('price_asof') or '—'} までの日足と週足から、切り口ごとの今の状態と見立て。"
+    hour = (t.get("hourly") or {}).get("date")
+    lead = (f"終値 {t.get('price_asof') or '—'} までの日足と週足、{hour or '—'} の足までの1時間足から、"
+            "切り口ごとの今の状態と見立て。1時間足は数日の短い動きを見るもので、日足より早く変わる。"
             "確度は根拠の向きがどれだけそろっているかの目安で、当たる確率ではない。")
     return section("tech", "03", "テクニカルの状態", lead, align + "".join(parts))
 

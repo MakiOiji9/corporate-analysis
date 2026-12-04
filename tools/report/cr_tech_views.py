@@ -14,13 +14,15 @@ from __future__ import annotations
 import cr_patterns as P
 import cr_technicals as T
 
-MA = {P.DAILY: (25, 75, 200), P.WEEKLY: (13, 26, 52)}
-SLOPE = {P.DAILY: 20, P.WEEKLY: 8}
-CHART = {P.DAILY: 250, P.WEEKLY: 156}
-YEAR = {P.DAILY: 250, P.WEEKLY: 52}
-UNIT = {P.DAILY: "日", P.WEEKLY: "週"}  # one bar of the timeframe (ATR の値幅の単位)
-RECENT = {P.DAILY: 60, P.WEEKLY: 26}      # the window of "recent high / low" and the OBV comparison
-SHORT_VOL = {P.DAILY: 5, P.WEEKLY: 2}
+# 1-hour bars (the daily report): about 7 a trading day (Tokyo 09:00-15:00, US 09:30-15:30), counted in bars (本)
+MA = {P.DAILY: (25, 75, 200), P.WEEKLY: (13, 26, 52), P.HOURLY: (25, 75, 200)}
+SLOPE = {P.DAILY: 20, P.WEEKLY: 8, P.HOURLY: 20}
+CHART = {P.DAILY: 250, P.WEEKLY: 156, P.HOURLY: 140}  # hourly: about 20 trading days
+YEAR = {P.DAILY: 250, P.WEEKLY: 52, P.HOURLY: 1750}
+UNIT = {P.DAILY: "日", P.WEEKLY: "週", P.HOURLY: "本"}  # one bar of the timeframe (ATR の値幅の単位)
+RECENT = {P.DAILY: 60, P.WEEKLY: 26, P.HOURLY: 35}      # the window of "recent high / low" and the OBV comparison
+SHORT_VOL = {P.DAILY: 5, P.WEEKLY: 2, P.HOURLY: 7}
+CROSS = {P.DAILY: 60, P.WEEKLY: 26, P.HOURLY: 35}       # how far back a moving-average cross is reported
 STOCH = 14
 FIBO = (0.382, 0.5, 0.618)
 SQUEEZE, EXPAND = 20, 80                    # percentile of the band width
@@ -68,7 +70,7 @@ def _dow(piv: list[dict]) -> int:
 def trend(rows: list[dict], tf: str, piv: list[dict]) -> dict:
     closes, dates = [r["close"] for r in rows], [r["date"] for r in rows]
     a, b, c = MA[tf]
-    unit = "日" if tf == P.DAILY else "週"
+    unit = UNIT[tf]
     if len(rows) < c + SLOPE[tf]:
         return _nodata("trend", f"{c}{unit}線を出すだけの本数がない")
     mas = {n: T.sma(closes, n) for n in MA[tf]}
@@ -85,7 +87,7 @@ def trend(rows: list[dict], tf: str, piv: list[dict]) -> dict:
     dow = _dow(piv)
     ev.append(("ダウ理論: " + ("高値・安値とも切り上がり（上昇トレンド）" if dow > 0 else
                           "高値・安値とも切り下がり（下降トレンド）" if dow < 0 else "高値・安値の向きがそろわない"), dow, "順張り"))
-    cross = T.last_cross(T.sma(closes, a), T.sma(closes, b), dates, 60 if tf == P.DAILY else 26)
+    cross = T.last_cross(T.sma(closes, a), T.sma(closes, b), dates, CROSS[tf])
     if cross:
         ev.append((f"{a}{unit}線が{b}{unit}線を" + ("上抜けた（ゴールデンクロス）" if cross["kind"] == "golden" else
                                               "下抜けた（デッドクロス）") + f"（{cross['date']}）",
@@ -207,7 +209,7 @@ def volume(rows: list[dict], tf: str) -> dict:
     ev: list[tuple[str, int, str]] = []
     word = "増えている" if ratio >= 1.2 else "減っている" if ratio <= 0.8 else "平常"
     vote = (1 if chg > 0 else -1) if ratio >= 1.2 and abs(chg) > 0.005 else 0
-    ev.append((f"直近 {k}{'日' if tf == P.DAILY else '週'}の出来高は {n} 本平均の {ratio:.2f} 倍（{word}）"
+    ev.append((f"直近 {k}{UNIT[tf]}の出来高は {n} 本平均の {ratio:.2f} 倍（{word}）"
                + ("で、値動きの向きに出来高が伴っている" if vote else ""), vote, "順張り"))
     obv_chg = obv[-1] - obv[-n]
     ev.append(("OBV（上げの日の出来高を足し、下げの日を引いた累計）は" + (f"過去 {n} 本で増加" if obv_chg > 0 else f"過去 {n} 本で減少"),
@@ -236,7 +238,7 @@ def _candidates(rows: list[dict], tf: str, piv: list[dict]) -> list[tuple[str, f
     out = [(f"直近 {n} 本の高値", max(r["high"] for r in rows[-n:])), (f"直近 {n} 本の安値", min(r["low"] for r in rows[-n:]))]
     y = rows[-YEAR[tf]:]
     out += [("52週高値", max(r["high"] for r in y)), ("52週安値", min(r["low"] for r in y))]
-    unit = "日" if tf == P.DAILY else "週"
+    unit = UNIT[tf]
     for m in MA[tf][1:]:
         if len(closes) >= m:
             out.append((f"{m}{unit}線", T.sma(closes, m)[-1]))

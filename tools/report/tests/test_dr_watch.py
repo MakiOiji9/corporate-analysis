@@ -34,6 +34,26 @@ def test_closer_level_scores_higher():
     assert near > far
 
 
+def test_hourly_levels_score_lower_and_skip_a_repeated_daily_level():
+    daily = _levels([96.0], [102.0])
+    hourly = {p["key"]: p for p in W.level_points(100.0, 2.0, _levels([98.0], [102.2]), "1時間足", W.HOURLY_PENALTY, daily)}
+    assert "level_hourly_resistance" not in hourly  # 102.2 is within SAME_LEVEL_ATR × ATR of the daily 102
+    sup = hourly["level_hourly_support"]
+    assert sup["timeframe"] == "1時間足" and sup["title"] == "1時間足の支持線 98.00 を守れるか"
+    assert "level_range" not in hourly and "level_hourly_range" not in hourly  # the range is the daily one only
+    plain = {p["key"]: p for p in W.level_points(100.0, 2.0, _levels([98.0], []))}
+    assert sup["score"] == plain["level_support"]["score"] - W.HOURLY_PENALTY
+
+
+def test_evaluate_takes_the_hourly_view():
+    closes = [100.0 + (i % 10) for i in range(300)]
+    hourly = {"ok": True, "label": "1時間足", "aspects": {"levels": _levels([closes[-1] - 0.5], [])},
+              "patterns": {"patterns": [_pattern("形成中", W.DOWN, closes[-1] - 1, 90.0, 120.0)]}}
+    out = W.evaluate(_rows(closes), {"hourly": hourly}, [])
+    keys = {p["key"] for p in out["points"]} | {o["key"] for o in out["others"]}
+    assert "level_hourly_support" in keys and "pattern_hourly_hs_top" in keys
+
+
 def test_ma_cross_today():
     closes = [100.0] * 80 + [95.0] + [101.0]  # below the 25-day line yesterday, above it today
     keys = {p["key"] for p in W.ma_points(closes, [str(i) for i in range(len(closes))])}
@@ -80,7 +100,7 @@ def test_squeeze():
 
 
 def _tech(patterns: list[dict], timeframe: str = "daily") -> dict:
-    return {timeframe: {"ok": True, "label": "日足" if timeframe == "daily" else "週足",
+    return {timeframe: {"ok": True, "label": {"daily": "日足", "weekly": "週足", "hourly": "1時間足"}[timeframe],
                         "patterns": {"patterns": patterns}}}
 
 
@@ -98,7 +118,10 @@ def test_forming_pattern_near_its_trigger():
     far = W.pattern_points(1000.0, 20.0, _tech([_pattern("形成中", W.DOWN, 800.0, 700.0, 1060.0)]))[0]
     assert far["score"] == 45
     weekly = W.pattern_points(1000.0, 20.0, _tech([_pattern("形成中", W.DOWN, 980.0, 900.0, 1060.0)], "weekly"))[0]
-    assert weekly["score"] == near["score"] - 5 and "週足" in weekly["title"]
+    assert weekly["score"] == near["score"] - W.WEEKLY_PENALTY and "週足" in weekly["title"]
+    hourly = W.pattern_points(1000.0, 20.0, _tech([_pattern("形成中", W.DOWN, 980.0, 900.0, 1060.0)], "hourly"))[0]
+    assert hourly["score"] == near["score"] - W.HOURLY_PENALTY and hourly["timeframe"] == "1時間足"
+    assert hourly["key"] == "pattern_hourly_hs_top"
 
 
 def test_done_pattern_near_its_failure_line_and_failed():

@@ -36,3 +36,13 @@ def test_reference_line_labels_are_drawn_over_the_data_lines():
     svg = C.line_chart([_series()], "t", hlines=[{"label": "目標", "value": 105, "cls": "ref"}])
     assert svg.index('class="ln s0"') < svg.index('class="hl-l ref"')
     assert svg.index('class="hl ref"') < svg.index('class="ln s0"')
+
+
+def test_intraday_points_are_placed_evenly_and_labelled_by_day():
+    stamps = [f"2026-03-0{d} {h}:00" for d in (2, 3) for h in ("09", "10", "15")]
+    series = [{"label": "終値", "points": [[t, 100 + i] for i, t in enumerate(stamps)]}]
+    svg = C.line_chart(series, "t", even=True)
+    xs = [float(v) for v in re.findall(r"[ML](\d+\.\d+),", re.search(r'class="ln s0" d="([^"]+)"', svg).group(1))]
+    gaps = {round(b - a, 1) for a, b in zip(xs, xs[1:])}
+    assert len(gaps) == 1  # the night between the days takes no room
+    assert ">03-02<" in svg and ">03-03<" in svg and "09:00<" not in svg
