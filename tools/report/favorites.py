@@ -11,7 +11,7 @@ Usage:
 --company takes '3798', '3798_uls-group' or part of the directory name.
 The ledger is companies/favorites.json, written only by this script (tools/guard/write_guard.py blocks hand
 edits by the agent, and its digest exposes edits made outside the agent). Both groups run the daily, weekly and monthly reports
-(.github/workflows/{daily,weekly,company}-report.yml: A at 0:30 / Sat 23:00 / the 1st 10:50 JST, B at 5:40 / Sun 3:10 /
+(.github/workflows/{daily,weekly,company}-report.yml: A at 0:40 / Sat 23:00 / the 1st 10:50 JST, B at 5:40 / Sun 3:10 /
 the 1st 16:00 JST); each group holds at most MAX_PER_GROUP
 companies, and only a company with a built report (reports/{date}_company-report.json) can be added.
 targets: the directory names of one group for the workflow (validated first).
