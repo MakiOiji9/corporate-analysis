@@ -1,0 +1,143 @@
+# 企業レポートの日次・週次・月次への分割（修正計画）
+
+- 作成: 2026-12-04
+- 状態: 計画確定・未着手
+
+## 1. 目的
+
+企業レポートを目的の違う3種類に分け、それぞれを GitHub Actions で定期実行する。
+
+| 区分 | コマンド | 主な情報 | 中心の問い |
+|---|---|---|---|
+| 日次 | `/daily-report`（新規） | テクニカル（日足が中心）＋ 最新の開示・ニュース | 今日どこに注目するか（例: 抵抗線を超えるか、三尊が成立するか） |
+| 週次 | `/weekly-report`（新規） | 前週の値動き（指数・業種と比べて）＋ 週足のトレンド | 今のトレンドの判定と今後の見通し |
+| 月次 | `/company-report`（今のものを流用） | STEP 1〜3 の10分析 ＋ 3期間の判定 | 長期の視点で投資を検討できるか |
+
+## 2. 決定事項
+
+| # | 項目 | 決定 |
+|---|---|---|
+| Q1 | 月次の名前 | 今のまま。コマンドは `/company-report`、ファイル名は `{日付}_company-report.*` |
+| Q2 | 月次の中身 | 短期・中期・長期の3期間の判定とテクニカルの章は残し、長期の視点を厚くする |
+| Q3 | 日次ニュースの取り方 | スクリプト（日本は TDnet の適時開示、米国は EDGAR の 8-K）＋ LLM による件数上限つきの web 検索 |
+| Q4 | 実行時刻 | 下の表 |
+| Q5 | 置き場所 | `reports/` 直下に置き、ファイル名で区別する |
+| Q6 | 対象 | お気に入りの A・B グループ（各5社まで）。3区分とも A・B で時刻を分ける |
+| Q7 | 月次が無いときの日次・週次 | 月次が一度も build されていなければ先に月次を作る。古くても作り直さず、前回の月次を引用する |
+| Q8 | 日次の形式 | 単一の HTML |
+
+### 実行時刻（JST）と cron（UTC）
+
+| 区分 | A グループ | B グループ |
+|---|---|---|
+| 日次（月〜金） | 0:30 → `30 15 * * 0-4` | 5:40 → `40 20 * * 0-4` |
+| 週次 | 土曜 23:00 → `0 14 * * 6` | 日曜 3:10 → `10 18 * * 6` |
+| 月次 | 毎月1日 10:50 → `50 1 1 * *` | 毎月1日 16:00 → `0 7 1 * *` |
+
+## 3. ファイルの置き場所
+
+すべて `companies/{ticker}_{name}/reports/` 直下に置く。
+
+| 区分 | ファイル |
+|---|---|
+| 日次 | `{日付}_daily-report.html` / `.md`（FILL）/ `.json` / `_facts.json` / `_brief.md` |
+| 週次 | `{週の月曜}_weekly-report.html` / `.md` / `.json` / `_facts.json` / `_brief.md`（対象は前週。ファイル名の日付は前週の月曜にする） |
+| 月次 | `{日付}_company-report.*`（今のまま） |
+
+ニュースの生データは `raw/news/{日付}_daily-news.md` に置く（スクリプトが作る表に、LLM の検索結果の欄が付く）。
+
+## 4. 日次レポート（`/daily-report`）
+
+### スクリプト `tools/report/daily_report.py`（`check` / `prepare` / `build`）
+
+1. **check**: 月次が一度も build されていなければ `next=company-report` を返す（Q7）。それ以外は、今日の日次の状態（prepare / write / build / report_existing）を返す。
+2. **prepare**
+   - 株価を更新する（`stock_prices.py`）。終値が更新されていればテクニカルのキャッシュも更新する（`cr_tech_cache.py`）。
+   - ニュースを取る（新規 `tools/collect/news_daily.py`）。日本は TDnet の適時開示一覧、米国は EDGAR の 8-K 一覧から、前回の日次以降の分を取り、`raw/news/{日付}_daily-news.md` の表にする。LLM が web 検索の結果を書く FILL 欄を付ける。
+   - 注目ポイントの候補を出す（新規 `tools/report/dr_watch.py`）。ルールで抽出して点数を付け、上位3〜5件を選ぶ。
+     - 抵抗線・支持線までの距離が ATR の n 倍以内 → 「抵抗線 X を超えるか注目」
+     - 形成中のパターンの突破価格が近い → 「三尊成立の可能性（ネックライン X を割れば成立）」
+     - パターンの完成直後・失敗、目標価格への到達
+     - 移動平均のクロスが近い、RSI の過熱・売られすぎ、ボリンジャーバンドの外側、出来高の急増
+     - 決算発表日が近い、当日・前日の開示
+   - 月次の要点（3期間の判定と長期の結論）を引用だけする（作り直さない）。
+   - facts・brief と、FILL を含む md の骨組みを書く。
+3. **build**: md を検証し、HTML と json を作る（`cr_render` の部品と、チャートの `cr_ch_tech` を流用する）。
+
+### LLM が書く範囲
+
+- ニュースの web 検索。件数に上限を設け、報道・業界ニュースのうち見出し・要旨・URL・確度だけを書く。
+- 「今日の注目」の3行まとめ。
+- 注目ポイントごとに1〜2文の解説（何が起きたら何を意味するか）。予想や推奨は書かない。
+
+### HTML の構成（案）
+
+1. 今日の注目（3行まとめ＋注目ポイントのカード）
+2. 株価と主要な水準（チャート、支持線・抵抗線、形成中のパターン）
+3. テクニカルの状態（日足の切り口の一覧、週足の要約）
+4. 最新の開示・ニュース
+5. 前提（月次の判定の引用。月次の日付つき）
+
+## 5. 週次レポート（`/weekly-report`）
+
+### スクリプト `tools/report/weekly_report.py`（`check` / `prepare` / `build`）
+
+- **前週の振り返り**（新規 `wr_review.py`。`cr_moves` を週単位に広げる）
+  - 週の始値・高値・安値・終値、騰落率、出来高
+  - 指数・業種との比較、β で分けた市場要因とそれ以外
+  - 大きく動いた日と、その近くの開示・ニュース（その週の日次のニュースを集める）
+  - その週に成立・失敗したパターン
+- **トレンドの判定**（新規 `wr_trend.py`）
+  - 週足のトレンドと日足のトレンドを組み合わせ、上昇・もみ合い・下降と確度を出す
+  - 前週からの変化（転換・継続）も示す
+- **見通し**
+  - 強気・基本・弱気の3シナリオと、それぞれの条件の価格（`technical.json` の「総合」を使う）
+  - 翌週の予定（決算発表日など）
+  - 地合いの要点（最新の `outlook.md`。週次は月曜の market-report の前に走るので、前の週の outlook になる）
+- 月次の判定を引用する
+
+### LLM が書く範囲
+
+前週の動きの理由（facts の行を引用して書く）、トレンドの読み方、来週の見通し（条件として書く）。
+
+## 6. 月次レポート（`/company-report`。今のものを手直し）
+
+- 10の分析を鮮度の順に回す流れ、3期間の判定、テクニカルの章は残す（Q2）。
+- 長期の視点を厚くする。
+  - 「前回の月次からの変化」の節を足す（判定・STEP 1〜3 の結論・主要な数値の差。スクリプトが出す）
+  - 長期の判定の説明と投資の理由を章の先頭に寄せる
+- 点数の重み（`cr_judge.py`）は変えない。
+- 平日の毎日実行をやめ、毎月1日の実行にする。
+
+## 7. GitHub Actions
+
+| ファイル | 内容 |
+|---|---|
+| `.github/workflows/daily-report.yml`（新規） | A・B の cron。`favorites.py targets` で対象を取り、1社ずつ `/daily-report` を実行してコミットし、Slack に投稿する |
+| `.github/workflows/weekly-report.yml`（新規） | 同じ形で `/weekly-report` |
+| `.github/workflows/company-report.yml`（変更） | cron を毎月1日の 10:50・16:00 にする |
+| `.github/scripts/run-company-report.sh` | レポートの種類を引数に取れるようにする（`run-report.sh {daily,weekly,company} ...`）。`check` が `report_existing` を返すまで繰り返す方式は今のまま |
+| `.github/scripts/slack_post.py` | `daily` / `weekly` を追加する（`company` は月次） |
+
+**同時実行の扱い**: 今は market-report と company-report が concurrency の `reports` グループを共有している。GitHub Actions は1つのグループに待ち状態の実行を1つしか持てず、新しい待ちが来ると古い待ちが取り消される。区分を増やすと、たとえば毎月1日に日次・月次が重なったときに取り消しが起きうる。そこで、グループはワークフローごと（`reports-daily` など）に分け、main への push の競合は `commit-outputs.sh` の再試行に任せる。再試行のときに rebase する処理が足りなければ、ここに加える。
+
+**時刻の注意**: B グループの日次 5:40 JST は、米国の冬時間では取引終了（6:00 JST）の前にあたる。B に米国株が入ると前々日の終値の日次になる（日本株には影響しない）。
+
+## 8. 区分によらない修正
+
+- `tools/guard/write_guard.py`: `_daily-report`・`_weekly-report` の html・json・facts・brief はスクリプト専用にする。md は FILL の編集だけを許す。`raw/news/*_daily-news.md` も登録する。
+- テンプレート: `.ai/templates/daily-report/`・`.ai/templates/weekly-report/` を新しく作る。
+- プロンプトとエントリーポイント: `.ai/prompts/{daily,weekly}-report.md`、`.claude/commands/`、`.github/prompts/` に追加する。
+- 文書: `CLAUDE.md`、`.ai/instructions/output-format.md`、`tools/README.md`、`.ai/skills/favorites.md`（実行時刻の説明）を更新する。
+- `favorites.py`: 登録できる条件（月次の build があること）は変えない。
+- `issue-company-report.yml`（初期分析）: 変えない（月次を作る）。
+- テスト（`tools/report/tests`）: 注目ポイントの抽出（`dr_watch`）、週次の振り返りとトレンド判定、ニュース表の作成、guard の新しい規則、slack_post の新しいサブコマンド。
+
+## 9. 進め方（段階ごとにコミットする）
+
+1. 日次: `dr_watch.py`・`daily_report.py`・テンプレート・プロンプトを作り、既存の企業で手で実行する（ニュースはスクリプトの部分だけ）
+2. 日次: `news_daily.py`（TDnet・EDGAR）と、LLM の web 検索の欄
+3. 週次: `wr_review.py`・`wr_trend.py`・`weekly_report.py`・テンプレート・プロンプト
+4. 月次: 前回からの変化の節と、長期の視点に寄せる章の手直し
+5. ワークフロー・実行スクリプト・Slack・guard・文書
+6. テストを足し、6506_yaskawa で3区分を通しで実行して確かめる
