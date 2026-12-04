@@ -246,3 +246,49 @@ def test_daily_without_todays_report_is_a_warning(tmp_path, monkeypatch, capsys)
     (tmp_path / "companies" / "1234_example" / "reports").mkdir(parents=True)
     assert SP.main(["daily", "--company", "1234_example", "--repo", "o/r"], FakeSlack(), TODAY, tmp_path) == 1
     assert "::warning::" in capsys.readouterr().out
+
+
+JUDGMENT = {"week": "2026-11-30", "judgments": {"japan": "警戒", "us": "注意"},
+            "periods": {"短期": {"japan": "警戒", "us": "注意"}, "中期": {"japan": "注意", "us": "注意"},
+                        "長期": {"japan": "平常", "us": "注意"}}}
+
+
+def test_market_comment_has_the_levels_by_market_and_period():
+    text = SP.market_comment(JUDGMENT, "o/r", None)
+    assert "*地合いレポート*（2026-11-30 週）" in text and "注意の度合い: 日本 *警戒* / 米国 *注意*" in text
+    assert "短期: 日本 警戒・米国 注意" in text and "長期: 日本 平常・米国 注意" in text
+    assert "<https://github.com/o/r/blob/main/market/report/2026-11-30_outlook.md|地合い判断（outlook.md）>" in text
+
+
+def _market_dir(tmp_path, judgment=True):
+    d = tmp_path / "market" / "report"
+    d.mkdir(parents=True)
+    (d / "2026-11-30_market-report.html").write_text("<html>m</html>", encoding="utf-8")
+    if judgment:
+        (d / "2026-11-30_judgment.json").write_text(json.dumps(JUDGMENT, ensure_ascii=False), encoding="utf-8")
+    return tmp_path
+
+
+def test_main_posts_this_weeks_market_report(tmp_path, monkeypatch):
+    monkeypatch.setenv("SLACK_BOT_TOKEN", "xoxb-t")
+    monkeypatch.setenv("SLACK_CHANNEL_ID", "C1")
+    fake = FakeSlack()
+    # 2026-12-01 is a Tuesday: the default week is that Monday
+    assert SP.main(["market", "--repo", "o/r"], fake, dt.date(2026, 12, 1), _market_dir(tmp_path)) == 0
+    done = json.loads(fake.calls[-1][1].decode("utf-8"))
+    assert done["files"][0]["title"] == "2026-11-30_market-report.html" and "警戒" in done["initial_comment"]
+
+
+def test_market_without_judgment_still_posts_and_without_html_warns(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("SLACK_BOT_TOKEN", "xoxb-t")
+    monkeypatch.setenv("SLACK_CHANNEL_ID", "C1")
+    root = _market_dir(tmp_path, judgment=False)
+    assert SP.main(["market", "--week", "2026-11-30", "--repo", "o/r"], FakeSlack(), TODAY, root) == 0
+    assert SP.main(["market", "--week", "2026-11-23", "--repo", "o/r"], FakeSlack(), TODAY, root) == 1
+    assert "::warning::" in capsys.readouterr().out
+
+
+def test_market_skips_without_credentials(tmp_path, monkeypatch):
+    monkeypatch.delenv("SLACK_BOT_TOKEN", raising=False)
+    monkeypatch.delenv("SLACK_CHANNEL_ID", raising=False)
+    assert SP.main(["market", "--repo", "o/r"], FakeSlack(), TODAY, _market_dir(tmp_path)) == 0

@@ -1,16 +1,18 @@
-"""Post a report file to Slack (.github/workflows/{company,daily,weekly}-report.yml and slack-post.yml).
+"""Post a report file to Slack (.github/workflows/{company,daily,weekly,market}-report.yml and slack-post.yml).
 
 Usage: SLACK_BOT_TOKEN=xoxb-... SLACK_CHANNEL_ID=C0123 slack_post.py <command> --repo OWNER/REPO [--run-url URL]
   company --company DIR             today's companies/{dir}/reports/{today}_company-report.html (company-report.yml)
   daily --company DIR               today's {today}_daily-report.html (daily-report.yml)
   weekly --company DIR              the {monday}_weekly-report.html of the week that ended most recently (weekly-report.yml)
+  market [--week YYYY-MM-DD]        market/report/{week}_market-report.html (market-report.yml; default: this week's Monday)
   file --path PATH [--message TEXT] any file under companies/ or market/ (slack-post.yml)
 
 A company report HTML is posted with a comment holding the three horizon verdicts, STEP 1-3 and the price, read
 from the JSON next to it (a daily report: the close, the trend and the top points to watch; a weekly report: the
-week's move, the trend and its change); any other file with its name and a link to it on main. Uses the Slack upload flow
+week's move, the trend and its change; a market report: the caution level of Japan and the US and of each period,
+from {week}_judgment.json); any other file with its name and a link to it on main. Uses the Slack upload flow
 files.getUploadURLExternal -> upload -> files.completeUploadExternal (files.upload is retired); the bot needs the
-files:write scope and must be a member of the channel. company / daily / weekly do nothing without SLACK_BOT_TOKEN /
+files:write scope and must be a member of the channel. company / daily / weekly / market do nothing without SLACK_BOT_TOKEN /
 SLACK_CHANNEL_ID (exit 0: the notification of a scheduled run is optional); file fails without them. Exit 1 when the
 file is missing or refused, or Slack refuses. Standard library only.
 """
@@ -36,7 +38,8 @@ MAX_MESSAGE = 2000
 REPORT_SUFFIX = "_company-report.html"
 KINDS = {"company": ("_company-report", "企業分析レポート"), "daily": ("_daily-report", "日次レポート"),
          "weekly": ("_weekly-report", "週次レポート")}
-REPORT_COMMANDS = tuple(KINDS)
+REPORT_COMMANDS = (*KINDS, "market")
+MARKETS = (("japan", "日本"), ("us", "米国"))
 POINTS_SHOWN = 3
 
 # (url, body, headers) -> parsed JSON (or {} for the raw upload); swapped out by the tests.
@@ -148,6 +151,31 @@ def weekly_comment(report: dict, repo: str, run_url: str | None) -> str:
     return "\n".join(line for line in lines if line)
 
 
+def monday(today: dt.date) -> dt.date:
+    return today - dt.timedelta(days=today.weekday())
+
+
+def market_report(week: str, root: Path = ROOT) -> tuple[dict, Path]:
+    report_dir = root / "market" / "report"
+    html = report_dir / f"{week}_market-report.html"
+    if not html.is_file():
+        raise SlackError(f"地合いレポートの HTML が無い: market/report/{html.name}")
+    judgment = report_dir / f"{week}_judgment.json"
+    return (_read_report(judgment) if judgment.is_file() else {"week": week}), html
+
+
+def market_comment(report: dict, repo: str, run_url: str | None) -> str:
+    week = report.get("week", "")
+    j = report.get("judgments") or {}
+    lines = [f"*地合いレポート*（{week} 週）",
+             "注意の度合い: " + " / ".join(f"{label} *{j.get(key) or '—'}*" for key, label in MARKETS)]
+    for period, row in (report.get("periods") or {}).items():
+        lines.append(f"{period}: " + "・".join(f"{label} {(row or {}).get(key) or '—'}" for key, label in MARKETS))
+    lines.append(_links(repo, f"market/report/{week}_outlook.md" if week else None, run_url, "地合い判断（outlook.md）"))
+    lines.append("注意の度合いは地合いの状態で、株価の予想・推奨ではない。添付の HTML はダウンロードしてブラウザで開く")
+    return "\n".join(line for line in lines if line)
+
+
 COMMENTS = {"company": comment, "daily": daily_comment, "weekly": weekly_comment}
 
 
@@ -204,6 +232,8 @@ def _parser() -> argparse.ArgumentParser:
     for kind, (_, name) in KINDS.items():
         report = sub.add_parser(kind, parents=[common], help=f"today's {kind} report（{name}）")
         report.add_argument("--company", required=True)
+    market = sub.add_parser("market", parents=[common], help="this week's market report（地合いレポート）")
+    market.add_argument("--week", help="the Monday of the report's week (default: this week's)")
     file = sub.add_parser("file", parents=[common], help="a file under companies/ or market/")
     file.add_argument("--path", required=True)
     file.add_argument("--message")
@@ -214,7 +244,7 @@ def main(argv: list[str] | None = None, send: Sender = _send, today: dt.date | N
          root: Path = ROOT) -> int:
     args = _parser().parse_args(argv)
     is_report = args.command in REPORT_COMMANDS
-    label = args.company if is_report else args.path
+    label = (args.week or "今週") if args.command == "market" else args.company if is_report else args.path
     token, channel = os.environ.get("SLACK_BOT_TOKEN", ""), os.environ.get("SLACK_CHANNEL_ID", "")
     if not token or not channel:
         if is_report:
@@ -224,7 +254,10 @@ def main(argv: list[str] | None = None, send: Sender = _send, today: dt.date | N
         return 1
     level = "warning" if is_report else "error"
     try:
-        if is_report:
+        if args.command == "market":
+            report, target = market_report(args.week or monday(today or dt.date.today()).isoformat(), root)
+            text = market_comment(report, args.repo, args.run_url)
+        elif is_report:
             report, target = todays_report(args.company, today or dt.date.today(), root, args.command)
             text = COMMENTS[args.command](report, args.repo, args.run_url)
         else:
