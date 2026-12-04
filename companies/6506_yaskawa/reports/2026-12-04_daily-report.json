@@ -51,6 +51,11 @@
  "news": 0,
  "earnings": null,
  "monthly": "2026-12-04",
+ "strategy": {
+  "short_verdict": "見送り",
+  "daily_leading": "弱気",
+  "hourly_leading": "弱気"
+ },
  "warnings": [],
  "md": "companies/6506_yaskawa/reports/2026-12-04_daily-report.md",
  "html": "companies/6506_yaskawa/reports/2026-12-04_daily-report.html"
