@@ -94,7 +94,8 @@ def _run(capsys, root: Path, *argv: str) -> dict:
 def _fills(md: Path) -> dict:
     text = md.read_text(encoding="utf-8")
     out = {"summary": "- 終値と前日比を見る\n- 注目1 を見る\n- 上方修正の開示がある",
-           "news": "- 上方修正の開示があった。注目ポイントの水準を試す材料になる"}
+           "news": "- 上方修正の開示があった。注目ポイントの水準を試す材料になる",
+           "strategy": "先頭のシナリオのきっかけの価格を終値で抜けるかを見る。保有している場合は損切りの目安を下回るかを見る。"}
     for line in text.splitlines():
         if "FILL:point_" in line:
             key = line.split("FILL:")[1].split()[0]
@@ -129,8 +130,13 @@ def test_prepare_fill_build(root, capsys):
     html = (reports / f"{TODAY}_daily-report.html").read_text(encoding="utf-8")
     assert "今日の注目" in html and "上方修正" in html and "2026-03-01_company-report.html" in html
     assert "新工場" in html and "報道" in html and "あと2日" in html
+    assert "売買シナリオ（参考）" in html and "まだ保有していない場合" in html and "保有している場合" in html
+    assert "先頭のシナリオのきっかけの価格" in html
     result = json.loads((reports / f"{TODAY}_daily-report.json").read_text(encoding="utf-8"))
     assert result["monthly"] == "2026-03-01" and result["points"]
+    assert result["strategy"]["short_verdict"] == "ウォッチ"
+    facts = json.loads((reports / f"{TODAY}_daily-report_facts.json").read_text(encoding="utf-8"))
+    assert facts["strategy"]["buys"] and not facts["strategy"]["valuation"]  # no valuation analysis in the fixture
     assert _run(capsys, root, "check", "--company", "1234")["next"] == "report_existing"
     assert not _run(capsys, root, "prepare", "--company", "1234", "--skip-prices")["ok"]
     # --redo moves today's daily report aside, never the monthly report
@@ -274,3 +280,16 @@ def test_write_guard_rules(tmp_path):
     past = f"companies/{DIR}/raw/news/2026-03-09_daily-news.md"
     (tmp_path / past).write_text("x", encoding="utf-8")
     assert "過去の収集日" in WG.decide("Edit", past, tmp_path, TODAY)
+
+
+def test_the_strategy_reading_is_required_and_checked(root, capsys):
+    reports = root / "companies" / DIR / "reports"
+    _monthly(reports)
+    _news(root)
+    _run(capsys, root, "prepare", "--company", "1234", "--skip-prices")
+    md = reports / f"{TODAY}_daily-report.md"
+    fills = _fills(md)
+    fills["strategy"] = "今が買い時で、4,000 円まで上昇する見込み。"
+    (reports / f"{TODAY}_daily-report_fills.json").write_text(json.dumps(fills, ensure_ascii=False), encoding="utf-8")
+    out = _run(capsys, root, "fill", "--company", "1234", "--build")
+    assert not out["ok"] and any(i.startswith("売買シナリオ") for i in out["issues"])
