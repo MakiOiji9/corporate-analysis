@@ -29,6 +29,18 @@ def _prices(path: Path, n: int = 320) -> None:
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def _hourly(path: Path, days: int = 60) -> None:
+    """1-hour bars (7 a day, Tokyo's 09:00-15:00) ending on the daily file's last day."""
+    end = dt.date(2025, 1, 1) + dt.timedelta(days=319)
+    lines = ["date,open,high,low,close,volume,retrieved"]
+    for k in range(days):
+        d = end - dt.timedelta(days=days - 1 - k)
+        for h in range(7):
+            c = 1300 + (k % 10) * 5 + h
+            lines.append(f"{d.isoformat()} {9 + h:02d}:00,{c},{c + 3},{c - 3},{c},{0 if h in (0, 2, 6) else 500},{TODAY}")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def _monthly(reports: Path, date: str = "2026-03-01") -> None:
     (reports / f"{date}_company-report.md").write_text("# 企業分析レポート\n", encoding="utf-8")
     (reports / f"{date}_company-report.html").write_text("<html></html>", encoding="utf-8")
@@ -125,6 +137,29 @@ def test_prepare_fill_build(root, capsys):
     out = _run(capsys, root, "prepare", "--company", "1234", "--skip-prices", "--redo")
     assert out["ok"] and out["superseded"]
     assert (reports / "2026-03-01_company-report.json").exists()
+
+
+def test_hourly_bars_feed_the_chart_the_brief_and_the_points(root, capsys):
+    reports = root / "companies" / DIR / "reports"
+    _monthly(reports)
+    _news(root)
+    out = _run(capsys, root, "prepare", "--company", "1234", "--skip-prices", "--skip-news")
+    assert any("1時間足が無い" in w for w in out["warnings"])  # no data/prices_1h.csv yet
+    _hourly(root / "companies" / DIR / "data" / "prices_1h.csv")
+    out = _run(capsys, root, "prepare", "--company", "1234", "--skip-prices", "--skip-news", "--redo")
+    assert not any("1時間足" in w for w in out["warnings"]), out["warnings"]
+    facts = json.loads((reports / f"{TODAY}_daily-report_facts.json").read_text(encoding="utf-8"))
+    hourly = facts["technical"]["hourly"]
+    assert hourly["ok"] and hourly["label"] == "1時間足" and hourly["date"].endswith(" 15:00")
+    assert len(facts["technical"]["hourly_view"]["chart"]["close"]) == 140
+    brief = (reports / f"{TODAY}_daily-report_brief.md").read_text(encoding="utf-8")
+    assert "### 1時間足（" in brief
+    md = reports / f"{TODAY}_daily-report.md"
+    (reports / f"{TODAY}_daily-report_fills.json").write_text(json.dumps(_fills(md), ensure_ascii=False), encoding="utf-8")
+    assert _run(capsys, root, "fill", "--company", "1234", "--build")["ok"]
+    html = (reports / f"{TODAY}_daily-report.html").read_text(encoding="utf-8")
+    assert "1時間足の株価とチャートパターン" in html and "日足の株価とチャートパターン" in html
+    assert "25本線" in html and "夜と休日の間は詰めて描く" in html
 
 
 def test_a_started_draft_is_kept(root, capsys):

@@ -1,16 +1,19 @@
 """日次レポートの「今日の注目ポイント」: the chart and the latest disclosures -> a few points to watch today.
 
 Pure functions. Inputs are the daily price rows (cr_prices.load, oldest first), the saved technical analysis
-(analysis/technical/technical.json, cr_tech_cache) and the disclosures (news_table.load rows). Each rule below makes
+(analysis/technical/technical.json, cr_tech_cache; its "hourly" key, when given, is the 1-hour view of
+cr_tech_views.view(rows, HOURLY) that daily_report.py adds) and the disclosures (news_table.load rows). Each rule below makes
 candidate points with a score (注目度, 0-100) from fixed constants; the highest MAX_POINTS at or above MIN_SCORE are
 shown (at least one: when nothing reaches MIN_SCORE, the range between the nearest support and resistance).
 
-  水準          the nearest resistance / support (technical.json) within NEAR_ATR × ATR of the close
+  水準          the nearest resistance / support (technical.json) within NEAR_ATR × ATR of the close; the hourly
+                view's (1時間足) too, HOURLY_PENALTY lower, unless a daily level on the same side is within
+                SAME_LEVEL_ATR × ATR of it
   高値・安値     a new 60-day / 52-week high or low, or the 52-week extreme within one ATR
   移動平均       the close crossed the 25・75・200-day line today; the 25-day line about to cross (or just crossed)
                 the 75-day line (golden / dead cross)
   チャートパターン a forming pattern near its trigger line (三尊・ダブルトップ…), a pattern just completed (its target
-                and failure line), a failed one
+                and failure line), a failed one; daily, weekly (WEEKLY_PENALTY lower) and hourly (HOURLY_PENALTY lower)
   勢い          RSI(14) at or beyond 70 / 30; the close outside the Bollinger band; the band squeezed
   値動き・出来高  a day's move of BIG_MOVE_ATR × ATR or more; volume VOLUME_SPIKE × its 20-day average or more
   開示・報道      disclosures (and the press the writer found, scored lower) dated within NEWS_DAYS days of the close
@@ -44,6 +47,9 @@ NEWS_SCORE = {"業績修正": 85, "決算": 80, "配当・自社株": 72, "M&A�
 WEB_SCORE_CAP = 60        # press found by a web search: below the company's own disclosures
 EARNINGS_DAYS = ((0, 90), (3, 80), (10, 66), (14, 52))  # (days until, score): the first bound the gap fits
 RANGE_SCORE = 30
+WEEKLY_PENALTY = 5        # a weekly pattern scores this much below the same daily one
+HOURLY_PENALTY = 10       # an hourly level or pattern scores this much below the same daily one (shorter-lived)
+SAME_LEVEL_ATR = 0.25     # an hourly level this close to a daily level on the same side repeats it (dropped)
 
 LEVEL, HIGHLOW, MA, PATTERN, MOMENTUM, MOVE, NEWS, EARNINGS = ("水準", "高値・安値", "移動平均", "チャートパターン", "勢い",
                                                               "値動き・出来高", "開示・ニュース", "決算発表")
@@ -103,35 +109,46 @@ def _level_text(item: dict) -> str:
     return f"{px(item['price'])}（{labels}）" if labels else px(item["price"])
 
 
-def level_points(close: float, atr: float, levels: dict) -> list[dict]:
-    """The nearest resistance above and support below, when within NEAR_ATR ATRs; plus the range (fallback)."""
+def level_points(close: float, atr: float, levels: dict, label: str = "日足", penalty: float = 0,
+                 skip: dict | None = None) -> list[dict]:
+    """The nearest resistance above and support below, when within NEAR_ATR ATRs; plus the range (fallback, daily
+    only). label / penalty: the timeframe (日足, or 1時間足 scored `penalty` lower, keys level_hourly_*); skip:
+    the daily levels ({resistances, supports}) an hourly level repeats when within SAME_LEVEL_ATR ATRs."""
     res, sup = levels.get("resistances") or [], levels.get("supports") or []
+    daily = label == "日足"
+    key, tag = ("level", "") if daily else ("level_hourly", f"{label}の")
+    skip = skip or {}
+
+    def repeats(price: float, side: str) -> bool:
+        return any(abs(price - x["price"]) <= SAME_LEVEL_ATR * atr for x in (skip.get(side) or [])[:1])
+
     out = []
     if res:
         r = res[0]
         d = (r["price"] - close) / atr
-        if 0 <= d <= NEAR_ATR:
-            nxt = f"次の抵抗線 {_level_text(res[1])}が目安になる" if len(res) > 1 else "上の目安は直近の高値になる"
+        if 0 <= d <= NEAR_ATR and not repeats(r["price"], "resistances"):
+            nxt = f"{tag}次の抵抗線 {_level_text(res[1])}が目安になる" if len(res) > 1 else "上の目安は直近の高値になる"
             conds = [f"終値で {px(r['price'])} を上抜けると、{nxt}",
                      f"{px(r['price'])} の手前で押し戻されると、" +
-                     (f"支持線 {px(sup[0]['price'])} までの範囲で動く形が続く" if sup else "上値の重さが確かめられる")]
-            score = 55 + 25 * (1 - d / NEAR_ATR) + 5 * min(2, len(r.get("labels") or []) - 1)
-            out.append(_point("level_resistance", LEVEL, f"抵抗線 {px(r['price'])} を上抜けるか", UP, score,
-                              [f"終値 {px(close)}、上の抵抗線 {_level_text(r)}まで {(r['price'] / close - 1):+.1%}"
+                     (f"{tag}支持線 {px(sup[0]['price'])} までの範囲で動く形が続く" if sup else "上値の重さが確かめられる")]
+            score = 55 + 25 * (1 - d / NEAR_ATR) + 5 * min(2, len(r.get("labels") or []) - 1) - penalty
+            out.append(_point(f"{key}_resistance", LEVEL, f"{tag}抵抗線 {px(r['price'])} を上抜けるか", UP, score,
+                              [f"終値 {px(close)}、{tag}上の抵抗線 {_level_text(r)}まで {(r['price'] / close - 1):+.1%}"
                                f"（1日の平均的な値幅 ATR {px(atr)} の {d:.1f} 倍）"], conds,
-                              prices={"抵抗線": r["price"]}))
+                              timeframe=label, prices={"抵抗線": r["price"]}))
     if sup:
         s = sup[0]
         d = (close - s["price"]) / atr
-        if 0 <= d <= NEAR_ATR:
-            nxt = f"次の支持線 {_level_text(sup[1])}が目安になる" if len(sup) > 1 else "下の目安は直近の安値になる"
+        if 0 <= d <= NEAR_ATR and not repeats(s["price"], "supports"):
+            nxt = f"{tag}次の支持線 {_level_text(sup[1])}が目安になる" if len(sup) > 1 else "下の目安は直近の安値になる"
             conds = [f"終値で {px(s['price'])} を割り込むと、{nxt}",
                      f"{px(s['price'])} の上で踏みとどまれば、支持線として働いていることが確かめられる"]
-            score = 55 + 25 * (1 - d / NEAR_ATR) + 5 * min(2, len(s.get("labels") or []) - 1)
-            out.append(_point("level_support", LEVEL, f"支持線 {px(s['price'])} を守れるか", DOWN, score,
-                              [f"終値 {px(close)}、下の支持線 {_level_text(s)}まで {(s['price'] / close - 1):+.1%}"
-                               f"（ATR {px(atr)} の {d:.1f} 倍）"], conds, prices={"支持線": s["price"]}))
-    if res and sup:
+            score = 55 + 25 * (1 - d / NEAR_ATR) + 5 * min(2, len(s.get("labels") or []) - 1) - penalty
+            out.append(_point(f"{key}_support", LEVEL, f"{tag}支持線 {px(s['price'])} を守れるか", DOWN, score,
+                              [f"終値 {px(close)}、{tag}下の支持線 {_level_text(s)}まで {(s['price'] / close - 1):+.1%}"
+                               f"（ATR {px(atr)} の {d:.1f} 倍）"], conds, timeframe=label,
+                              prices={"支持線": s["price"]}))
+    if daily and res and sup:
         r, s = res[0]["price"], sup[0]["price"]
         out.append(_point("level_range", LEVEL, f"支持線 {px(s)} と抵抗線 {px(r)} のどちらに向かうか", FLAT, RANGE_SCORE,
                           [f"終値 {px(close)} は、支持線 {_level_text(sup[0])} と抵抗線 {_level_text(res[0])} の間"],
@@ -226,13 +243,14 @@ def _distance_atr(close: float, price: float | None, atr: float) -> float | None
 
 
 def pattern_points(close: float, atr: float, tech: dict) -> list[dict]:
-    """Forming patterns near their trigger, completed ones (target / failure line), failed ones; daily and weekly."""
+    """Forming patterns near their trigger, completed ones (target / failure line), failed ones; daily, weekly and
+    hourly (the distances are in daily ATRs: how far today's move has to go)."""
     out = []
-    for key, penalty in (("daily", 0), ("weekly", 5)):
+    for key, penalty in (("daily", 0), ("weekly", WEEKLY_PENALTY), ("hourly", HOURLY_PENALTY)):
         view = tech.get(key) or {}
         if not view.get("ok"):
             continue
-        label = view.get("label") or ("日足" if key == "daily" else "週足")
+        label = view.get("label") or P.LABEL[key]
         for p in (view.get("patterns") or {}).get("patterns") or []:
             name, status, bias = p["name"], p["status"], p.get("bias") or FLAT
             trigger, target, inv = p.get("trigger"), p.get("target"), p.get("invalidation")
@@ -398,7 +416,11 @@ def evaluate(rows: list[dict], tech: dict | None, news: list[dict], earnings: di
     close, atr = closes[-1], ind["atr"]
     daily = (tech or {}).get("daily") or {}
     levels = ((daily.get("aspects") or {}).get("levels") or {}) if daily.get("ok") else {}
-    candidates = (level_points(close, atr, levels) + high_low_points(closes, atr) + ma_points(closes, dates)
+    hourly = (tech or {}).get("hourly") or {}
+    hourly_levels = ((hourly.get("aspects") or {}).get("levels") or {}) if hourly.get("ok") else {}
+    candidates = (level_points(close, atr, levels)
+                  + level_points(close, atr, hourly_levels, P.LABEL[P.HOURLY], HOURLY_PENALTY, levels)
+                  + high_low_points(closes, atr) + ma_points(closes, dates)
                   + pattern_points(close, atr, tech or {}) + momentum_points(closes, ind) + move_points(rows, ind)
                   + news_points(news, ind["date"]) + earnings_points(earnings, today or ind["date"]))
     points = select(candidates)

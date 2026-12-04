@@ -88,13 +88,14 @@ $PY -I tools/report/daily_report.py prepare --company {company} [--redo] [--skip
 
 - 今日の開示・ニュース（手順 1.5）が終わっていなければ `ok: false` と `next`（news / news_write / news_fix）を返す。手順 1.5 に戻る
 
-- 株価を取得して `data/prices.csv` を更新し（`prices.ok`）、終値が変わっていればテクニカル分析（`analysis/technical/`）を作り直し、注目ポイントを選んで facts.json・brief.md・md の骨組みを作る
+- 株価を取得して `data/prices.csv` を、1時間足を取得して `data/prices_1h.csv` を更新し（`prices.ok`・`hourly_prices.ok`）、終値が変わっていればテクニカル分析（`analysis/technical/`）を作り直し、1時間足の見立てを出し、注目ポイントを選んで facts.json・brief.md・md の骨組みを作る
+- 1時間足の支持線・抵抗線とチャートパターンも注目ポイントの候補になる（日足より注目度を10低くする。見出しと種類に「1時間足」と出る）。1時間足は数日の短い動きを見るもので、日足より早く変わる。書くときは日足と混同しない
 - 返り値の `points` が今日の注目ポイント（見出しと注目度）。build まで変わらない
 - `fill_keys` が書く欄の一覧、`fills_json` が書き手の JSON の置き場所（`reports/{日付}_daily-report_fills.json`）
 - 開示・ニュースが無い日は、その欄をスクリプトが記入済みにする（`fill_keys` に `news` が出ない）
 - 開示・ニュースの表は、開示（`raw/news/*_press-releases.md` と今日の daily-news の1章）と報道（daily-news の3章）をまとめたもの。出所の列で区別する。報道の注目度は開示より低く抑える（60まで）
 - 次の決算発表予定日が14日以内なら、注目ポイントの候補になる（`earnings` は予定日）
-- `prices.ok: false`・`warnings` は完了報告の「警告」行に書く（株価の取得を再試行しない）
+- `prices.ok: false`・`hourly_prices.ok: false`・`warnings` は完了報告の「警告」行に書く（株価・1時間足の取得を再試行しない）
 
 ### 3. 執筆（LLM）
 

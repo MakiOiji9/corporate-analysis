@@ -12,8 +12,10 @@ check:   whether the monthly company report has ever been built (if not, next is
          (raw/news/{date}_daily-news.md, tools/collect/news_daily.py) and today's daily report -> "next":
          company-report, news (run news_daily.py run), news_write (the writer's web search, FILL left), news_fix (the
          writer's rows malformed), prepare, write (FILL left), build (filled, not built) or report_existing.
-prepare: (today's daily-news must be done, or --skip-news) fetch the share prices (tools/collect/stock_prices.py), refresh the technical analysis when the close moved
-         (cr_tech_cache.py), pick today's points to watch (dr_watch.py) and write reports/{date}_daily-report_facts.json,
+prepare: (today's daily-news must be done, or --skip-news) fetch the share prices (tools/collect/stock_prices.py) and
+         the 1-hour bars (tools/collect/stock_prices_hourly.py -> data/prices_1h.csv; --skip-prices skips both),
+         refresh the technical analysis when the close moved (cr_tech_cache.py), read the hourly view
+         (cr_tech_views.view over the last HOURLY_BARS bars; not saved to analysis/technical), pick today's points to watch (dr_watch.py) and write reports/{date}_daily-report_facts.json,
          {date}_daily-report_brief.md (what the writer reads) and the {date}_daily-report.md skeleton (FILL markers for
          the 3行まとめ, one comment per point and the disclosures). A draft somebody has written into is kept (--redo
          starts over).
@@ -43,13 +45,16 @@ import cr_lint as LT  # noqa: E402
 import cr_plain as P  # noqa: E402
 import cr_prices as CP  # noqa: E402
 import cr_status as S  # noqa: E402
+import cr_patterns as CPT  # noqa: E402
 import cr_tech_cache as TC  # noqa: E402
+import cr_tech_views as TV  # noqa: E402
 import dr_doc as D  # noqa: E402
 import dr_render as R  # noqa: E402
 import dr_watch as W  # noqa: E402
 import news_daily as ND  # noqa: E402
 import news_table as NT  # noqa: E402
 import stock_prices as SP  # noqa: E402
+import stock_prices_hourly as SPH  # noqa: E402
 from common import atomic_write_text, utf8_stdout  # noqa: E402
 
 KIND = "daily-report"
@@ -64,6 +69,8 @@ MONTHLY_OLD_DAYS = 45       # the monthly report is quoted as it is; past this i
 NEWS_SOURCE_JP = "適時開示（TDnet）・会社のプレスリリース・web 検索で見つけた報道"
 NEWS_SOURCE_US = "SEC EDGAR の提出書類・会社のプレスリリース・web 検索で見つけた報道"
 NEWS_NEXT = {"write": "news_write", "issues": "news_fix"}
+HOURLY_BARS = 3500          # the hourly view reads the last this many 1-hour bars (about 2 years of Tokyo's 7 a day)
+HOURLY_STALE_DAYS = 4       # the last hourly bar this many days older than the close is flagged
 
 
 def emit(payload: dict) -> int:
@@ -148,14 +155,26 @@ def _view(v: dict) -> dict:
             "scenarios": [{k: sc[s][k] for k in ("name", "text", "confidence")} for s in ("bull", "base", "bear") if s in sc]}
 
 
-def build_facts(root: Path, company: S.Company, today: str, rows: list[dict], tech: dict, prices: dict) -> dict:
+def hourly_view(company: S.Company) -> dict:
+    """The 1-hour view (cr_tech_views.view, HOURLY) of data/prices_1h.csv's last HOURLY_BARS bars; ok False with
+    no file or too few bars."""
+    rows = CP.load(company.path / "data" / SPH.FILE)[-HOURLY_BARS:]
+    if not rows:
+        return {"ok": False, "timeframe": CPT.HOURLY, "label": CPT.LABEL[CPT.HOURLY], "date": None}
+    return TV.view(rows, CPT.HOURLY)
+
+
+def build_facts(root: Path, company: S.Company, today: str, rows: list[dict], tech: dict, prices: dict,
+                hourly: dict | None = None, hourly_prices: dict | None = None) -> dict:
     market = F.market_of(company)
     news_dir = company.path / "raw" / "news"
     news_all = NT.load(news_dir, include_web=True)
     earnings = ND.latest_earnings(news_dir, today)
     if earnings:
         earnings["days"] = (dt.date.fromisoformat(earnings["date"]) - dt.date.fromisoformat(today)).days
-    watch = W.evaluate(rows, tech, news_all, earnings, today)
+    hourly = hourly or {"ok": False, "label": CPT.LABEL[CPT.HOURLY], "date": None}
+    hourly_prices = hourly_prices or {"ok": False, "skipped": True}
+    watch = W.evaluate(rows, {**tech, "hourly": hourly}, news_all, earnings, today)
     ind = watch["indicators"]
     since = (dt.date.fromisoformat(today) - dt.timedelta(days=NEWS_SECTION_DAYS)).isoformat()
     m = monthly(company)
@@ -168,6 +187,13 @@ def build_facts(root: Path, company: S.Company, today: str, rows: list[dict], te
         warnings += [f"開示・ニュースの取得元を読めなかった: {e}" for e in ND.fetch_errors(root / news["path"])]
     if not prices.get("ok") and not prices.get("skipped"):
         warnings.append(f"株価を取り直せなかったため、手元の株価で作った（{prices.get('error') or '理由不明'}）")
+    if not hourly_prices.get("ok") and not hourly_prices.get("skipped"):
+        warnings.append(f"1時間足を取り直せなかったため、手元の1時間足で作った（{hourly_prices.get('error') or '理由不明'}）")
+    if not hourly.get("ok"):
+        warnings.append("1時間足が無い・本数が足りないため、1時間足のチャートと見立てを出せない")
+    elif ind.get("date") and (dt.date.fromisoformat(ind["date"])
+                              - dt.date.fromisoformat(hourly["date"][:10])).days > HOURLY_STALE_DAYS:
+        warnings.append(f"1時間足の最後の足 {hourly['date']} が終値の日付 {ind['date']} より古い")
     if ind.get("date") and (dt.date.fromisoformat(today) - dt.date.fromisoformat(ind["date"])).days > PRICE_STALE_DAYS:
         warnings.append(f"終値の日付 {ind['date']} が古い（作成日 {today}）")
     if not watch["ok"]:
@@ -180,7 +206,8 @@ def build_facts(root: Path, company: S.Company, today: str, rows: list[dict], te
         "indicators": ind,
         "technical": {"price_asof": tech.get("price_asof"), "generated_at": tech.get("generated_at"),
                       "alignment": tech.get("alignment"), "daily": _view(tech.get("daily")),
-                      "weekly": _view(tech.get("weekly")), "daily_view": tech.get("daily") or {}},
+                      "weekly": _view(tech.get("weekly")), "daily_view": tech.get("daily") or {},
+                      "hourly": {**_view(hourly), "date": hourly.get("date")}, "hourly_view": hourly},
         "watch": {"version": W.VERSION, "ok": watch["ok"], "points": watch["points"],
                   "others": watch.get("others", []), "candidates": watch["candidates"]},
         "news": {"days": NEWS_SECTION_DAYS, "source": NEWS_SOURCE_JP if market == "日本" else NEWS_SOURCE_US,
@@ -237,9 +264,11 @@ def cmd_prepare(args: argparse.Namespace, root: Path) -> int:
         superseded = A.supersede_today(company.reports_dir, today, KIND)
     prices = ({"ok": False, "skipped": True} if args.skip_prices
               else SP.run(root, company.dirname, SP.DEFAULT_YEARS, today))
+    hourly_prices = ({"ok": False, "skipped": True} if args.skip_prices
+                     else SPH.run(root, company.dirname, SPH.DEFAULT_DAYS, today))
     rows = CP.load(company.path / "data" / "prices.csv")
     tech = TC.ensure(company.path, rows) if rows else {"ok": False}
-    facts = build_facts(root, company, today, rows, tech, prices)
+    facts = build_facts(root, company, today, rows, tech, prices, hourly_view(company), hourly_prices)
     company.reports_dir.mkdir(parents=True, exist_ok=True)
     atomic_write_text(company.file(today, FACTS_SUFFIX), json.dumps(facts, ensure_ascii=False, indent=1) + "\n")
     skeleton = AF.prefill(D.render_skeleton(_template(root, KIND, "report.md"), facts, company.rel(brief_path)),
@@ -251,6 +280,7 @@ def cmd_prepare(args: argparse.Namespace, root: Path) -> int:
         "md": company.rel(md_path), "superseded": company.rel(superseded) if superseded else None,
         **_fields(company, md_path),
         "prices": {k: prices[k] for k in ("ok", "skipped", "rows", "last", "error") if k in prices},
+        "hourly_prices": {k: hourly_prices[k] for k in ("ok", "skipped", "rows", "last", "error") if k in hourly_prices},
         "price_date": facts["indicators"].get("date"),
         "points": [f"注目{p['no']} {p['title']}（{p['score']}）" for p in facts["watch"]["points"]],
         "news": len(facts["news"]["recent"]), "earnings": (facts.get("earnings") or {}).get("date"),
@@ -342,7 +372,7 @@ def main(argv: list[str] | None = None, root: Path = A.REPO_ROOT) -> int:
         p.add_argument("--date", help="YYYY-MM-DD（check/prepare: 今日の代わり、fill/build: 対象のレポートの日付）")
         if name == "prepare":
             p.add_argument("--redo", action="store_true", help="今日の build 済み・書きかけの日次レポートがあっても作り直す")
-            p.add_argument("--skip-prices", action="store_true", help="株価を取りに行かない（data/prices.csv をそのまま使う）")
+            p.add_argument("--skip-prices", action="store_true", help="株価と1時間足を取りに行かない（data/prices.csv・data/prices_1h.csv をそのまま使う）")
             p.add_argument("--skip-news", action="store_true",
                            help="今日の開示・ニュースが終わっていなくても進む（取得も記入もできなかったときだけ。レポートに出る）")
         if name == "fill":

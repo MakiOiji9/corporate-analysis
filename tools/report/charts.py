@@ -43,7 +43,8 @@ def tick_decimals(ticks: list[float]) -> int:
 
 
 def _ordinal(date: str) -> int:
-    return dt.date.fromisoformat(date).toordinal()
+    """The day of a "YYYY-MM-DD" (or "YYYY-MM-DD HH:MM", an intraday bar) label."""
+    return dt.date.fromisoformat(date[:10]).toordinal()
 
 
 def _frame(width: int, height: int, title: str, body: list[str]) -> str:
@@ -74,7 +75,7 @@ def _x_axis(positions: list[tuple[str, float]], bottom: float, count: int = 5) -
     out = []
     for k, i in enumerate(picks):
         d, xx = positions[i]
-        label = d[:7] if span_days > 200 else d[5:]
+        label = d[:7] if span_days > 200 else d[5:10]
         anchor = "start" if k == 0 else ("end" if k == len(picks) - 1 else "middle")
         out.append(f'<text class="tick" x="{xx:.1f}" y="{bottom + 18}" text-anchor="{anchor}">{label}</text>')
     return out
@@ -108,11 +109,12 @@ def _hlines(hlines: list[dict], y, left: float, right: float, decimals: int) -> 
 
 
 def line_chart(series: list[dict], title: str, decimals: int = 1, width: int = 720, height: int = 300,
-               hlines: list[dict] | None = None) -> str:
+               hlines: list[dict] | None = None, even: bool = False) -> str:
     """series: [{"label", "points": [[date, value], ...], "cls"?, "markers"?}]; the mark class is cls or s{i} (series
     index). markers: True draws a visible dot at every point (the peaks and troughs of a chart pattern).
     hlines: horizontal reference lines [{label, value, cls}] drawn across the chart and kept inside the scale.
-    Hover dots are drawn only for series of up to HIT_POINTS points (a daily series would make the file heavy)."""
+    Hover dots are drawn only for series of up to HIT_POINTS points (a daily series would make the file heavy).
+    even: place the points evenly by their order instead of by date (intraday bars: no gaps for the nights)."""
     drawn = [(i, s) for i, s in enumerate(series) if s.get("points")]
     if not drawn:
         return EMPTY
@@ -121,10 +123,12 @@ def line_chart(series: list[dict], title: str, decimals: int = 1, width: int = 7
     values = [p[1] for _, s in drawn for p in s["points"]] + [h["value"] for h in hlines]
     dates = sorted({p[0] for _, s in drawn for p in s["points"]})
     ticks = nice_ticks(min(values), max(values))
-    x0, x1 = _ordinal(dates[0]), _ordinal(dates[-1])
+    order = {d: i for i, d in enumerate(dates)}
+    pos = (lambda d: order[d]) if even else _ordinal  # noqa: E731
+    x0, x1 = pos(dates[0]), pos(dates[-1])
 
     def x(d: str) -> float:
-        return left + (right - left) * ((_ordinal(d) - x0) / (x1 - x0) if x1 > x0 else 0.5)
+        return left + (right - left) * ((pos(d) - x0) / (x1 - x0) if x1 > x0 else 0.5)
 
     def y(v: float) -> float:
         return bottom - (bottom - top) * (v - ticks[0]) / (ticks[-1] - ticks[0])
