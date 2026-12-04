@@ -281,7 +281,7 @@ everything-claude-code プラグインの Fact-Forcing Gate（ファイル作成
 | ワークフロー | 実行日時（JST） | 内容 |
 |---|---|---|
 | `.github/workflows/market-report.yml` | 毎週月曜 0:10 | `/market-report`（その週の月曜の週。材料が古ければスキルが collect-market-info を先に実行） |
-| `.github/workflows/daily-report.yml` | 月〜金 0:30（A グループ）・5:40（B グループ） | お気に入り（`companies/favorites.json`）の企業ごとに `/daily-report {企業}` を1社ずつ実行 |
+| `.github/workflows/daily-report.yml` | 月〜金 0:40（A グループ）・5:40（B グループ） | お気に入り（`companies/favorites.json`）の企業ごとに `/daily-report {企業}` を1社ずつ実行 |
 | `.github/workflows/weekly-report.yml` | 土曜 23:00（A グループ）・日曜 3:10（B グループ） | 同じ形で `/weekly-report {企業}`（その土日に終わった月〜金の週） |
 | `.github/workflows/company-report.yml` | 毎月1日 10:50（A グループ）・16:00（B グループ） | 同じ形で `/company-report {企業}`（月次） |
 | `.github/workflows/issue-company-report.yml` | Issue「企業の初期分析」にラベル `company-analysis` が付いたとき | Issue ごとの作業ブランチとドラフト PR で、`/collect-company-info … mode=full 担当=…`（未了の担当だけ、1担当ずつコミット）→ `/company-report` を進め、完了したら PR を main にマージして Issue に結果をコメント |
@@ -291,8 +291,8 @@ everything-claude-code プラグインの Fact-Forcing Gate（ファイル作成
 - どちらも Claude Code（バージョンはワークフローの `CLAUDE_CODE_VERSION`）を npm でインストールし、`claude -p` でヘッドレス実行する。権限は `.github/claude/ci-settings.json`（`--permission-mode dontAsk`。許可リストに無いツールは確認なしで拒否）と、`.claude/settings.json` の書き込みガード
 - 完了したら `.github/scripts/commit-outputs.sh` が `companies/`・`market/` の変更だけを main にコミットして push する。それ以外のパス（コード・設定・台帳）が変わっていたらコミットせず失敗する。途中で止まった分析もコミットされ、次の実行は鮮度が新しい分析をスキップして続きから進む
 - 日付はすべて JST（`TZ=Asia/Tokyo`）。GitHub の cron は UTC なので `日〜木 15:30 UTC` のように1日ずれて書いてある。混雑時は数分〜数十分遅れることがある
-- concurrency のグループはワークフローごと（`reports-market`・`reports-daily`・`reports-weekly`・`reports-company`）で、同じワークフローの A と B は同時に走らない。種類が違えば同時に走ることがあり、main への push がぶつかったら `commit-outputs.sh` が取り込み直して再試行する。GitHub の仕様で1グループに待機できるのは1件だけなので、実行中＋待機中のところへ次の実行が来ると、待機中の実行は黙って取り消される（例: 日次の A が 5:40 を過ぎても終わらず待機中の B がいるところへ、翌日 0:30 の A が来る）。Summary に実行が無い日はこれを疑う
-- 月曜の日次（A 0:30）は地合いレポート（0:10）の完了を待たない。日次・週次は地合いの結論を前提の欄に引用するだけなので、地合いレポートがまだなら前の週のものを引用する
+- concurrency のグループはワークフローごと（`reports-market`・`reports-daily`・`reports-weekly`・`reports-company`）で、同じワークフローの A と B は同時に走らない。種類が違えば同時に走ることがあり、main への push がぶつかったら `commit-outputs.sh` が取り込み直して再試行する。GitHub の仕様で1グループに待機できるのは1件だけなので、実行中＋待機中のところへ次の実行が来ると、待機中の実行は黙って取り消される（例: 日次の A が 5:40 を過ぎても終わらず待機中の B がいるところへ、翌日 0:40 の A が来る）。Summary に実行が無い日はこれを疑う
+- 月曜の日次（A 0:40）は地合いレポート（0:10。実績で15〜20分）の完了を待たないが、終わった後に始まるよう時刻を空けている。地合いレポートが長引いたときは、日次・週次は地合いの結論を前提の欄に引用するだけなので、前の週のものを引用する
 - main へ push できなかったとき（競合・ブランチ保護）は、出力を `auto/rescue-…` ブランチに退避して失敗にする。手でマージする
 - 原本（`sources/`）は git にコミットされるので実行間で引き継がれる。git 管理外の 20MB 超の原本（`sources/_large/`）と `.cache/` は Actions のキャッシュで引き継ぐ（7日使われなければ消えるので、その後は再取得になる）
 - 結果（完了報告・未完了の企業・コミット）は各実行の Summary に出る。会話ログは保存しない
