@@ -280,7 +280,7 @@ everything-claude-code プラグインの Fact-Forcing Gate（ファイル作成
 
 | ワークフロー | 実行日時（JST） | 内容 |
 |---|---|---|
-| `.github/workflows/market-report.yml` | 毎週月曜 0:10 | `/market-report`（その週の月曜の週。材料が古ければスキルが collect-market-info を先に実行） |
+| `.github/workflows/market-report.yml` | 毎週月曜 0:10 | `/market-report`（その週の月曜の週。材料が古ければスキルが collect-market-info を先に実行）。できたら Slack に投稿する |
 | `.github/workflows/daily-report.yml` | 月〜金 0:40（A グループ）・5:40（B グループ） | お気に入り（`companies/favorites.json`）の企業ごとに `/daily-report {企業}` を1社ずつ実行 |
 | `.github/workflows/weekly-report.yml` | 土曜 23:00（A グループ）・日曜 3:10（B グループ） | 同じ形で `/weekly-report {企業}`（その土日に終わった月〜金の週） |
 | `.github/workflows/company-report.yml` | 毎月1日 10:50（A グループ）・16:00（B グループ） | 同じ形で `/company-report {企業}`（月次） |
@@ -315,7 +315,7 @@ everything-claude-code プラグインの Fact-Forcing Gate（ファイル作成
 1. ローカルで `claude setup-token` を実行し、表示された OAuth トークン（1年有効。Claude の利用にだけ使える）を控える。Pro / Max の利用枠を使うので、平日最大10社を回すなら Max を推奨（枠を使い切るとその企業は未完了になり、翌日続きから進む）
 2. GitHub のリポジトリの Settings → Environments で `reports` を作り、Deployment branches を `main` だけにする
 3. `reports` の Environment secrets に登録する: `CLAUDE_CODE_OAUTH_TOKEN`（手順 1）、`EDINET_API_KEY`・`FRED_API_KEY`・`SEC_USER_AGENT`（`.env` と同じ値）
-   - 任意: 企業分析レポートの HTML を Slack に投稿するなら、Slack App（Bot Token Scopes に `files:write`）をワークスペースにインストールし、Bot User OAuth Token（`xoxb-…`）を Environment secrets の `SLACK_BOT_TOKEN`、投稿先チャンネルの ID（`C…`。チャンネル詳細の最下部。秘密ではない）を Environment variables の `SLACK_CHANNEL_ID` に登録して、そのチャンネルに App を招待する（`/invite @App名`）。`favorites-report.yml` がレポートの build・コミットの後に `.github/scripts/slack_post.py {company,daily,weekly}` で HTML を添付し、月次は3期間の判定・STEP 1〜3・株価、日次は終値・日足のトレンド・注目ポイント上位3件・次の決算発表予定日、週次は週の騰落・指数との差・トレンドの判定と前週からの変化を添える。未登録なら投稿しない。投稿に失敗しても警告だけでジョブは失敗にしない。任意のファイルは `slack-post.yml`（`slack_post.py file`。未登録・失敗ならジョブが失敗する）で投稿する
+   - 任意: 企業分析レポートの HTML を Slack に投稿するなら、Slack App（Bot Token Scopes に `files:write`）をワークスペースにインストールし、Bot User OAuth Token（`xoxb-…`）を Environment secrets の `SLACK_BOT_TOKEN`、投稿先チャンネルの ID（`C…`。チャンネル詳細の最下部。秘密ではない）を Environment variables の `SLACK_CHANNEL_ID` に登録して、そのチャンネルに App を招待する（`/invite @App名`）。`favorites-report.yml` と `market-report.yml` がレポートの build・コミットの後に `.github/scripts/slack_post.py {company,daily,weekly,market}` で HTML を添付し、地合いは日本・米国の注意の度合いと短期・中期・長期の判断、月次は3期間の判定・STEP 1〜3・株価、日次は終値・日足のトレンド・注目ポイント上位3件・次の決算発表予定日、週次は週の騰落・指数との差・トレンドの判定と前週からの変化を添える。未登録なら投稿しない。投稿に失敗しても警告だけでジョブは失敗にしない。任意のファイルは `slack-post.yml`（`slack_post.py file`。未登録・失敗ならジョブが失敗する）で投稿する
 4. お気に入りを `favorites` スキルで登録してコミットする。Issue からの初期分析を使うなら、Issues → Labels でラベル `company-analysis` を作る（無いとテンプレートのラベルが付かず、ワークフローが動かない）。あわせて Settings → Actions → General の「Allow GitHub Actions to create and approve pull requests」を ON にする（作業ブランチのドラフト PR を GITHUB_TOKEN で作るため）
 5. Actions タブから `market-report` → `company-report` → `daily-report` → `weekly-report`（グループ A）を Run workflow で手動実行し、Summary で完了報告・拒否されたツール・コミットを確認する
 
