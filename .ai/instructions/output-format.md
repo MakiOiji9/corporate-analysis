@@ -85,9 +85,9 @@ companies/{ticker}_{name}/
 └── reports/
     ├── YYYY-MM-DD_{type}.md     # 投資レポート
     │                            # type: initiation（新規）/ update（更新）/ exit（撤退）
-    ├── YYYY-MM-DD_company-report.html        # 企業分析レポート（company-report。STEP 1〜3 と短期・中期・長期の判定、株価の過去レンジ。単一 HTML、スクリプトが生成）
+    ├── YYYY-MM-DD_company-report.html        # 企業分析レポート（company-report。STEP 1〜3 と短期・中期・長期の判定、株価の過去レンジ、前回の月次からの変化。単一 HTML、スクリプトが生成）
     ├── YYYY-MM-DD_company-report.md          # レポートの文章（判定の表はスクリプト、FILL 欄は LLM）
-    ├── YYYY-MM-DD_company-report.json        # 3期間の判定・STEP 1〜3・株価レンジの要約（スクリプトが生成）
+    ├── YYYY-MM-DD_company-report.json        # 3期間の判定・STEP 1〜3・株価レンジ・主要な数値の要約。次の月の「前回からの変化」が読む（スクリプトが生成）
     ├── YYYY-MM-DD_company-report_facts.json  # 判定と数値のすべて（スクリプトが生成）
     ├── YYYY-MM-DD_company-report_brief.md    # 執筆の材料（スクリプトが生成）
     ├── YYYY-MM-DD_daily-report.html          # 日次レポート（daily-report。テクニカルと最新の開示から今日の注目ポイント。単一 HTML、スクリプトが生成）

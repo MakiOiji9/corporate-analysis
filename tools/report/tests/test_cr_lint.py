@@ -19,7 +19,7 @@ def _facts(target=488.0, resistance=488.0, scored="もみ合い（方向感な�
 
 def test_take_profits_agree_or_are_warned():
     assert LT.take_profits(_facts()) == []
-    assert "03章の売買シナリオは 488" in LT.take_profits(_facts(resistance=549.0))[0]
+    assert "02章の売買シナリオは 488" in LT.take_profits(_facts(resistance=549.0))[0]
     fair = _facts(resistance=549.0)
     fair["scenarios"]["buys"][0]["target1"]["label"] = "適正PBR の株価"
     assert LT.take_profits(fair) == []  # a valuation target is not a chart line

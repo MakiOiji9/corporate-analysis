@@ -23,12 +23,12 @@ HORIZONS = (("short", "短期（〜3ヶ月）"), ("mid", "中期（6ヶ月〜1�
 TEXT_KEYS = (("about", "2."), ("short", "3.1"), ("mid", "3.2"), ("long", "3.3"),
              ("thesis", "4.1"), ("break", "4.2"), ("watch", "4.3"),
              ("buffett", "5.1"), ("soros", "5.2"), ("rogers", "5.3"), ("technical", "6.1"), ("moves", "6.2"),
-             ("phase", "6.3"), ("winds", "6.4"))
+             ("phase", "6.3"), ("winds", "6.4"), ("changes", "8.1"))
 LIST_KEYS = ("break", "watch")
 LEGEND_LIMIT = 200
 PHASE_HEAD = "株価の局面: "
 LIMITS = {"about": 200, "short": 300, "mid": 300, "long": 350, "thesis": 200, "technical": 250,
-          "moves": 300, "phase": 200, "winds": 150,
+          "moves": 300, "phase": 200, "winds": 150, "changes": 200,
           **{key: LEGEND_LIMIT for key in L.KEYS}}
 SUMMARY_TITLE, SUMMARY_LINES, SUMMARY_LIMIT = "3行まとめ", 3, 60
 LIST_RANGE = (2, 4)
@@ -62,6 +62,35 @@ def horizon_rows(facts: dict) -> str:
 
 
 # ---------------------------------------------------------------- brief
+
+CHANGE_HEADER = "| 区分 | 項目 | 前回 | 今回 | 変化 |"
+
+
+def change_head(facts: dict) -> str:
+    c = facts.get("changes") or {}
+    if not c.get("ok"):
+        return f"前回の月次レポート: なし（{c.get('reason') or '今回が初回'}）"
+    return f"前回の月次レポート: {c['prev_date']}（判定が変わった項目 {len(c['changed'])} 件）"
+
+
+def change_rows(facts: dict) -> str:
+    """The rows of 8章 (cr_changes): the changed verdicts first, then the others, then the key figures."""
+    c = facts.get("changes") or {}
+    if not c.get("ok"):
+        return "| — | 前回の月次レポートは無い | — | — | — |"
+    return "\n".join(f"| {cell(r['group'])} | {cell(r['item'])} | {cell(r['before'])} | {cell(r['after'])} | {cell(r['change'])} |"
+                     for r in c["rows"])
+
+
+def no_change_text(facts: dict) -> str | None:
+    """8.1 when the writer has nothing to explain: no previous report, or no verdict changed."""
+    c = facts.get("changes") or {}
+    if not c.get("ok"):
+        return "前回の月次レポートが無いため、変化は示さない（今回が初回）。"
+    if not c["changed"]:
+        return f"前回（{c['prev_date']}）から判定の変化は無い。数値の差は表のとおり。"
+    return None
+
 
 def _table(header: list[str], rows: list[list[object]]) -> list[str]:
     body = ["| " + " | ".join(cell(c) for c in r) + " |" for r in rows]
@@ -436,6 +465,8 @@ def render_brief(facts: dict, md_rel: str) -> str:
     lines += _move_lines(facts.get("moves") or {}) + _phase_lines(facts.get("phase") or {})
     lines += _governance_lines(facts.get("governance"), facts.get("management"))
     lines += _recent(facts) + _conditions(facts) + L.brief_lines(facts)
+    lines += ["## 前回の月次からの変化（8章の材料。表は md の8章と同じ）", "", change_head(facts), "", CHANGE_HEADER,
+              "|---|---|---|---|---|", change_rows(facts), ""]
     lines += ["## 6. 材料不足（4.3 の材料）", ""]
     lines += [f"- {g['label']}: {g['gap']}" for g in facts["gaps"]] or ["- なし"]
     lines += ["", WRITING_RULES, "",
@@ -473,7 +504,7 @@ def _break_lines(facts: dict) -> list[str]:
 
 def _watch_lines(facts: dict) -> list[str]:
     """4.3: the next results and the first gap of each analysis (one line per analysis, at most the range)."""
-    lines = [f"次の決算（{facts['review']}）の決算短信で、決算の進捗と 03章の「判断が変わる条件」を確かめる"]
+    lines = [f"次の決算（{facts['review']}）の決算短信で、決算の進捗と 02章の「判断が変わる条件」を確かめる"]
     lines += [f"{s['label']}（{s['date']}）は分析後に材料が変わった（{s['reason']}）。作り直して結論が変わるかを確かめる"
               for s in facts.get("stale") or []]
     seen = set()
@@ -491,6 +522,7 @@ def auto_fills(facts: dict) -> dict[str, str | None]:
         out[key] = "\n".join(f"- {line}" for line in lines) if len(lines) >= LIST_RANGE[0] else None
     winds = facts.get("winds") or {}
     out["winds"] = None if winds.get("ok") else f"材料なし（{winds.get('why') or '地合いレポートが無い'}）。"
+    out["changes"] = no_change_text(facts)
     return out
 
 
@@ -505,6 +537,7 @@ def render_skeleton(template: str, facts: dict, brief_rel: str) -> str:
         "outlook": (f"{o['path']}（{facts['market']}: {o.get('overall') or '—'}。参照のみ）" if o.get("path")
                     else "—（完成済みの outlook.md なし）"),
         "horizon_rows": horizon_rows(facts), "legend_rows": L.rows(facts), "review": facts["review"],
+        "change_head": change_head(facts), "change_rows": change_rows(facts),
         "technical_rows": T.table_rows(technicals(facts)),
         **{f"{key}_verdict": verdict_label(facts["horizons"][key]) for key, _ in HORIZONS},
         "phase_verdict": (facts.get("phase") or {}).get("verdict") or "—",
@@ -549,6 +582,12 @@ def validate(text: str, template: str, facts: dict) -> tuple[list[str], list[str
            if line.startswith("| ") and not line.startswith("| 期間")]
     if got != want:
         issues.append("1章の結論の表がスクリプトの判定と違う（表は変更しない。元に戻す）")
+    want = change_rows(facts).splitlines()
+    got = [line.strip() for line in _section(text, "8.").splitlines()
+           if line.startswith("| ") and not line.startswith(CHANGE_HEADER)]
+    if got != want:
+        issues.append("8章の前回からの変化の表がスクリプトのものと違う（表は変更しない。元に戻す）")
+    changes = facts.get("changes") or {}
     parsed = parse(text)
     names = dict(TEXT_KEYS)
     if len(parsed["summary"]) != SUMMARY_LINES:
@@ -578,6 +617,9 @@ def validate(text: str, template: str, facts: dict) -> tuple[list[str], list[str
     warnings = [f"{names[k]} が {len(parsed[k])} 字（目安 {n} 字以内）" for k, n in LIMITS.items() if len(parsed[k]) > n]
     warnings += [f"3行まとめの{i}行目が {len(s)} 字（目安 {SUMMARY_LIMIT} 字以内）"
                  for i, s in enumerate(parsed["summary"], 1) if len(s) > SUMMARY_LIMIT]
+    keys = [i.replace("の判定", "").split("（")[0].replace("投資の神: ", "") for i in changes.get("changed") or []]
+    if keys and not M.is_blank(parsed["changes"]) and not any(k in parsed["changes"] for k in keys):
+        warnings.append(f"{names['changes']} に判定が変わった項目（{'・'.join(keys)} のどれか）が無い")
     if (facts["prices"].get("source") == "prices" and not M.is_blank(parsed["short"])
             and not any(w in parsed["short"] for w in ("52週", "高値から"))):
         warnings.append(f"{names['short']} に52週高値からの下落・上昇（brief「直近の材料」）が無い")

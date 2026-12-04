@@ -39,6 +39,7 @@ sys.path[:0] = [str(HERE), str(TOOLS / "analysis"), str(TOOLS / "collect" / "mar
 import an_common as A  # noqa: E402
 import an_fill as AF  # noqa: E402
 import cr_batch as B  # noqa: E402
+import cr_changes as CH  # noqa: E402
 import cr_doc as D  # noqa: E402
 import cr_facts as F  # noqa: E402
 import cr_judge as J  # noqa: E402
@@ -56,6 +57,8 @@ from common import atomic_write_text, utf8_stdout  # noqa: E402
 
 TEMPLATE_DIR = A.REPO_ROOT / ".ai" / "templates" / "company-report"
 HORIZON_ROW = re.compile(r"^\| (短期|中期|長期)（.*$", re.M)
+CHANGE_TABLE = re.compile(r"(^\| 区分 \| 項目 \| 前回 \| 今回 \| 変化 \|\n\|[-|]+\|\n)((?:\|.*\n?)*)", re.M)
+CHANGE_HEAD = re.compile(r"^前回の月次レポート: .*$", re.M)
 
 
 def emit(payload: dict) -> int:
@@ -153,7 +156,14 @@ def _refresh_table(md: str, facts: dict) -> str:
                           (T.ROW, T.table_rows(D.technicals(facts)))):
         rows = iter(text.splitlines())
         md = pattern.sub(lambda _, rows=rows: next(rows, ""), md)
-    return md
+    md = CHANGE_HEAD.sub(lambda _: D.change_head(facts), md, count=1)
+    return CHANGE_TABLE.sub(lambda m: m.group(1) + D.change_rows(facts) + "\n", md, count=1)
+
+
+def changes(company: S.Company, facts: dict, today: str) -> dict:
+    """Changes since the previous monthly report (cr_changes)."""
+    prev = CH.previous(company.reports_dir, today, S.MD_SUFFIX, S.JSON_SUFFIX, S.FACTS_SUFFIX)
+    return CH.evaluate(CH.snapshot(facts, _technical(facts)), prev)
 
 
 def _legends(facts: dict) -> dict:
@@ -189,6 +199,7 @@ def cmd_prepare(args: argparse.Namespace, root: Path) -> int:
     prices = ({"ok": False, "skipped": True} if args.skip_prices
               else SP.run(root, company.dirname, SP.DEFAULT_YEARS, today))
     facts = F.build(root, company, today, status)
+    facts["changes"] = changes(company, facts, today)
     md_path, brief_path = company.file(today, S.MD_SUFFIX), company.file(today, S.BRIEF_SUFFIX)
     kept = md_path.exists() and A.is_draft(md_path) and not args.redo
     atomic_write_text(company.file(today, S.FACTS_SUFFIX), json.dumps(facts, ensure_ascii=False, indent=1) + "\n")
@@ -210,6 +221,7 @@ def cmd_prepare(args: argparse.Namespace, root: Path) -> int:
         "technical": _technical(facts),
         "outlook": facts["outlook"].get("path"), "outlook_stale": facts["outlook"].get("stale"),
         "used_existing": [f"{s['skill']}（{s['date']}）" for s in facts["stale"]],
+        "changes": {"prev": facts["changes"]["prev_date"], "changed": facts["changes"]["changed"]},
     })
 
 
@@ -237,6 +249,9 @@ def result_json(company: S.Company, facts: dict, date: str, warnings: list[str])
         "price_range": {"source": p["source"], "current": p.get("current"), "first": p.get("first"),
                         "last": p.get("last"), "position_52w": w52["position"] if w52 else None},
         "analyses": {k: {"date": a["date"], "verdict": a["verdict"]} for k, a in facts["analyses"].items()},
+        "figures": CH.figures(facts),
+        "changes": {"prev": (facts.get("changes") or {}).get("prev_date"),
+                    "changed": (facts.get("changes") or {}).get("changed") or []},
         "outlook": facts["outlook"].get("path"), "review": facts["review"], "warnings": warnings,
         "used_existing": [{k: s[k] for k in ("skill", "date", "reason")} for s in facts.get("stale") or []],
         "md": company.rel(company.file(date, S.MD_SUFFIX)), "html": company.rel(company.file(date, S.HTML_SUFFIX)),
