@@ -2,7 +2,7 @@
 
 The skeleton comes from .ai/templates/daily-report/report.md: the header and every point's heading, 根拠 and 条件
 lines are the script's (from facts.json); the writer fills only the FILL markers (3行まとめ, one comment per point,
-the disclosures). validate() checks that the script's lines are still there in order, that every field is written
+the disclosures, the trading scenarios' reading). validate() checks that the script's lines are still there in order, that every field is written
 within its length, and that no advice word or price forecast is used.
 """
 from __future__ import annotations
@@ -16,6 +16,11 @@ from an_fill import FILL_MARKER
 
 SUMMARY_LINES, SUMMARY_LIMIT = 3, 70
 POINT_LIMIT, NEWS_LIMIT, NEWS_LINES = 150, 80, 3
+STRATEGY_LIMIT = 150
+STRATEGY_HEAD = "3. 売買シナリオ（参考）"
+STRATEGY_HINT = ("1〜2文、{limit}字以内。brief「売買シナリオ」から、先頭のシナリオとそのきっかけの価格、保有している場合・"
+                 "まだ保有していない場合にまず見る価格を、条件の形（「〜を下回ったら」「〜に近づいたら」）で書く。"
+                 "表にある価格だけを使う。売買の推奨・株価の予想は書かない")
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 POINT_HEAD = re.compile(r"^#### 注目(\d+) ", re.M)
 SECTION_HEAD = re.compile(r"^#{2,4} ", re.M)
@@ -59,12 +64,23 @@ def points_block(facts: dict) -> str:
     return "\n\n".join(blocks) if blocks else "- 今日の注目ポイントは出せなかった（株価の本数が足りない）"
 
 
+def strategy_block(facts: dict) -> str:
+    """The script's lines of the trading scenarios section and the writer's FILL (none in facts made before it)."""
+    st = facts.get("strategy")
+    if not st:
+        return "- 売買シナリオは出していない（この日次レポートを作ったときには無かった章）"
+    lines = [f"- 前提: 月次の短期（〜3ヶ月）の判定 {st.get('short_verdict') or '—'}。{st['weight']}",
+             f"- 先頭のシナリオ（日足）: {st.get('daily_leading') or '目立つものは無い'}",
+             f"- 先頭のシナリオ（1時間足）: {st.get('hourly_leading') or '目立つものは無い'}"]
+    return "\n".join(lines + ["", f"<!-- FILL:strategy {STRATEGY_HINT.format(limit=STRATEGY_LIMIT)} -->"])
+
+
 def render_skeleton(template: str, facts: dict, brief_rel: str) -> str:
     ind = facts["indicators"]
     return Template(template).safe_substitute(
         company=facts["name"], date=facts["date"], price_date=ind.get("date") or "—",
         change=change_text(ind), monthly=monthly_text(facts.get("monthly")), brief=brief_rel,
-        points=points_block(facts))
+        points=points_block(facts), strategy=strategy_block(facts))
 
 
 def auto_fills(facts: dict) -> dict[str, str | None]:
@@ -105,6 +121,54 @@ def _tech_lines(t: dict) -> list[str]:
     return out
 
 
+def _scenario_table(rows: list[dict], weighted: bool) -> list[str]:
+    head = ["シナリオ", "きっかけ", "目安", "崩れる条件", "確度"] + (["テクニカルだけの確度"] if weighted else [])
+    return _table(head, [[r["name"], _px(r["trigger"]) if r["trigger"] is not None else "—",
+                          _px(r["target"]) if r["target"] is not None else "—",
+                          _px(r["invalidation"]) if r["invalidation"] is not None else "—", r["confidence"]]
+                         + ([r["technical"]] if weighted else []) for r in rows])
+
+
+def _lv(x: dict | None) -> str:
+    return "—" if not x else f"{_px(x['price'])}（{x['label']}）"
+
+
+def strategy_lines(facts: dict) -> list[str]:
+    st = facts.get("strategy")
+    if not st:
+        return []
+    out = ["## 売買シナリオ（参考。スクリプトが計算したもの。md の「3. 売買シナリオ」に1〜2文を書く）", "",
+           f"- 前提: 月次の短期（〜3ヶ月）の判定 {st.get('short_verdict') or '—'}。{st['weight']}", ""]
+    if st["daily"]:
+        out += ["### 日足のシナリオ（確度の高い順）", ""] + _scenario_table(st["daily"], True) + [""]
+    if st["hourly"]:
+        out += [f"### 1時間足のシナリオ（{st.get('hourly_date') or '—'} の足まで。数日の動き。月次の判定では調整しない）", ""]
+        out += _scenario_table(st["hourly"], False) + [""]
+    out += ["### まだ保有していない場合（買いの候補の価格ごとの目安）", ""]
+    if st.get("pass_note"):
+        out += [f"- 注記: {st['pass_note']}", ""]
+    if st["buys"]:
+        out += _table(["候補の価格", "根拠", "損切りの目安", "下げ幅", "利益確定の目安", "上げ幅", "リスクリワード"],
+                      [[_px(b["price"]), b["basis"], _lv(b["stop"]), f"{b['down']:+.1f}%", _lv(b["target1"]),
+                        "—" if b["up1"] is None else f"{b['up1']:+.1f}%", "—" if b["rr"] is None else b["rr"]]
+                       for b in st["buys"]])
+        out += [""] + [f"- 注意点（{_px(b['price'])}）: {'／'.join(b['risks'])}" for b in st["buys"] if b["risks"]]
+        if st.get("rr_summary"):
+            out += [f"- {st['rr_summary']}"]
+    else:
+        out += ["- 株価の日数が足りず、候補の価格を計算できない"]
+    if not st.get("valuation"):
+        out += ["- バリュエーション分析が無いため、候補はチャートの価格だけ"]
+    h = st["holder"]
+    out += ["", "### 保有している場合", ""]
+    out += [f"- 利益確定の目安: {'・'.join(_lv(x) for x in h['take']) or '—'}",
+            f"- 損切りの目安: {'・'.join(_lv(x) for x in h['exit']) or '—'}"]
+    hs, hr = h["hourly"]["support"], h["hourly"]["resistance"]
+    out += [f"- 数日の動きで最初に見る線（1時間足）: 下の支持線 {_px(hs['price']) if hs else '—'}・"
+            f"上の抵抗線 {_px(hr['price']) if hr else '—'}", ""]
+    return out
+
+
 def earnings_text(facts: dict) -> str:
     """The next earnings date from today's daily-news (with the days left), else the status.md trigger."""
     e = facts.get("earnings")
@@ -138,6 +202,7 @@ def render_brief(facts: dict, md_rel: str) -> str:
     others = facts["watch"].get("others") or []
     if others:
         lines += ["### 選ばれなかった候補（参考。md には書かない）", ""] + [f"- {o['title']}（注目度 {o['score']}）" for o in others] + [""]
+    lines += strategy_lines(facts)
     news = facts["news"]
     lines += [f"## 開示・ニュース（直近{news['days']}日）", ""]
     if news["recent"]:
@@ -152,7 +217,7 @@ def render_brief(facts: dict, md_rel: str) -> str:
                   f"株価の妥当性 {m.get('step3')}"]
     lines += [f"- 地合い: {o.get('overall') or '—'}（{o.get('week') or '—'} 週）", f"- 次の決算: {earnings_text(facts)}", ""]
     lines += [WRITING_RULES, "",
-              "- 書くのは md の FILL の欄だけ（3行まとめ・各注目ポイントの1〜2文・開示・ニュース）",
+              "- 書くのは md の FILL の欄だけ（3行まとめ・各注目ポイントの1〜2文・開示・ニュース・売買シナリオの読み方）",
               "- 数字は上の表と注目ポイントの「根拠」「条件」にあるものだけを使う",
               "- 条件として書く（「終値で X を上抜けると…」「X を割り込むと…」）。株価の予想・推奨は書かない",
               f"- 使わない言葉: {'・'.join(O.FORBIDDEN)}", ""]
@@ -177,7 +242,7 @@ def _written(block: str) -> str:
 
 
 def parse(text: str) -> dict:
-    """{summary: [lines], points: {no: text}, news: [lines]} from a filled md."""
+    """{summary: [lines], points: {no: text}, news: [lines], strategy: text} from a filled md."""
     summary = [ln.strip()[2:].strip() for ln in _section(text, "3行まとめ").splitlines() if ln.strip().startswith("- ")]
     news = [ln.strip()[2:].strip() for ln in _section(text, "2. 開示・ニュース").splitlines() if ln.strip().startswith("- ")]
     points = {}
@@ -187,7 +252,9 @@ def parse(text: str) -> dict:
         block = text[h.end():end]
         nl = block.find("\n")
         points[int(h.group(1))] = _written(block[nl + 1:] if nl >= 0 else "")
-    return {"summary": summary, "points": points, "news": news}
+    strategy = "\n".join(ln.strip() for ln in _section(text, STRATEGY_HEAD).splitlines()
+                         if ln.strip() and not ln.lstrip().startswith(("- ", "#", ">", "<!--")))
+    return {"summary": summary, "points": points, "news": news, "strategy": strategy}
 
 
 def _fixed_lines(skeleton: str) -> list[str]:
@@ -241,8 +308,14 @@ def validate(text: str, skeleton: str, facts: dict, brief: str) -> tuple[list[st
     for i, line in enumerate(parsed["news"], 1):
         if len(line) > NEWS_LIMIT:
             warnings.append(f"開示・ニュース {i} 行目: {len(line)}字（目安 {NEWS_LIMIT}字以内）")
+    if facts.get("strategy"):
+        body = parsed["strategy"].replace("\n", "")
+        if not body:
+            issues.append("売買シナリオ: 読み方の1〜2文が空")
+        elif len(body) > STRATEGY_LIMIT:
+            issues.append(f"売買シナリオ: {len(body)}字（{STRATEGY_LIMIT}字以内）")
     written = {"3行まとめ": "\n".join(parsed["summary"]), "開示・ニュース": "\n".join(parsed["news"]),
-               **{f"注目{k}": v for k, v in parsed["points"].items()}}
+               "売買シナリオ": parsed["strategy"], **{f"注目{k}": v for k, v in parsed["points"].items()}}
     for label, body in written.items():
         issues += _wording(label, body)
     known = _numbers(brief) | _numbers(skeleton)

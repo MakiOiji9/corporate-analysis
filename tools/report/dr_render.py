@@ -3,7 +3,9 @@
 Uses the company report's page (stylesheet, theme switch) with the daily report's few extra rules appended. Every
 piece of text goes through esc() (cr_html.py). One vertical page:
   01 今日の注目 (3行まとめ, the key numbers, one card per point)   02 チャート (daily and 1-hour, with the levels and
-  the pattern)   03 テクニカルの状態 (daily aspects and scenarios, the weekly and 1-hour views)   04 開示・ニュース   05 前提 (the monthly report, 地合い)
+  the pattern)   03 テクニカルの状態 (daily aspects and scenarios, the weekly and 1-hour views)
+  04 売買シナリオ（参考） (dr_strategy: the weighted scenarios, the prices for a holder and for one who holds none)
+  05 開示・ニュース   06 前提 (the monthly report, 地合い)
 """
 from __future__ import annotations
 
@@ -15,8 +17,8 @@ import dr_doc as D
 from cr_html import badge, esc, section
 from slides import table
 
-TOC = (("watch", "今日の注目"), ("chart", "チャート"), ("tech", "テクニカル"), ("news", "開示・ニュース"),
-       ("premise", "前提"))
+TOC = (("watch", "今日の注目"), ("chart", "チャート"), ("tech", "テクニカル"), ("strategy", "売買シナリオ"),
+       ("news", "開示・ニュース"), ("premise", "前提"))
 BIAS = {"up": ("上向きの材料", "v-consider"), "down": ("下向きの材料", "v-pass"), "flat": ("向きは中立", "v-watch")}
 DISCLAIMER = ("このレポートは、日々の株価から計算したテクニカル指標と公表された開示を、決まった規則で整理したもの。"
               "注目ポイントは「この価格を超えたら・割り込んだら」という条件で、株価の予想でも売買の推奨でもない。"
@@ -118,6 +120,66 @@ def technical(facts: dict) -> str:
     return section("tech", "03", "テクニカルの状態", lead, align + "".join(parts))
 
 
+STRATEGY_LEAD = ("日足と1時間足のシナリオと、保有している場合・まだ保有していない場合に見ておく価格。価格はすべて"
+                 "チャート（支持線・抵抗線・1日の平均的な値幅）とバリュエーションから計算した条件の目安で、"
+                 "株価の予想でも売買の推奨でもない。")
+STRATEGY_NOTE = ("確度は根拠の向きがどれだけそろっているかの目安（当たる確率ではない）。日足は月次の企業分析レポートの"
+                 "短期（〜3ヶ月）の判定で1段階まで調整し、テクニカルだけの確度も並べた。リスクリワードは、利益確定の目安"
+                 "までの上げ幅を損切りの目安までの下げ幅で割った値。")
+
+
+def _scenario_table(rows: list[dict], weighted: bool) -> str:
+    head = ["シナリオ", "きっかけ", "目安", "崩れる条件", "確度"] + (["テクニカルだけ"] if weighted else [])
+    body = [[esc(r["name"]), esc(_px(r["trigger"])), esc(_px(r["target"])), esc(_px(r["invalidation"])),
+             esc(r["confidence"] + ("（調整）" if r.get("moved") else ""))] + ([esc(r["technical"])] if weighted else [])
+            for r in rows]
+    return table(head, body, nowrap=frozenset({1, 2, 3, 4, 5}))
+
+
+def _lv(x: dict | None) -> str:
+    return "—" if not x else f"{_px(x['price'])}（{x['label']}）"
+
+
+def strategy(facts: dict, parsed: dict) -> str:
+    st = facts.get("strategy")
+    if not st:
+        return section("strategy", "04", "売買シナリオ（参考）", "", '<p class="muted">この日次レポートには無い章。</p>')
+    parts = [f'<p class="comment">{esc(parsed.get("strategy") or "")}</p>',
+             f'<p><b>前提</b>: 月次の短期（〜3ヶ月）の判定 {esc(st.get("short_verdict") or "—")}。{esc(st["weight"])}。</p>']
+    if st["daily"]:
+        parts.append("<h3>日足のシナリオ（確度の高い順）</h3>" + _scenario_table(st["daily"], True))
+    if st["hourly"]:
+        parts.append(f'<h3>1時間足のシナリオ（{esc(st.get("hourly_date") or "—")} の足まで。数日の動き）</h3>'
+                     + _scenario_table(st["hourly"], False))
+    parts.append("<h3>まだ保有していない場合</h3>")
+    if st.get("pass_note"):
+        parts.append(f'<p class="notice">{esc(st["pass_note"])}</p>')
+    if st["buys"]:
+        rows = [[esc(_px(b["price"])), esc(b["basis"]), esc(_lv(b["stop"])), esc(f"{b['down']:+.1f}%"),
+                 esc(_lv(b["target1"])), esc("—" if b["up1"] is None else f"{b['up1']:+.1f}%"),
+                 esc("—" if b["rr"] is None else f"{b['rr']:.2f}")] for b in st["buys"]]
+        parts.append(table(["候補の価格", "根拠", "損切りの目安", "下げ幅", "利益確定の目安", "上げ幅", "リスクリワード"],
+                           rows, nowrap=frozenset({0, 3, 5, 6})))
+        risks = "".join(f"<li>{esc(_px(b['price']))}: {esc('／'.join(b['risks']))}</li>" for b in st["buys"] if b["risks"])
+        if risks:
+            parts.append(f'<div class="label">注意点</div><ul class="plain">{risks}</ul>')
+        if st.get("rr_summary"):
+            parts.append(f'<p class="small">{esc(st["rr_summary"])}</p>')
+    else:
+        parts.append('<p class="muted">株価の日数が足りず、候補の価格を計算できない。</p>')
+    if not st.get("valuation"):
+        parts.append('<p class="small muted">バリュエーション分析が無いため、候補はチャートの価格だけ。</p>')
+    h = st["holder"]
+    hs, hr = h["hourly"]["support"], h["hourly"]["resistance"]
+    held = [("利益確定の目安（これらに近づいたら一部の利益確定を考える）", "・".join(_lv(x) for x in h["take"]) or "—"),
+            ("損切りの目安（終値で下回ったら損切りを考える）", "・".join(_lv(x) for x in h["exit"]) or "—"),
+            ("数日の動きで最初に見る線（1時間足）",
+             f"下の支持線 {_px(hs['price']) if hs else '—'}・上の抵抗線 {_px(hr['price']) if hr else '—'}")]
+    parts.append("<h3>保有している場合</h3>" + table(["見ておく価格", "値"], [[esc(k), esc(v)] for k, v in held]))
+    parts.append(f'<p class="small muted">{esc(STRATEGY_NOTE)}</p>')
+    return section("strategy", "04", "売買シナリオ（参考）", STRATEGY_LEAD, "".join(parts))
+
+
 def news(facts: dict, parsed: dict) -> str:
     n = facts["news"]
     rows = [[esc(x["date"]), esc(x.get("source") or "開示"), esc(x["kind"]), esc(x["title"]), esc(x["summary"])]
@@ -126,10 +188,10 @@ def news(facts: dict, parsed: dict) -> str:
     body = (f'<ul class="plain">{comment}</ul>'
             + (table(["日付", "出所", "種類", "見出し", "要旨"], rows, nowrap=frozenset({0, 1, 2})) if rows else "")
             + f'<p class="small muted">取得元: {esc(n["source"])}（直近{n["days"]}日）</p>')
-    return section("news", "04", "開示・ニュース", "", body)
+    return section("news", "05", "開示・ニュース", "", body)
 
 
-def premise(facts: dict, no: str = "05", kind: str = "日次") -> str:
+def premise(facts: dict, no: str = "06", kind: str = "日次") -> str:
     m, o = facts.get("monthly") or {}, facts.get("outlook") or {}
     if not m:
         return section("premise", no, "前提", "", '<p class="muted">月次の企業分析レポートがまだ無い。</p>')
@@ -154,7 +216,8 @@ def page(base: str, css: str) -> str:
 
 
 def render(template: str, facts: dict, parsed: dict) -> str:
-    main = watch(facts, parsed) + chart(facts) + technical(facts) + news(facts, parsed) + premise(facts)
+    main = (watch(facts, parsed) + chart(facts) + technical(facts) + strategy(facts, parsed) + news(facts, parsed)
+            + premise(facts))
     body = (masthead(facts) + "<main>" + main + "</main>"
             + f'<footer><div class="wrap"><p>{esc(DISCLAIMER)}</p><p>{esc(N.READING)}</p>'
               f'<p>作成日 {esc(facts["date"])}。注目ポイントの規則の改定 {esc(facts["watch"]["version"])}</p></div></footer>')

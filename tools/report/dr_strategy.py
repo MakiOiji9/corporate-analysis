@@ -1,0 +1,79 @@
+"""日次レポートの「売買シナリオ（参考）」: scenarios and the prices an investor would watch, as conditions.
+
+Pure functions; every price comes from the scripts, nothing is predicted or recommended.
+
+  scenarios   the daily view's 強気・基本・弱気 (cr_tech_views: trigger / target / invalidation) with their
+              confidence moved by the monthly report's short verdict (〜3ヶ月): 投資検討 raises 強気 one step and
+              lowers 弱気 one step, 見送り the reverse, ウォッチ・判定保留 leave them; ordered by the adjusted
+              confidence (the technical confidence is kept beside it). The hourly view's three scenarios follow
+              as they are (a few days' moves; not weighted).
+  not held    the monthly report's trading scenarios (cr_scenarios.build on cr_technicals and the valuation's
+              flip prices): entry candidates with their stop, take-profit, downside / upside and reward-to-risk.
+              Shown whatever the short verdict; when it is 見送り a note says so.
+  held        the take-profit and stop levels of the same build, plus the hourly view's nearest support and
+              resistance (the first lines a few days' move meets).
+"""
+from __future__ import annotations
+
+import cr_judge as J
+import cr_scenarios as SC
+
+CONF = ("低", "中", "高")
+SHIFT = {J.CONSIDER: {"bull": 1, "bear": -1}, J.PASS: {"bull": -1, "bear": 1}}
+KEYS = ("bull", "base", "bear")
+PASS_NOTE = ("月次の企業分析レポートの短期（〜3ヶ月）の判定は「見送り」。下の価格はチャートとバリュエーションから"
+             "計算した参考の目安で、判定を変えるものではない")
+
+
+def _shift(conf: str, step: int) -> str:
+    i = CONF.index(conf) if conf in CONF else 0
+    return CONF[max(0, min(len(CONF) - 1, i + step))]
+
+
+def _rows(view: dict, verdict: str | None, weighted: bool) -> list[dict]:
+    sc = ((view or {}).get("overall") or {}).get("scenarios") or {}
+    shift = SHIFT.get(verdict, {}) if weighted else {}
+    out = []
+    for key in KEYS:
+        s = sc.get(key)
+        if not s:
+            continue
+        conf = _shift(s["confidence"], shift[key]) if key in shift else s["confidence"]
+        out.append({"key": key, "name": s["name"], "trigger": s.get("trigger"), "target": s.get("target"),
+                    "invalidation": s.get("invalidation"), "text": s["text"], "technical": s["confidence"],
+                    "confidence": conf, "moved": conf != s["confidence"]})
+    return sorted(out, key=lambda r: -CONF.index(r["confidence"]) if r["confidence"] in CONF else 0)
+
+
+def _leading(rows: list[dict]) -> str | None:
+    """The first scenario when it stands out (not 低, not tied with the second)."""
+    if not rows or rows[0]["confidence"] == "低" or (len(rows) > 1 and rows[0]["confidence"] == rows[1]["confidence"]):
+        return None
+    return rows[0]["name"]
+
+
+def _nearest(view: dict) -> dict:
+    lv = (((view or {}).get("aspects") or {}).get("levels") or {}) if (view or {}).get("ok") else {}
+    pick = lambda xs: {"price": xs[0]["price"], "labels": xs[0].get("labels") or []} if xs else None  # noqa: E731
+    return {"support": pick(lv.get("supports") or []), "resistance": pick(lv.get("resistances") or [])}
+
+
+def build(daily: dict, hourly: dict, technicals: dict, flips: dict | None, context: dict,
+          short_verdict: str | None) -> dict:
+    """daily / hourly: cr_tech_views.view of each timeframe; technicals: cr_technicals.evaluate of the daily rows;
+    flips: the valuation's flip_values; context: cr_scenarios' (outlook, week, review, trend)."""
+    daily_rows = _rows(daily, short_verdict, True) if (daily or {}).get("ok") else []
+    hourly_rows = _rows(hourly, None, False) if (hourly or {}).get("ok") else []
+    trade = SC.build(technicals, flips or {}, context)
+    return {
+        "ok": bool(daily_rows or trade["ok"]), "short_verdict": short_verdict,
+        "weight": ({J.CONSIDER: "強気の確度を1段階上げ、弱気を1段階下げた", J.PASS: "強気の確度を1段階下げ、弱気を1段階上げた"}
+                   .get(short_verdict, "確度は変えていない（テクニカルのまま）")),
+        "daily": daily_rows, "daily_leading": _leading(daily_rows),
+        "hourly": hourly_rows, "hourly_leading": _leading(hourly_rows),
+        "hourly_date": (hourly or {}).get("date"),
+        "buys": trade["buys"], "rr_summary": SC.rr_summary(trade["buys"]),
+        "pass_note": PASS_NOTE if short_verdict == J.PASS else "",
+        "holder": {**trade["holder"], "hourly": _nearest(hourly)},
+        "valuation": bool(flips),
+    }

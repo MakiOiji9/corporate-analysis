@@ -15,7 +15,9 @@ check:   whether the monthly company report has ever been built (if not, next is
 prepare: (today's daily-news must be done, or --skip-news) fetch the share prices (tools/collect/stock_prices.py) and
          the 1-hour bars (tools/collect/stock_prices_hourly.py -> data/prices_1h.csv; --skip-prices skips both),
          refresh the technical analysis when the close moved (cr_tech_cache.py), read the hourly view
-         (cr_tech_views.view over the last HOURLY_BARS bars; not saved to analysis/technical), pick today's points to watch (dr_watch.py) and write reports/{date}_daily-report_facts.json,
+         (cr_tech_views.view over the last HOURLY_BARS bars; not saved to analysis/technical), build the trading
+         scenarios (dr_strategy.py: the daily and hourly scenarios weighted by the monthly short verdict, the entry
+         candidates / stops / take-profits of cr_scenarios with the latest valuation's flip prices), pick today's points to watch (dr_watch.py) and write reports/{date}_daily-report_facts.json,
          {date}_daily-report_brief.md (what the writer reads) and the {date}_daily-report.md skeleton (FILL markers for
          the 3行まとめ, one comment per point and the disclosures). A draft somebody has written into is kept (--redo
          starts over).
@@ -48,8 +50,10 @@ import cr_status as S  # noqa: E402
 import cr_patterns as CPT  # noqa: E402
 import cr_tech_cache as TC  # noqa: E402
 import cr_tech_views as TV  # noqa: E402
+import cr_technicals as CT  # noqa: E402
 import dr_doc as D  # noqa: E402
 import dr_render as R  # noqa: E402
+import dr_strategy as DS  # noqa: E402
 import dr_watch as W  # noqa: E402
 import news_daily as ND  # noqa: E402
 import news_table as NT  # noqa: E402
@@ -164,6 +168,22 @@ def hourly_view(company: S.Company) -> dict:
     return TV.view(rows, CPT.HOURLY)
 
 
+def valuation_flips(company: S.Company) -> tuple[dict, str | None]:
+    """(flip_values, date) of the newest finished valuation analysis; ({}, None) without one."""
+    found = A.latest_result(company.path / "analysis" / "valuation", "_valuation.md", "_valuation.json")
+    return ((found[1].get("flip_values") or {}), found[0]) if found else ({}, None)
+
+
+def strategy(company: S.Company, rows: list[dict], tech: dict, hourly: dict, m: dict | None, outlook: dict,
+             trend_verdict: str | None = None) -> dict:
+    flips, vdate = valuation_flips(company)
+    context = {"outlook": outlook.get("overall"), "week": outlook.get("week"), "review": F.next_review(company),
+               "trend": trend_verdict if trend_verdict is not None else (CP.long_trend(rows).get("verdict") if rows else None)}
+    short = (((m or {}).get("horizons") or {}).get("short") or {}).get("verdict")
+    out = DS.build(tech.get("daily") or {}, hourly, CT.evaluate(rows), flips, context, short)
+    return {**out, "valuation_date": vdate}
+
+
 def build_facts(root: Path, company: S.Company, today: str, rows: list[dict], tech: dict, prices: dict,
                 hourly: dict | None = None, hourly_prices: dict | None = None) -> dict:
     market = F.market_of(company)
@@ -213,6 +233,7 @@ def build_facts(root: Path, company: S.Company, today: str, rows: list[dict], te
         "news": {"days": NEWS_SECTION_DAYS, "source": NEWS_SOURCE_JP if market == "日本" else NEWS_SOURCE_US,
                  "recent": [n for n in news_all if n["date"] >= since][:NEWS_SHOWN]},
         "monthly": m,
+        "strategy": strategy(company, rows, tech, hourly, m, outlook),
         "outlook": {**outlook, "overall": F.outlook_rows(root, outlook, market)["overall"] if outlook.get("path") else None},
         "earnings": earnings, "review_trigger": F.next_review(company), "warnings": warnings,
     }
@@ -306,6 +327,7 @@ def result_json(company: S.Company, facts: dict, date: str, warnings: list[str])
         "trend": trend, "points": [{k: p[k] for k in ("no", "title", "kind", "bias", "score")} for p in facts["watch"]["points"]],
         "news": len(facts["news"]["recent"]), "earnings": (facts.get("earnings") or {}).get("date"),
         "monthly": (facts.get("monthly") or {}).get("date"),
+        "strategy": {k: (facts.get("strategy") or {}).get(k) for k in ("short_verdict", "daily_leading", "hourly_leading")},
         "warnings": warnings, "md": company.rel(company.file(date, MD_SUFFIX)),
         "html": company.rel(company.file(date, HTML_SUFFIX)),
     }
