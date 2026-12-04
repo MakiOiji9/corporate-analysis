@@ -73,7 +73,7 @@ DENIAL_LIMIT = 10  # many denials: the run could not work (ci-settings.json lack
 failed = status != 0 or data.get("is_error") or not data or len(denials) >= DENIAL_LIMIT
 auth = any(k in (text + stderr).lower() for k in ("oauth", "401", "authentication", "invalid api key", "unauthorized"))
 usage = any(k in (text + stderr).lower() for k in ("out of extra usage", "usage limit", "limit reached", "rate limit"))
-EXIT_MAX_TURNS = 3  # run-company-report.sh goes on to the next round on this code
+EXIT_MAX_TURNS = 3  # run-report.sh goes on to the next round on this code
 max_turns = data.get("subtype") == "error_max_turns" and not usage
 lines = [f"## {label}", ""]
 if failed and usage:

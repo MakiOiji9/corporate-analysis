@@ -8,9 +8,10 @@ on:
     - cron: "10 15 * * 0" # Sun 15:10 UTC = Mon 0:10 JST
   workflow_dispatch: {}
 
-# Shared with company-report.yml: one run writes to main at a time (Monday's group A waits for this one).
+# Its own group (company-, daily- and weekly-report.yml have theirs): GitHub keeps only one pending run per group.
+# Pushes to main from runs of other kinds are retried with a rebase by commit-outputs.sh.
 concurrency:
-  group: reports
+  group: reports-market
   cancel-in-progress: false
 
 permissions:

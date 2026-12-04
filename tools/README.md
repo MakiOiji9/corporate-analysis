@@ -281,14 +281,18 @@ everything-claude-code プラグインの Fact-Forcing Gate（ファイル作成
 | ワークフロー | 実行日時（JST） | 内容 |
 |---|---|---|
 | `.github/workflows/market-report.yml` | 毎週月曜 0:10 | `/market-report`（その週の月曜の週。材料が古ければスキルが collect-market-info を先に実行） |
-| `.github/workflows/company-report.yml` | 月〜金 0:30（A グループ）・6:00（B グループ） | お気に入り（`companies/favorites.json`）の企業ごとに `/company-report {企業}` を1社ずつ実行 |
+| `.github/workflows/daily-report.yml` | 月〜金 0:30（A グループ）・5:40（B グループ） | お気に入り（`companies/favorites.json`）の企業ごとに `/daily-report {企業}` を1社ずつ実行 |
+| `.github/workflows/weekly-report.yml` | 土曜 23:00（A グループ）・日曜 3:10（B グループ） | 同じ形で `/weekly-report {企業}`（その土日に終わった月〜金の週） |
+| `.github/workflows/company-report.yml` | 毎月1日 10:50（A グループ）・16:00（B グループ） | 同じ形で `/company-report {企業}`（月次） |
 | `.github/workflows/issue-company-report.yml` | Issue「企業の初期分析」にラベル `company-analysis` が付いたとき | Issue ごとの作業ブランチとドラフト PR で、`/collect-company-info … mode=full 担当=…`（未了の担当だけ、1担当ずつコミット）→ `/company-report` を進め、完了したら PR を main にマージして Issue に結果をコメント |
+| `.github/workflows/favorites-report.yml` | 上の3つから呼ばれる（`workflow_call`） | 1グループの企業を1社ずつ、`.github/scripts/run-report.sh {company,daily,weekly}` でレポートができるまで繰り返し、コミットして Slack に投稿する。日次・週次で月次が一度も無い企業は先に月次を作る |
 | `.github/workflows/slack-post.yml` | Actions タブから手動（Run workflow） | 指定したファイル（`companies/`・`market/` 配下、main のもの）を Slack に投稿する。企業分析レポートの HTML なら隣の JSON から3期間の判定・STEP 1〜3・株価を、それ以外はファイル名と GitHub へのリンクを、任意のメッセージと一緒に添える。Claude は使わない |
 
 - どちらも Claude Code（バージョンはワークフローの `CLAUDE_CODE_VERSION`）を npm でインストールし、`claude -p` でヘッドレス実行する。権限は `.github/claude/ci-settings.json`（`--permission-mode dontAsk`。許可リストに無いツールは確認なしで拒否）と、`.claude/settings.json` の書き込みガード
 - 完了したら `.github/scripts/commit-outputs.sh` が `companies/`・`market/` の変更だけを main にコミットして push する。それ以外のパス（コード・設定・台帳）が変わっていたらコミットせず失敗する。途中で止まった分析もコミットされ、次の実行は鮮度が新しい分析をスキップして続きから進む
 - 日付はすべて JST（`TZ=Asia/Tokyo`）。GitHub の cron は UTC なので `日〜木 15:30 UTC` のように1日ずれて書いてある。混雑時は数分〜数十分遅れることがある
-- 2つのワークフローは `concurrency: reports` を共有し、同時には走らない（月曜 0:30 の A グループは地合いレポートの完了を待つ）。GitHub の仕様で待機できるのは1件だけなので、実行中＋待機中のところへ次の実行が来ると、待機中の実行は黙って取り消される（例: A グループが翌日 0:30 まで終わらず、待機中の B が取り消される）。Summary に実行が無い日はこれを疑う
+- concurrency のグループはワークフローごと（`reports-market`・`reports-daily`・`reports-weekly`・`reports-company`）で、同じワークフローの A と B は同時に走らない。種類が違えば同時に走ることがあり、main への push がぶつかったら `commit-outputs.sh` が取り込み直して再試行する。GitHub の仕様で1グループに待機できるのは1件だけなので、実行中＋待機中のところへ次の実行が来ると、待機中の実行は黙って取り消される（例: 日次の A が 5:40 を過ぎても終わらず待機中の B がいるところへ、翌日 0:30 の A が来る）。Summary に実行が無い日はこれを疑う
+- 月曜の日次（A 0:30）は地合いレポート（0:10）の完了を待たない。日次・週次は地合いの結論を前提の欄に引用するだけなので、地合いレポートがまだなら前の週のものを引用する
 - main へ push できなかったとき（競合・ブランチ保護）は、出力を `auto/rescue-…` ブランチに退避して失敗にする。手でマージする
 - 原本（`sources/`）は git にコミットされるので実行間で引き継がれる。git 管理外の 20MB 超の原本（`sources/_large/`）と `.cache/` は Actions のキャッシュで引き継ぐ（7日使われなければ消えるので、その後は再取得になる）
 - 結果（完了報告・未完了の企業・コミット）は各実行の Summary に出る。会話ログは保存しない
@@ -302,7 +306,7 @@ everything-claude-code プラグインの Fact-Forcing Gate（ファイル作成
 5. 情報収集は担当（collect-ir・collect-filings・collect-market・collect-peers-valuation）ごとに別の Claude 実行で進め、1担当終わるたびにブランチへコミット＆push する。Claude の実行中も5分ごとに途中保存する（`.github/scripts/autosave.sh`）。どこまで済んだかは `tools/collect/collect_progress.py` が raw の有無で判定し、済んだ担当は飛ばす
 6. 成功すると PR を Ready にして main にスカッシュマージし（Issue は自動で閉じる）、3期間の判定とレポートへのリンクをコメントする。失敗したとき（利用枠の上限など）はコメントして PR はドラフト・Issue は**開いたまま**にする。その実行の **Re-run failed jobs**、またはラベルの付け直しで、ブランチの続きから進む
 7. 1社あたり数十分〜数時間（1回の上限5時間。枠切れなら何回かに分けて進む）。Issue ごとに別に動くので、定期実行と同時に走ることがある
-   - Claude の1回の実行は `.github/scripts/run-claude.sh` が `--max-turns`（環境変数 `MAX_TURNS`、既定 100）で区切り、1回で利用枠を使い切らないようにしている。企業分析レポートのループ（`run-company-report.sh`）は上限で切れた回の続きを1回だけ同じ分析で進め、2回続けて切れたら失敗にする。情報収集と地合いレポートは上限で切れると失敗になる（Re-run failed jobs で続きから）
+   - Claude の1回の実行は `.github/scripts/run-claude.sh` が `--max-turns`（環境変数 `MAX_TURNS`、既定 100）で区切り、1回で利用枠を使い切らないようにしている。レポートのループ（`run-report.sh`）は上限で切れた回の続きを1回だけ同じ分析で進め、2回続けて切れたら失敗にする。情報収集と地合いレポートは上限で切れると失敗になる（Re-run failed jobs で続きから）
    - `ci-settings.json` が拒否するコマンドの形（パイプ・cat・sleep など）を試してターンを無駄にしないよう、`run-claude.sh` が CI 用の制約を `--append-system-prompt` で伝えている
 8. 定期実行に入れるときは、レポートができてから `/favorites` で登録する
 
@@ -311,9 +315,9 @@ everything-claude-code プラグインの Fact-Forcing Gate（ファイル作成
 1. ローカルで `claude setup-token` を実行し、表示された OAuth トークン（1年有効。Claude の利用にだけ使える）を控える。Pro / Max の利用枠を使うので、平日最大10社を回すなら Max を推奨（枠を使い切るとその企業は未完了になり、翌日続きから進む）
 2. GitHub のリポジトリの Settings → Environments で `reports` を作り、Deployment branches を `main` だけにする
 3. `reports` の Environment secrets に登録する: `CLAUDE_CODE_OAUTH_TOKEN`（手順 1）、`EDINET_API_KEY`・`FRED_API_KEY`・`SEC_USER_AGENT`（`.env` と同じ値）
-   - 任意: 企業分析レポートの HTML を Slack に投稿するなら、Slack App（Bot Token Scopes に `files:write`）をワークスペースにインストールし、Bot User OAuth Token（`xoxb-…`）を Environment secrets の `SLACK_BOT_TOKEN`、投稿先チャンネルの ID（`C…`。チャンネル詳細の最下部。秘密ではない）を Environment variables の `SLACK_CHANNEL_ID` に登録して、そのチャンネルに App を招待する（`/invite @App名`）。`company-report.yml` がレポートの build・コミットの後に `.github/scripts/slack_post.py company` で HTML を添付し、3期間の判定・STEP 1〜3・株価を添える。未登録なら投稿しない。投稿に失敗しても警告だけでジョブは失敗にしない。任意のファイルは `slack-post.yml`（`slack_post.py file`。未登録・失敗ならジョブが失敗する）で投稿する
+   - 任意: 企業分析レポートの HTML を Slack に投稿するなら、Slack App（Bot Token Scopes に `files:write`）をワークスペースにインストールし、Bot User OAuth Token（`xoxb-…`）を Environment secrets の `SLACK_BOT_TOKEN`、投稿先チャンネルの ID（`C…`。チャンネル詳細の最下部。秘密ではない）を Environment variables の `SLACK_CHANNEL_ID` に登録して、そのチャンネルに App を招待する（`/invite @App名`）。`favorites-report.yml` がレポートの build・コミットの後に `.github/scripts/slack_post.py {company,daily,weekly}` で HTML を添付し、月次は3期間の判定・STEP 1〜3・株価、日次は終値・日足のトレンド・注目ポイント上位3件・次の決算発表予定日、週次は週の騰落・指数との差・トレンドの判定と前週からの変化を添える。未登録なら投稿しない。投稿に失敗しても警告だけでジョブは失敗にしない。任意のファイルは `slack-post.yml`（`slack_post.py file`。未登録・失敗ならジョブが失敗する）で投稿する
 4. お気に入りを `favorites` スキルで登録してコミットする。Issue からの初期分析を使うなら、Issues → Labels でラベル `company-analysis` を作る（無いとテンプレートのラベルが付かず、ワークフローが動かない）。あわせて Settings → Actions → General の「Allow GitHub Actions to create and approve pull requests」を ON にする（作業ブランチのドラフト PR を GITHUB_TOKEN で作るため）
-5. Actions タブから `market-report` → `company-report`（グループ A）を Run workflow で手動実行し、Summary で完了報告・拒否されたツール・コミットを確認する
+5. Actions タブから `market-report` → `company-report` → `daily-report` → `weekly-report`（グループ A）を Run workflow で手動実行し、Summary で完了報告・拒否されたツール・コミットを確認する
 
 ### 認証情報の扱い
 

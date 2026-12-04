@@ -1,7 +1,7 @@
 # 企業レポートの日次・週次・月次への分割（修正計画）
 
 - 作成: 2026-12-04
-- 状態: 段階1〜4 完了（日次レポート、日々の開示・ニュースの取得、週次レポート、月次の前回からの変化と章の並び）。段階5 以降は未着手
+- 状態: 段階1〜5 完了（日次レポート、日々の開示・ニュースの取得、週次レポート、月次の前回からの変化と章の並び、ワークフロー）。段階6（通しの確認）は未着手
 
 ## 1. 目的
 
@@ -123,7 +123,7 @@
 | `.github/workflows/daily-report.yml`（新規） | A・B の cron。`favorites.py targets` で対象を取り、1社ずつ `/daily-report` を実行してコミットし、Slack に投稿する |
 | `.github/workflows/weekly-report.yml`（新規） | 同じ形で `/weekly-report` |
 | `.github/workflows/company-report.yml`（変更） | cron を毎月1日の 10:50・16:00 にする |
-| `.github/scripts/run-company-report.sh` | レポートの種類を引数に取れるようにする（`run-report.sh {daily,weekly,company} ...`）。`check` が `report_existing` を返すまで繰り返す方式は今のまま |
+| `.github/scripts/run-company-report.sh`（→ `run-report.sh`） | レポートの種類を引数に取れるようにする（`run-report.sh {daily,weekly,company} ...`）。`check` が `report_existing` を返すまで繰り返す方式は今のまま |
 | `.github/scripts/slack_post.py` | `daily` / `weekly` を追加する（`company` は月次） |
 
 **同時実行の扱い**: 今は market-report と company-report が concurrency の `reports` グループを共有している。GitHub Actions は1つのグループに待ち状態の実行を1つしか持てず、新しい待ちが来ると古い待ちが取り消される。区分を増やすと、たとえば毎月1日に日次・月次が重なったときに取り消しが起きうる。そこで、グループはワークフローごと（`reports-daily` など）に分け、main への push の競合は `commit-outputs.sh` の再試行に任せる。再試行のときに rebase する処理が足りなければ、ここに加える。
@@ -207,4 +207,20 @@
 - md では表を崩さないよう末尾の8章に置き、HTML では結論・行動計画の次の 03章に出す（表は畳まずに見せる）
 - HTML の章は 01 結論 → 02 投資判断と行動計画 → 03 前回からの変化 → 04 期間ごとの良い点・悪い点 → 05〜07 STEP 1〜3 → 08 材料不足。
   判定のカードと理由は長期→中期→短期の順。md の章番号は変えていない
+
+## 14. 段階5 の実装メモ
+
+- 作ったもの: `.github/workflows/daily-report.yml`・`weekly-report.yml`（新規）、`company-report.yml`（毎月1日に変更）、
+  3つから呼ぶ `.github/workflows/favorites-report.yml`（`workflow_call`。対象の取得・1社ずつの実行・確認・コミット・Slack）、
+  `.github/scripts/run-report.sh`（`run-company-report.sh` を改名して種類を引数に。Issue の初期分析も `run-report.sh company` を使う）、
+  `slack_post.py` の `daily` / `weekly`、文書（CLAUDE.md・tools/README.md・favorites スキル）
+- 3つのワークフローは cron とグループの決め方だけを持ち、中身は `favorites-report.yml` に1つにした（3つの写しを持たないため）
+- 日次・週次の check が `company-report`（月次が一度も無い）を返したら、`run-report.sh` は先に月次のループを最後まで回してから
+  日次・週次に戻る。月次は何回も実行するので、日次・週次のループの「前の回から進まなければ失敗」に掛からないようにするため。
+  定期実行ではお気に入りの登録条件（月次が build 済み）があるので、通常は起きない
+- concurrency はワークフローごとのグループ（`reports-market`・`reports-daily`・`reports-weekly`・`reports-company`）。
+  種類の違う実行は同時に走り、main への push の競合は `commit-outputs.sh` の取り込み直し（rebase）と再試行に任せる
+- 月曜の日次 A（0:30）は地合いレポート（0:10）を待たない。地合いは前提の欄に引用するだけなので、まだなら前の週のものになる
+- Slack の投稿: 日次は終値・前日比・日足のトレンド・注目ポイント上位3件・次の決算発表予定日、週次は週末の終値・前週末比・指数との差・
+  トレンドの判定（確度）と前週からの変化。日次・週次も、Secret が無ければ投稿せず、失敗しても警告だけ
 

@@ -1,9 +1,9 @@
 # お気に入り企業の管理スキル（favorites）
 
-企業分析レポート（`/company-report`）を GitHub Actions で定期実行する企業（お気に入り）を、管理台帳 `companies/favorites.json` に登録・削除する。
+日次・週次・月次のレポート（`/daily-report`・`/weekly-report`・`/company-report`）を GitHub Actions で定期実行する企業（お気に入り）を、管理台帳 `companies/favorites.json` に登録・削除する。
 
-- **A グループ**: 平日（月〜金）0:30 JST に実行
-- **B グループ**: 平日（月〜金）6:00 JST に実行
+- **A グループ**: 日次 平日 0:30・週次 土曜 23:00・月次 毎月1日 10:50（JST）に実行
+- **B グループ**: 日次 平日 5:40・週次 日曜 3:10・月次 毎月1日 16:00（JST）に実行
 - 各グループ **5社まで**。1社はどちらか一方のグループにだけ入る
 - **企業分析レポートを一度も作っていない企業（`reports/{日付}_company-report.json` が無い企業）は登録できない**。先に `/company-report` で作る
 
@@ -66,8 +66,8 @@ $PY -I tools/report/favorites.py move   --company {company} --group {A|B}
 ```
 ## お気に入り企業
 - 今回の操作: {追加・削除・付け替えした企業とグループ。無ければ「なし（一覧のみ）」}
-- A グループ（平日 0:30 JST・{n}/5 社）: {company（最新レポート report_date）を「、」で。無ければ「なし」}
-- B グループ（平日 6:00 JST・{n}/5 社）: {同上}
+- A グループ（日次 平日 0:30 JST ほか・{n}/5 社）: {company（最新レポート report_date）を「、」で。無ければ「なし」}
+- B グループ（日次 平日 5:40 JST ほか・{n}/5 社）: {同上}
 - 登録できなかった企業: {company と理由。無ければ「なし」}
 - 台帳の問題: {issues。無ければ「なし」}
 ```

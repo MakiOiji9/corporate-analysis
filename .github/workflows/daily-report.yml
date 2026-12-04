@@ -1,0 +1,55 @@
+# Daily reports of the favorites: weekdays (Mon-Fri) 0:30 JST for group A and 5:40 JST for group B.
+# The jobs are in favorites-report.yml (one company at a time, committed and posted to Slack as soon as it is done).
+# Credentials: see "GitHub Actions での定期実行" in tools/README.md.
+name: daily-report
+
+on:
+  schedule:
+    - cron: "30 15 * * 0-4" # Sun-Thu 15:30 UTC = Mon-Fri 0:30 JST -> group A
+    - cron: "40 20 * * 0-4" # Sun-Thu 20:40 UTC = Mon-Fri 5:40 JST -> group B
+  workflow_dispatch:
+    inputs:
+      group:
+        description: お気に入りのグループ
+        type: choice
+        options: [A, B]
+        default: A
+
+# One run of this workflow at a time (A and B never overlap). Each kind has its own group: GitHub keeps only one
+# pending run per group and cancels an older pending one, so sharing a group across kinds could drop a run.
+# Pushes to main from runs of other kinds are retried with a rebase by commit-outputs.sh.
+concurrency:
+  group: reports-daily
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  group:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      group: ${{ steps.group.outputs.group }}
+    steps:
+      - id: group
+        env:
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT_GROUP: ${{ inputs.group }}
+          GROUP_A_CRON: "30 15 * * 0-4"
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then group="$INPUT_GROUP"
+          elif [ "$SCHEDULE" = "$GROUP_A_CRON" ]; then group=A
+          else group=B; fi
+          echo "group=$group" >> "$GITHUB_OUTPUT"
+
+  report:
+    needs: group
+    permissions:
+      contents: write
+    uses: ./.github/workflows/favorites-report.yml
+    with:
+      kind: daily
+      group: ${{ needs.group.outputs.group }}
+    secrets: inherit
