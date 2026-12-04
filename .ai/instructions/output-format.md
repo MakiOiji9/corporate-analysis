@@ -94,7 +94,12 @@ companies/{ticker}_{name}/
     ├── YYYY-MM-DD_daily-report.md            # 日次レポートの文章（注目ポイントの見出し・根拠・条件はスクリプト、FILL 欄は LLM）
     ├── YYYY-MM-DD_daily-report.json          # 注目ポイント・終値・トレンドの要約（スクリプトが生成）
     ├── YYYY-MM-DD_daily-report_facts.json    # 数値と注目ポイントのすべて（スクリプトが生成）
-    └── YYYY-MM-DD_daily-report_brief.md      # 日次レポートの執筆の材料（スクリプトが生成）
+    ├── YYYY-MM-DD_daily-report_brief.md      # 日次レポートの執筆の材料（スクリプトが生成）
+    ├── YYYY-MM-DD_weekly-report.html         # 週次レポート（weekly-report。日付は対象週の月曜。前週の値動き・トレンドの判定・見通し。単一 HTML、スクリプトが生成）
+    ├── YYYY-MM-DD_weekly-report.md           # 週次レポートの文章（週の数字・判定・見通しの条件の行はスクリプト、FILL 欄は LLM）
+    ├── YYYY-MM-DD_weekly-report.json         # 週の騰落・トレンドの判定と前週からの変化の要約（スクリプトが生成）
+    ├── YYYY-MM-DD_weekly-report_facts.json   # 数値・判定・日次の無い日に補った開示のすべて（スクリプトが生成）
+    └── YYYY-MM-DD_weekly-report_brief.md     # 週次レポートの執筆の材料（スクリプトが生成）
 ```
 
 - `data/prices.csv` は日々の株価（分割調整済み、最大10年。`tools/collect/stock_prices.py` が company-report の prepare で更新する）

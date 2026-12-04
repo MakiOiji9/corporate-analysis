@@ -187,7 +187,7 @@ def build_facts(root: Path, company: S.Company, today: str, rows: list[dict], te
                  "recent": [n for n in news_all if n["date"] >= since][:NEWS_SHOWN]},
         "monthly": m,
         "outlook": {**outlook, "overall": F.outlook_rows(root, outlook, market)["overall"] if outlook.get("path") else None},
-        "earnings": earnings, "review": F.next_review(company), "warnings": warnings,
+        "earnings": earnings, "review_trigger": F.next_review(company), "warnings": warnings,
     }
 
 

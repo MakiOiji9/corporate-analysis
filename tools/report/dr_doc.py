@@ -111,7 +111,7 @@ def earnings_text(facts: dict) -> str:
         days = e.get("days")
         left = "" if days is None else ("（今日）" if days == 0 else f"（あと{days}日）")
         return f"{e.get('text') or e['date']}{left}"
-    return facts.get("review") or "—"
+    return facts.get("review_trigger") or "—"
 
 
 def render_brief(facts: dict, md_rel: str) -> str:

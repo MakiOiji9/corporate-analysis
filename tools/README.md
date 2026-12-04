@@ -120,6 +120,19 @@ everything-claude-code プラグインの Fact-Forcing Gate（ファイル作成
 
 モジュール: `dr_watch.py`（注目ポイントの規則と注目度。水準・高値と安値・移動平均・チャートパターン・勢い・値動きと出来高・開示と報道（報道は注目度60まで）・決算発表予定日（14日以内）。純関数）、`dr_doc.py`（骨組み・材料・検証）、`dr_render.py`（HTML。企業分析レポートのページに `.ai/templates/daily-report/daily.css` を足す）。開示・ニュースの表は `news_table.load(include_web=True)` が `*_press-releases.md` と `*_daily-news.md` の1章（開示）・3章（報道）をまとめる（月次の企業分析レポートは開示だけを読む）。テンプレートは `.ai/templates/daily-report/`。
 
+### 週次レポート用（`tools/report/weekly_report.py`）
+
+コマンド `weekly-report`（`.ai/prompts/weekly-report.md`、エントリーポイントは `.claude/commands/weekly-report.md`）から呼び出す。入口は `weekly_report.py` だけ。対象は直近に終わった月〜金の週（土日の実行ならその週、平日なら前の週。`--week` で月曜を指定できる）で、出力は `companies/{ticker}_{name}/reports/{週の月曜}_weekly-report*`。
+
+| コマンド | 内容 | 出力 |
+|---|---|---|
+| `weekly_report.py check --company X [--week …]` | 月次の企業分析レポートが一度でも build されているか（無ければ `next: company-report`。古くても作り直さない）と、その週の週次レポートの状態から `next`（company-report / prepare / write / build / report_existing） | 1行の JSON |
+| `weekly_report.py prepare --company X [--week …] [--redo] [--skip-prices]` | 株価と、比べる指数・業種の系列（`wr_series.py`。`market/data` は月曜の地合い収集でしか新しくならないため、2系列だけを地合いの取得関数で取り直す。`market/data` は書き換えない）を取り、週の終わりと前週の終わりの時点でテクニカル分析（`cr_tech_cache.analyze`）をして、週の振り返り（`wr_review.py`）・トレンドの判定（`wr_trend.py`）・その週の開示と報道（日次の daily-news。日次の無い日の開示は TDnet / EDGAR から取り、facts.json にだけ残す）から facts.json・brief.md・md の骨組みを作る。`--skip-prices` は何も取りに行かない | `{週の月曜}_weekly-report_facts.json`・`_brief.md`・`.md` |
+| `weekly_report.py fill --company X [--from JSON] [--build]` | 書き手の JSON（省略時は `{週の月曜}_weekly-report_fills.json`）を md の FILL に流し込む | md・（`--build` なら）HTML・json |
+| `weekly_report.py build --company X [--week …]` | md を検証（スクリプトの行・FILL・3行まとめの行数と長さ・各欄の行数と長さ・推奨と株価の予想の表現・brief に無い数字は警告）し、単一 HTML と要約の json を出力。古い週次レポートは新しい12週分を残して削除 | `{週の月曜}_weekly-report.html`・`.json` |
+
+モジュール: `wr_review.py`（週の始値・高値・安値・終値と騰落、過去13週の平均に対する出来高、指数・業種との比較（指数が週の最後の取引日まで届かなければ比べない）、β による市場要因とそれ以外、大きく動いた日（ふだんの値幅の2倍）、前週と今週のテクニカル分析の差で見つけたパターンの形成・完成・失敗。純関数）、`wr_trend.py`（週足のトレンドで向きを決め、日足が同じ向きなら確度を1段上げ、逆向きなら1段下げて「上昇の中の調整」「下降の中の戻り」、週足が横ばいなら「もみ合い（日足は…）」。前週の判定と比べて継続・継続（中身が変化）・転換。純関数）、`wr_series.py`（指数・業種の取り直し。エラー文から URL の問い合わせ部分と鍵を消す）、`wr_doc.py`（骨組み・材料・検証）、`wr_render.py`（HTML。日次と同じく企業分析レポートのページに `daily.css` を足す）。テンプレートは `.ai/templates/weekly-report/`。
+
 ### お気に入り企業の台帳（`tools/report/favorites.py`）
 
 スキル `favorites`（`.ai/skills/favorites.md`）から呼び出す。台帳 `companies/favorites.json` は GitHub Actions の企業分析レポート（`.github/workflows/company-report.yml`）の対象で、このスクリプトだけが書く（write_guard がブロックし、台帳の `digest` が手修正を検出する）。
@@ -260,7 +273,7 @@ everything-claude-code プラグインの Fact-Forcing Gate（ファイル作成
 - collect-market-info の実行中（`market/sessions/*/.running`）は、tasks.json の `allowed_files` 以外への書き込みをブロック
 - `market/report/` の facts.json・brief.md・HTML は手書き禁止。outlook.md は Edit のみ（新規作成・上書き不可）で、過去の週の完成済みのものは変更禁止
 - `companies/*/analysis/five-forces/`・`three-c/`・`moat/`・`swot/`・`profitability/`・`growth/`・`cash-flow/`・`safety/`・`valuation/` の brief.md・json は手書き禁止。five-forces.md・three-c.md・moat.md・swot.md・profitability.md・growth.md・cash-flow.md・safety.md・valuation.md は Edit のみで、過去の日付の build 済み（json がある）ものは変更禁止
-- `companies/*/reports/` の company-report・daily-report の HTML・json・facts.json・brief.md は手書き禁止。company-report.md・daily-report.md は Edit のみで、過去の日付の build 済み（json がある）ものは変更禁止
+- `companies/*/reports/` の company-report・daily-report・weekly-report の HTML・json・facts.json・brief.md は手書き禁止。company-report.md・daily-report.md・weekly-report.md は Edit のみで、過去の日付の build 済み（json がある）ものは変更禁止
 - `companies/*/raw/news/{日付}_daily-news.md` は `news_daily.py run` が作り、その後は Edit のみ（新規作成・上書き不可）。過去の日付のものは変更禁止
 
 ## GitHub Actions での定期実行

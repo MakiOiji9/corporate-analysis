@@ -221,6 +221,19 @@ def _dates(since: str, today: str) -> list[str]:
     return out
 
 
+HEADER_SPAN = re.compile(r"^# 日次の開示・ニュース（(\d{4}-\d{2}-\d{2})〜(\d{4}-\d{2}-\d{2})）", re.M)
+
+
+def coverage(news_dir: Path) -> set[str]:
+    """The weekdays the daily-news files' disclosures cover (each file's header says from when to when)."""
+    out: set[str] = set()
+    for path in news_dir.glob(f"*{SUFFIX}") if news_dir.exists() else []:
+        m = HEADER_SPAN.search(path.read_text(encoding="utf-8"))
+        if m:
+            out.update(_dates(m.group(1), m.group(2)))
+    return out
+
+
 def previous_file(news_dir: Path, today: str) -> str | None:
     days = sorted(p.name[:10] for p in news_dir.glob(f"*{SUFFIX}") if ISO.fullmatch(p.name[:10]) and p.name[:10] < today) \
         if news_dir.exists() else []

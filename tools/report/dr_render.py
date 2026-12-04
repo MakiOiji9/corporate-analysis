@@ -124,10 +124,10 @@ def news(facts: dict, parsed: dict) -> str:
     return section("news", "04", "開示・ニュース", "", body)
 
 
-def premise(facts: dict) -> str:
+def premise(facts: dict, no: str = "05", kind: str = "日次") -> str:
     m, o = facts.get("monthly") or {}, facts.get("outlook") or {}
     if not m:
-        return section("premise", "05", "前提", "", '<p class="muted">月次の企業分析レポートがまだ無い。</p>')
+        return section("premise", no, "前提", "", '<p class="muted">月次の企業分析レポートがまだ無い。</p>')
     h = m.get("horizons") or {}
     rows = [[esc(f"{label}（{span}）"), badge(h[k]["verdict"]) if k in h else esc("—"),
              esc("—" if (h.get(k) or {}).get("score") is None else f"{h[k]['score']:+.2f}")]
@@ -135,12 +135,12 @@ def premise(facts: dict) -> str:
     steps = (f"事業（STEP 1）{m.get('step1') or '—'}・財務（STEP 2）{m.get('step2') or '—'}・"
              f"株価の妥当性（STEP 3）{m.get('step3') or '—'}")
     link = f'<p class="small">月次レポート: <a href="{esc(m["html"])}">{esc(m["html"])}</a></p>' if m.get("html") else ""
-    lead = (f"{m['date']} の月次の企業分析レポートの結論（日次では判定し直さず、引用だけする）と、地合い。"
-            "日々の値動きの注目点は、この前提の上で見る。")
+    lead = (f"{m['date']} の月次の企業分析レポートの結論（{kind}では判定し直さず、引用だけする）と、地合い。"
+            f"{'日々' if kind == '日次' else '週ごと'}の値動きは、この前提の上で見る。")
     body = (table(["期間", "判定", "点数"], rows, nowrap=frozenset({1, 2})) + f"<p>{esc(steps)}</p>"
             + f"<p>地合い: {esc(o.get('overall') or '—')}（{esc(o.get('week') or '—')} 週）。"
               f"次の決算: {esc(D.earnings_text(facts))}</p>" + link)
-    return section("premise", "05", "前提（月次レポートと地合い）", lead, body)
+    return section("premise", no, "前提（月次レポートと地合い）", lead, body)
 
 
 def page(base: str, css: str) -> str:
