@@ -11,6 +11,7 @@ from string import Template
 
 import cr_ch_tech as CT
 import cr_notes as N
+import dr_doc as D
 from cr_html import badge, esc, section
 from slides import table
 
@@ -36,6 +37,8 @@ def masthead(facts: dict) -> str:
             ("終値", f"{_px(ind.get('close'))}{facts.get('currency') or ''}（{ind.get('date') or '—'}、前日比 {change}）"),
             ("地合い", f"{o.get('overall') or '—'}（{o.get('week') or '—'} 週）"),
             ("月次レポート", m.get("date") or "—")]
+    if facts.get("earnings"):
+        meta.append(("次の決算", D.earnings_text(facts)))
     items = "".join(f"<span>{esc(k)} <b>{esc(v)}</b></span>" for k, v in meta)
     toc = "".join(f'<a href="#{sid}">{esc(label)}</a>' for sid, label in TOC)
     return (f'<header class="masthead"><div class="wrap"><div class="kicker">日次レポート ・ テクニカルと開示</div>'
@@ -112,10 +115,11 @@ def technical(facts: dict) -> str:
 
 def news(facts: dict, parsed: dict) -> str:
     n = facts["news"]
-    rows = [[esc(x["date"]), esc(x["kind"]), esc(x["title"]), esc(x["summary"])] for x in n["recent"]]
+    rows = [[esc(x["date"]), esc(x.get("source") or "開示"), esc(x["kind"]), esc(x["title"]), esc(x["summary"])]
+            for x in n["recent"]]
     comment = "".join(f"<li>{esc(line)}</li>" for line in parsed["news"])
     body = (f'<ul class="plain">{comment}</ul>'
-            + table(["日付", "種類", "見出し", "要旨"], rows, nowrap=frozenset({0, 1}))
+            + (table(["日付", "出所", "種類", "見出し", "要旨"], rows, nowrap=frozenset({0, 1, 2})) if rows else "")
             + f'<p class="small muted">取得元: {esc(n["source"])}（直近{n["days"]}日）</p>')
     return section("news", "04", "開示・ニュース", "", body)
 
@@ -135,7 +139,7 @@ def premise(facts: dict) -> str:
             "日々の値動きの注目点は、この前提の上で見る。")
     body = (table(["期間", "判定", "点数"], rows, nowrap=frozenset({1, 2})) + f"<p>{esc(steps)}</p>"
             + f"<p>地合い: {esc(o.get('overall') or '—')}（{esc(o.get('week') or '—')} 週）。"
-              f"次の決算: {esc(facts.get('review') or '—')}</p>" + link)
+              f"次の決算: {esc(D.earnings_text(facts))}</p>" + link)
     return section("premise", "05", "前提（月次レポートと地合い）", lead, body)
 
 

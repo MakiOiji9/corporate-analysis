@@ -35,6 +35,7 @@ companies/{ticker}_{name}/
 │   ├── ir/                      # IR資料・決算資料・中期経営計画
 │   ├── filings/                 # 有価証券報告書(EDINET) / 10-K(SEC EDGAR)
 │   ├── news/                    # ニュース・プレスリリース
+│   │   └── YYYY-MM-DD_daily-news.md  # 日次の開示（TDnet / SEC EDGAR）・決算発表予定日（JPX）はスクリプト、報道の web 検索の欄は LLM（日次レポートの材料）
 │   └── market/                  # 業界・市場データ・競合情報
 ├── summaries/                   # business.md: raw/ から作成した主力事業の定義（評価・判定は含めない）
 │   ├── business.md              # 事業・市場・競合の要約

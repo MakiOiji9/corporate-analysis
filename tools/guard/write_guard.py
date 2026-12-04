@@ -29,6 +29,9 @@ Rules (paths relative to the repository; writes outside it are not checked):
   8. The same for the daily report: {date}_daily-report.html, .json, _facts.json and _brief.md are script-only;
      {date}_daily-report.md is created by daily_report.py prepare, only edited, and immutable once an earlier day's is
      built. The writer's JSON ({date}_daily-report_fills.json) is free.
+  9. companies/*/raw/news/{date}_daily-news.md: created by tools/collect/news_daily.py run, then only edited (the
+     writer's web-search FILL and the fixes news_daily.py check asks for), never overwritten; earlier days are
+     immutable by rule 3.
 """
 from __future__ import annotations
 
@@ -77,6 +80,7 @@ COMPANY_RAW = re.compile(r"^companies/[^/]+/raw/")
 REPORT_OUTLOOK = re.compile(r"^market/report/(\d{4}-\d{2}-\d{2})_outlook\.md$")
 COMPANY_REPORT_MD = re.compile(r"^companies/[^/]+/reports/(\d{4}-\d{2}-\d{2})_(company|daily)-report\.md$")
 REPORT_SCRIPT = {"company": "company_report.py", "daily": "daily_report.py"}
+DAILY_NEWS = re.compile(r"^companies/[^/]+/raw/news/\d{4}-\d{2}-\d{2}_daily-news\.md$")
 ABORT_HINT = "スキルを中断するには: python -I tools/collect/market/market_collect.py abort --session <session>"
 
 
@@ -173,6 +177,11 @@ def decide(tool: str, rel: str | None, root: Path, today: str) -> str | None:
         reason = company_report_reason(tool, rel, target, company_report.group(1), today, company_report.group(2))
         if reason:
             return reason
+    if DAILY_NEWS.match(rel):
+        if not target.exists():
+            return f"{rel} は news_daily.py run が作る。新しいファイルを作らない。"
+        if tool == "Write":
+            return f"{rel} は上書きしない。Edit で <!-- FILL:... --> の部分（news_daily.py check の指摘箇所）だけを直す。"
     if COMPANY_RAW.match(rel) and target.exists():
         m = RAW_DATE.match(target.name)
         if m and m.group(1) < today:

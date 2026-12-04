@@ -104,6 +104,16 @@ def _tech_lines(t: dict) -> list[str]:
     return out
 
 
+def earnings_text(facts: dict) -> str:
+    """The next earnings date from today's daily-news (with the days left), else the status.md trigger."""
+    e = facts.get("earnings")
+    if e:
+        days = e.get("days")
+        left = "" if days is None else ("（今日）" if days == 0 else f"（あと{days}日）")
+        return f"{e.get('text') or e['date']}{left}"
+    return facts.get("review") or "—"
+
+
 def render_brief(facts: dict, md_rel: str) -> str:
     ind, m, o = facts["indicators"], facts.get("monthly") or {}, facts.get("outlook") or {}
     lines = [f"# 日次レポートの材料 — {facts['name']}", "",
@@ -130,14 +140,16 @@ def render_brief(facts: dict, md_rel: str) -> str:
     news = facts["news"]
     lines += [f"## 開示・ニュース（直近{news['days']}日）", ""]
     if news["recent"]:
-        lines += _table(["日付", "種類", "見出し", "要旨"], [[n["date"], n["kind"], n["title"], n["summary"]] for n in news["recent"]])
+        lines += _table(["日付", "出所", "種類", "見出し", "要旨"],
+                        [[n["date"], n.get("source") or "開示", n["kind"], n["title"], n["summary"]] for n in news["recent"]])
+        lines += ["", "- 出所の「開示」は会社の適時開示・SEC 提出書類、「報道」は web 検索で見つけた記事（確度は表の元のファイルを参照）"]
     else:
         lines += [f"- 直近{news['days']}日の開示・ニュースは無い（取得元: {news['source']}）"]
     lines += ["", "## 前提（月次の企業分析レポートと地合い。引用するだけで判定し直さない）", ""]
     if m:
         lines += [f"- 月次レポート: {monthly_text(m)}。STEP 1 {m.get('step1')}・STEP 2 {m.get('step2')}・"
                   f"株価の妥当性 {m.get('step3')}"]
-    lines += [f"- 地合い: {o.get('overall') or '—'}（{o.get('week') or '—'} 週）", f"- 次の決算: {facts.get('review') or '—'}", ""]
+    lines += [f"- 地合い: {o.get('overall') or '—'}（{o.get('week') or '—'} 週）", f"- 次の決算: {earnings_text(facts)}", ""]
     lines += [WRITING_RULES, "",
               "- 書くのは md の FILL の欄だけ（3行まとめ・各注目ポイントの1〜2文・開示・ニュース）",
               "- 数字は上の表と注目ポイントの「根拠」「条件」にあるものだけを使う",

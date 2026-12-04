@@ -13,7 +13,8 @@ shown (at least one: when nothing reaches MIN_SCORE, the range between the neare
                 and failure line), a failed one
   勢い          RSI(14) at or beyond 70 / 30; the close outside the Bollinger band; the band squeezed
   値動き・出来高  a day's move of BIG_MOVE_ATR × ATR or more; volume VOLUME_SPIKE × its 20-day average or more
-  開示          disclosures dated within NEWS_DAYS days of the close
+  開示・報道      disclosures (and the press the writer found, scored lower) dated within NEWS_DAYS days of the close
+  決算発表       the next scheduled earnings date within EARNINGS_DAYS days of the report date
 
 Every point carries the facts it stands on and the conditions to watch ("終値で X を上抜けると…"). They are conditions,
 not forecasts or advice; the writer only adds one or two sentences on what each condition would mean.
@@ -40,10 +41,12 @@ BIG_MOVE_ATR = 2.0
 SQUEEZE_PCT = 10.0        # band width in the lowest 10% of the last year
 NEWS_DAYS = 3
 NEWS_SCORE = {"業績修正": 85, "決算": 80, "配当・自社株": 72, "M&A・提携": 72, "その他": 60}
+WEB_SCORE_CAP = 60        # press found by a web search: below the company's own disclosures
+EARNINGS_DAYS = ((0, 90), (3, 80), (10, 66), (14, 52))  # (days until, score): the first bound the gap fits
 RANGE_SCORE = 30
 
-LEVEL, HIGHLOW, MA, PATTERN, MOMENTUM, MOVE, NEWS = ("水準", "高値・安値", "移動平均", "チャートパターン", "勢い",
-                                                    "値動き・出来高", "開示・ニュース")
+LEVEL, HIGHLOW, MA, PATTERN, MOMENTUM, MOVE, NEWS, EARNINGS = ("水準", "高値・安値", "移動平均", "チャートパターン", "勢い",
+                                                              "値動き・出来高", "開示・ニュース", "決算発表")
 UP, DOWN, FLAT = P.UP, P.DOWN, P.FLAT
 
 
@@ -337,13 +340,35 @@ def news_points(news: list[dict], asof: str, days: int = NEWS_DAYS) -> list[dict
     since = (dt.date.fromisoformat(asof) - dt.timedelta(days=days)).isoformat()
     recent = [n for n in news if n["date"] >= since]
     recent.sort(key=lambda n: n["date"], reverse=True)
-    recent.sort(key=lambda n: -NEWS_SCORE.get(n["kind"], 60))  # stable: the newest first within a kind
+    recent.sort(key=lambda n: -_news_score(n))  # stable: the newest first within a score
     out = []
     for i, n in enumerate(recent[:MAX_NEWS_POINTS]):
-        facts = [f"{n['date']} {n['kind']}: {n['title']}"] + ([n["summary"]] if n.get("summary") else [])
-        out.append(_point(f"news_{i + 1}", NEWS, f"開示: {n['title']}", FLAT, NEWS_SCORE.get(n["kind"], 60), facts,
-                          ["開示の内容が今日の値動きと出来高にどう表れるかを見る"], timeframe=None))
+        web = n.get("source") == "報道"
+        facts = [f"{n['date']} {n['kind']}（{'報道' if web else '会社の開示'}）: {n['title']}"] + \
+            ([n["summary"]] if n.get("summary") else [])
+        out.append(_point(f"news_{i + 1}", NEWS, f"{'報道' if web else '開示'}: {n['title']}", FLAT, _news_score(n), facts,
+                          [f"{'報道' if web else '開示'}の内容が今日の値動きと出来高にどう表れるかを見る"], timeframe=None))
     return out
+
+
+def _news_score(n: dict) -> int:
+    score = NEWS_SCORE.get(n["kind"], 60)
+    return min(score, WEB_SCORE_CAP) if n.get("source") == "報道" else score
+
+
+def earnings_points(earnings: dict | None, today: str) -> list[dict]:
+    """The next scheduled earnings release, when it is EARNINGS_DAYS[-1][0] days away or less."""
+    if not earnings or not earnings.get("date"):
+        return []
+    days = (dt.date.fromisoformat(earnings["date"]) - dt.date.fromisoformat(today)).days
+    score = next((s for bound, s in EARNINGS_DAYS if 0 <= days <= bound), None)
+    if score is None:
+        return []
+    when = "今日" if days == 0 else f"{days}日後"
+    return [_point("earnings", EARNINGS, f"決算発表（{earnings['date']}、{when}）", FLAT, score,
+                   [f"次の決算発表予定日: {earnings.get('text') or earnings['date']}"],
+                   ["決算の前後は値動きが大きくなりやすい。発表の内容（業績・会社の予想の修正）と、その後の値動きが"
+                    "注目ポイントの水準を超えるかを見る"], timeframe=None, prices={})]
 
 
 # ---------------------------------------------------------------- selection
@@ -361,8 +386,10 @@ def select(candidates: list[dict], limit: int = MAX_POINTS, floor: int = MIN_SCO
     return [{**c, "no": i + 1} for i, c in enumerate(chosen)]
 
 
-def evaluate(rows: list[dict], tech: dict | None, news: list[dict]) -> dict:
-    """The indicators and today's points to watch. ok is False when there are too few rows for an ATR."""
+def evaluate(rows: list[dict], tech: dict | None, news: list[dict], earnings: dict | None = None,
+             today: str | None = None) -> dict:
+    """The indicators and today's points to watch. ok is False when there are too few rows for an ATR.
+    earnings: {date, text} of the next scheduled release (news_daily.latest_earnings); today: the report date."""
     ind = indicators(rows)
     if not ind.get("ok") or not ind.get("atr"):
         return {"version": VERSION, "ok": False, "reason": "日々の株価が足りない（ATR を出せない）", "indicators": ind,
@@ -373,7 +400,7 @@ def evaluate(rows: list[dict], tech: dict | None, news: list[dict]) -> dict:
     levels = ((daily.get("aspects") or {}).get("levels") or {}) if daily.get("ok") else {}
     candidates = (level_points(close, atr, levels) + high_low_points(closes, atr) + ma_points(closes, dates)
                   + pattern_points(close, atr, tech or {}) + momentum_points(closes, ind) + move_points(rows, ind)
-                  + news_points(news, ind["date"]))
+                  + news_points(news, ind["date"]) + earnings_points(earnings, today or ind["date"]))
     points = select(candidates)
     chosen = {p["key"] for p in points}
     others = sorted((c for c in candidates if c["key"] not in chosen), key=lambda c: -c["score"])[:MAX_POINTS]

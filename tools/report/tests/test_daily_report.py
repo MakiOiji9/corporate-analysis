@@ -1,5 +1,6 @@
 import datetime as dt
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -13,6 +14,7 @@ sys.path[:0] = [str(REPORT), str(REPO / "tools" / "analysis"), str(REPO / "tools
 import an_common as A  # noqa: E402
 import daily_report as DR  # noqa: E402
 import dr_doc as D  # noqa: E402
+import news_daily as ND  # noqa: E402
 
 TODAY = "2026-03-10"
 DIR = "1234_test"
@@ -52,6 +54,24 @@ def root(tmp_path: Path) -> Path:
     return tmp_path
 
 
+WEB_ROW = "| 2026-03-09 | テスト社が新工場を検討と報道 | 新工場の建設を検討 | https://example.com/news | 二次 |"
+
+
+def _news(root: Path, earnings: str | None = "2026-03-12", fill: bool = True, errors: tuple = ()) -> Path:
+    """Today's daily-news file as news_daily.run writes it, with the writer's FILL done when `fill`."""
+    disclosures = [{"date": TODAY, "time": "15:00", "title": "自己株式の取得に関するお知らせ", "summary": "",
+                    "url": "https://example.com/a.pdf"}]
+    e = {"date": earnings, "period": "本決算", "asof": "2026-03-09"} if earnings else None
+    text = ND.render("テスト株式会社", "1234", TODAY, "2026-03-03", True, disclosures, e, list(errors), 7)
+    if fill:
+        text = re.sub(r"<!-- FILL:queries .*?-->", "テスト株式会社 ニュース", text, flags=re.S)
+        text = re.sub(r"<!-- FILL:web .*?-->", WEB_ROW, text, flags=re.S)
+        text = re.sub(r"<!-- FILL:earnings .*?-->", ND.NOT_FOUND, text, flags=re.S)
+    path = root / "companies" / DIR / "raw" / "news" / f"{TODAY}{ND.SUFFIX}"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
 def _run(capsys, root: Path, *argv: str) -> dict:
     code = DR.main(list(argv) + ["--date", TODAY], root=root)
     out = json.loads(capsys.readouterr().out)
@@ -80,9 +100,11 @@ def test_check_needs_the_monthly_report_first(root, capsys):
 def test_prepare_fill_build(root, capsys):
     reports = root / "companies" / DIR / "reports"
     _monthly(reports)
+    assert _run(capsys, root, "check", "--company", "1234")["next"] == "news"
+    _news(root)
     assert _run(capsys, root, "check", "--company", "1234")["next"] == "prepare"
     out = _run(capsys, root, "prepare", "--company", "1234", "--skip-prices")
-    assert out["ok"] and not out["kept"] and out["points"] and out["news"] == 1
+    assert out["ok"] and not out["kept"] and out["points"] and out["news"] == 3 and out["earnings"] == "2026-03-12"
     assert out["fills_json"].endswith(f"{TODAY}_daily-report_fills.json")
     assert "summary" in out["fill_keys"] and "news" in out["fill_keys"]
     md = reports / f"{TODAY}_daily-report.md"
@@ -94,6 +116,7 @@ def test_prepare_fill_build(root, capsys):
     assert out["ok"], out
     html = (reports / f"{TODAY}_daily-report.html").read_text(encoding="utf-8")
     assert "今日の注目" in html and "上方修正" in html and "2026-03-01_company-report.html" in html
+    assert "新工場" in html and "報道" in html and "あと2日" in html
     result = json.loads((reports / f"{TODAY}_daily-report.json").read_text(encoding="utf-8"))
     assert result["monthly"] == "2026-03-01" and result["points"]
     assert _run(capsys, root, "check", "--company", "1234")["next"] == "report_existing"
@@ -107,6 +130,7 @@ def test_prepare_fill_build(root, capsys):
 def test_a_started_draft_is_kept(root, capsys):
     reports = root / "companies" / DIR / "reports"
     _monthly(reports)
+    _news(root)
     _run(capsys, root, "prepare", "--company", "1234", "--skip-prices")
     md = reports / f"{TODAY}_daily-report.md"
     text = md.read_text(encoding="utf-8")
@@ -119,6 +143,7 @@ def test_a_started_draft_is_kept(root, capsys):
 def test_build_rejects_changed_lines_forecasts_and_lengths(root, capsys):
     reports = root / "companies" / DIR / "reports"
     _monthly(reports)
+    _news(root)
     _run(capsys, root, "prepare", "--company", "1234", "--skip-prices")
     md = reports / f"{TODAY}_daily-report.md"
     fills = _fills(md)
@@ -133,6 +158,35 @@ def test_build_rejects_changed_lines_forecasts_and_lengths(root, capsys):
     assert not out["ok"]
     assert "スクリプトの行が変わっている" in issues and "ちょうど 3 行ではない" in issues
     assert "買い時" in issues and "注目1:" in issues
+
+
+def test_the_news_step_comes_before_prepare(root, capsys):
+    reports = root / "companies" / DIR / "reports"
+    _monthly(reports)
+    out = _run(capsys, root, "prepare", "--company", "1234", "--skip-prices")
+    assert not out["ok"] and out["next"] == "news"
+    path = _news(root, earnings=None, fill=False)
+    assert _run(capsys, root, "check", "--company", "1234")["next"] == "news_write"
+    text = path.read_text(encoding="utf-8")
+    text = re.sub(r"<!-- FILL:queries .*?-->", "x", text, flags=re.S)
+    text = re.sub(r"<!-- FILL:web .*?-->", "| 3/9 | 記事 | 要旨 | example.com | 二次 |", text, flags=re.S)
+    path.write_text(re.sub(r"<!-- FILL:earnings .*?-->", "未定", text, flags=re.S), encoding="utf-8")
+    out = _run(capsys, root, "check", "--company", "1234")
+    assert out["next"] == "news_fix" and len(out["news"]["issues"]) == 3
+
+
+def test_skip_news_is_a_warning_and_fetch_errors_are_listed(root, capsys):
+    reports = root / "companies" / DIR / "reports"
+    _monthly(reports)
+    out = _run(capsys, root, "prepare", "--company", "1234", "--skip-prices", "--skip-news")
+    assert out["ok"]
+    facts = json.loads((reports / f"{TODAY}_daily-report_facts.json").read_text(encoding="utf-8"))
+    assert any("開示・ニュース" in w for w in facts["warnings"]) and facts["earnings"] is None
+    _news(root, errors=("TDnet: 503 Server Error",))
+    out = _run(capsys, root, "prepare", "--company", "1234", "--skip-prices", "--redo")
+    facts = json.loads((reports / f"{TODAY}_daily-report_facts.json").read_text(encoding="utf-8"))
+    assert any("TDnet: 503" in w for w in facts["warnings"]) and facts["earnings"]["days"] == 2
+    assert any(p["key"] == "earnings" for p in facts["watch"]["points"])
 
 
 def test_monthly_reports_and_daily_reports_are_pruned_apart(tmp_path):
@@ -176,3 +230,12 @@ def test_write_guard_rules(tmp_path):
     (tmp_path / base / "2026-03-01_daily-report.json").write_text("{}", encoding="utf-8")
     assert "完成済み" in WG.decide("Edit", old, tmp_path, TODAY)
     assert "company_report.py" in WG.decide("Edit", f"{base}/{TODAY}_company-report.md", tmp_path, TODAY)
+    news = f"companies/{DIR}/raw/news/{TODAY}_daily-news.md"
+    assert "news_daily.py run" in WG.decide("Write", news, tmp_path, TODAY)
+    (tmp_path / news).parent.mkdir(parents=True)
+    (tmp_path / news).write_text("x", encoding="utf-8")
+    assert WG.decide("Edit", news, tmp_path, TODAY) is None
+    assert "上書きしない" in WG.decide("Write", news, tmp_path, TODAY)
+    past = f"companies/{DIR}/raw/news/2026-03-09_daily-news.md"
+    (tmp_path / past).write_text("x", encoding="utf-8")
+    assert "過去の収集日" in WG.decide("Edit", past, tmp_path, TODAY)

@@ -111,12 +111,14 @@ everything-claude-code プラグインの Fact-Forcing Gate（ファイル作成
 
 | コマンド | 内容 | 出力 |
 |---|---|---|
-| `daily_report.py check --company X` | 月次の企業分析レポートが一度でも build されているか（無ければ `next: company-report`。古くても作り直さない）と、今日の日次レポートの状態から `next`（company-report / prepare / write / build / report_existing） | 1行の JSON |
-| `daily_report.py prepare --company X [--redo] [--skip-prices]` | 株価を取得し、終値が変わっていればテクニカル分析（`cr_tech_cache.py`）を作り直し、注目ポイントを選んで（`dr_watch.py`）facts.json・brief.md・md の骨組みを作る。書きかけの md は残す | `{日付}_daily-report_facts.json`・`_brief.md`・`.md` |
+| `news_daily.py run --company DIR [--days N]` | 前回の daily-news 以降（既定7日・最大31日）の開示（日本は TDnet の適時開示一覧、米国は SEC EDGAR の提出書類）と、次の決算発表予定日（日本は JPX の決算発表予定日の xlsx）を取り、報道の web 検索の FILL 欄を付けて書く。同じ日には上書きしない。TDnet の過去の日の一覧は `.cache/tdnet/`、JPX の xlsx は `.cache/jpx/` にキャッシュ | `raw/news/{作成日}_daily-news.md` |
+| `news_daily.py check --company DIR` | daily-news の FILL が残っていないか・報道の表（5行まで・日付・URL）と決算発表予定日の形式（state: write / issues / done） | 1行の JSON |
+| `daily_report.py check --company X` | 月次の企業分析レポートが一度でも build されているか（無ければ `next: company-report`。古くても作り直さない）と、今日の daily-news（無い・未記入・誤り → `news` / `news_write` / `news_fix`）、今日の日次レポートの状態から `next`（company-report / news / news_write / news_fix / prepare / write / build / report_existing） | 1行の JSON |
+| `daily_report.py prepare --company X [--redo] [--skip-prices] [--skip-news]` | 今日の daily-news が done でなければ止まる（`--skip-news` で警告つきで進む）。株価を取得し、終値が変わっていればテクニカル分析（`cr_tech_cache.py`）を作り直し、注目ポイントを選んで（`dr_watch.py`）facts.json・brief.md・md の骨組みを作る。書きかけの md は残す | `{日付}_daily-report_facts.json`・`_brief.md`・`.md` |
 | `daily_report.py fill --company X [--from JSON] [--build]` | 書き手の JSON（省略時は `{日付}_daily-report_fills.json`）を md の FILL に流し込む | md・（`--build` なら）HTML・json |
 | `daily_report.py build --company X [--date …]` | md を検証（スクリプトの行が変わっていないか・FILL・3行まとめの行数と長さ・各説明の長さ・推奨と株価の予想の表現・brief に無い数字は警告）し、単一 HTML と要約の json を出力。古い日次レポートは新しい10日分を残して削除 | `{日付}_daily-report.html`・`.json` |
 
-モジュール: `dr_watch.py`（注目ポイントの規則と注目度。水準・高値と安値・移動平均・チャートパターン・勢い・値動きと出来高・開示。純関数）、`dr_doc.py`（骨組み・材料・検証）、`dr_render.py`（HTML。企業分析レポートのページに `.ai/templates/daily-report/daily.css` を足す）。テンプレートは `.ai/templates/daily-report/`。
+モジュール: `dr_watch.py`（注目ポイントの規則と注目度。水準・高値と安値・移動平均・チャートパターン・勢い・値動きと出来高・開示と報道（報道は注目度60まで）・決算発表予定日（14日以内）。純関数）、`dr_doc.py`（骨組み・材料・検証）、`dr_render.py`（HTML。企業分析レポートのページに `.ai/templates/daily-report/daily.css` を足す）。開示・ニュースの表は `news_table.load(include_web=True)` が `*_press-releases.md` と `*_daily-news.md` の1章（開示）・3章（報道）をまとめる（月次の企業分析レポートは開示だけを読む）。テンプレートは `.ai/templates/daily-report/`。
 
 ### お気に入り企業の台帳（`tools/report/favorites.py`）
 
@@ -259,6 +261,7 @@ everything-claude-code プラグインの Fact-Forcing Gate（ファイル作成
 - `market/report/` の facts.json・brief.md・HTML は手書き禁止。outlook.md は Edit のみ（新規作成・上書き不可）で、過去の週の完成済みのものは変更禁止
 - `companies/*/analysis/five-forces/`・`three-c/`・`moat/`・`swot/`・`profitability/`・`growth/`・`cash-flow/`・`safety/`・`valuation/` の brief.md・json は手書き禁止。five-forces.md・three-c.md・moat.md・swot.md・profitability.md・growth.md・cash-flow.md・safety.md・valuation.md は Edit のみで、過去の日付の build 済み（json がある）ものは変更禁止
 - `companies/*/reports/` の company-report・daily-report の HTML・json・facts.json・brief.md は手書き禁止。company-report.md・daily-report.md は Edit のみで、過去の日付の build 済み（json がある）ものは変更禁止
+- `companies/*/raw/news/{日付}_daily-news.md` は `news_daily.py run` が作り、その後は Edit のみ（新規作成・上書き不可）。過去の日付のものは変更禁止
 
 ## GitHub Actions での定期実行
 

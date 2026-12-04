@@ -2,15 +2,17 @@
 
 Usage:
   daily_report.py check   --company X [--date YYYY-MM-DD]
-  daily_report.py prepare --company X [--date YYYY-MM-DD] [--redo] [--skip-prices]
+  daily_report.py prepare --company X [--date YYYY-MM-DD] [--redo] [--skip-prices] [--skip-news]
   daily_report.py fill    --company X [--date YYYY-MM-DD] [--from JSON] [--build]
   daily_report.py build   --company X [--date YYYY-MM-DD]
 
 --company takes '3798', '3798_uls-group' or part of the directory name.
 check:   whether the monthly company report has ever been built (if not, next is company-report: run /company-report
-         first; an old one is quoted as it is, never rebuilt from here), then today's daily report -> "next":
-         company-report, prepare, write (FILL left), build (filled, not built) or report_existing.
-prepare: fetch the share prices (tools/collect/stock_prices.py), refresh the technical analysis when the close moved
+         first; an old one is quoted as it is, never rebuilt from here), today's disclosures and news
+         (raw/news/{date}_daily-news.md, tools/collect/news_daily.py) and today's daily report -> "next":
+         company-report, news (run news_daily.py run), news_write (the writer's web search, FILL left), news_fix (the
+         writer's rows malformed), prepare, write (FILL left), build (filled, not built) or report_existing.
+prepare: (today's daily-news must be done, or --skip-news) fetch the share prices (tools/collect/stock_prices.py), refresh the technical analysis when the close moved
          (cr_tech_cache.py), pick today's points to watch (dr_watch.py) and write reports/{date}_daily-report_facts.json,
          {date}_daily-report_brief.md (what the writer reads) and the {date}_daily-report.md skeleton (FILL markers for
          the 3行まとめ, one comment per point and the disclosures). A draft somebody has written into is kept (--redo
@@ -45,6 +47,7 @@ import cr_tech_cache as TC  # noqa: E402
 import dr_doc as D  # noqa: E402
 import dr_render as R  # noqa: E402
 import dr_watch as W  # noqa: E402
+import news_daily as ND  # noqa: E402
 import news_table as NT  # noqa: E402
 import stock_prices as SP  # noqa: E402
 from common import atomic_write_text, utf8_stdout  # noqa: E402
@@ -58,7 +61,9 @@ NEWS_SECTION_DAYS = 7       # the disclosures section lists this many days
 NEWS_SHOWN = 10
 PRICE_STALE_DAYS = 4        # a close older than this many days (a long weekend is 3-4) is flagged
 MONTHLY_OLD_DAYS = 45       # the monthly report is quoted as it is; past this it is flagged, not rebuilt
-NEWS_SOURCE = "会社の開示・プレスリリース（raw/news の収集結果）"
+NEWS_SOURCE_JP = "適時開示（TDnet）・会社のプレスリリース・web 検索で見つけた報道"
+NEWS_SOURCE_US = "SEC EDGAR の提出書類・会社のプレスリリース・web 検索で見つけた報道"
+NEWS_NEXT = {"write": "news_write", "issues": "news_fix"}
 
 
 def emit(payload: dict) -> int:
@@ -102,6 +107,23 @@ def monthly(company: S.Company) -> dict | None:
             "step3": (r.get("step3") or {}).get("verdict")}
 
 
+def news_state(company: S.Company, today: str) -> dict:
+    """Today's raw/news/{date}_daily-news.md: state none / write / issues / done (news_daily.check_file)."""
+    path = company.path / "raw" / "news" / f"{today}{ND.SUFFIX}"
+    if not path.exists():
+        return {"state": "none", "path": company.rel(path)}
+    return {**ND.check_file(path), "path": company.rel(path)}
+
+
+def next_step(company: S.Company, today: str) -> tuple[str, dict]:
+    """(next, the news state): the daily-news step comes before prepare; a report already started goes on."""
+    now = state(company, today)
+    news = news_state(company, today)
+    if now == "prepare" and news["state"] != "done":
+        return ("news" if news["state"] == "none" else NEWS_NEXT[news["state"]]), news
+    return now, news
+
+
 def state(company: S.Company, today: str) -> str:
     md = company.file(today, MD_SUFFIX)
     if not md.exists():
@@ -128,13 +150,22 @@ def _view(v: dict) -> dict:
 
 def build_facts(root: Path, company: S.Company, today: str, rows: list[dict], tech: dict, prices: dict) -> dict:
     market = F.market_of(company)
-    news_all = NT.load(company.path / "raw" / "news")
-    watch = W.evaluate(rows, tech, news_all)
+    news_dir = company.path / "raw" / "news"
+    news_all = NT.load(news_dir, include_web=True)
+    earnings = ND.latest_earnings(news_dir, today)
+    if earnings:
+        earnings["days"] = (dt.date.fromisoformat(earnings["date"]) - dt.date.fromisoformat(today)).days
+    watch = W.evaluate(rows, tech, news_all, earnings, today)
     ind = watch["indicators"]
     since = (dt.date.fromisoformat(today) - dt.timedelta(days=NEWS_SECTION_DAYS)).isoformat()
     m = monthly(company)
     outlook = A.latest_outlook(root, today)
     warnings = []
+    news = news_state(company, today)
+    if news["state"] != "done":
+        warnings.append("今日の開示・ニュースの取得・記入が終わらないまま作った（開示・ニュースの章が欠けている可能性がある）")
+    else:
+        warnings += [f"開示・ニュースの取得元を読めなかった: {e}" for e in ND.fetch_errors(root / news["path"])]
     if not prices.get("ok") and not prices.get("skipped"):
         warnings.append(f"株価を取り直せなかったため、手元の株価で作った（{prices.get('error') or '理由不明'}）")
     if ind.get("date") and (dt.date.fromisoformat(today) - dt.date.fromisoformat(ind["date"])).days > PRICE_STALE_DAYS:
@@ -152,11 +183,11 @@ def build_facts(root: Path, company: S.Company, today: str, rows: list[dict], te
                       "weekly": _view(tech.get("weekly")), "daily_view": tech.get("daily") or {}},
         "watch": {"version": W.VERSION, "ok": watch["ok"], "points": watch["points"],
                   "others": watch.get("others", []), "candidates": watch["candidates"]},
-        "news": {"days": NEWS_SECTION_DAYS, "source": NEWS_SOURCE,
+        "news": {"days": NEWS_SECTION_DAYS, "source": NEWS_SOURCE_JP if market == "日本" else NEWS_SOURCE_US,
                  "recent": [n for n in news_all if n["date"] >= since][:NEWS_SHOWN]},
         "monthly": m,
         "outlook": {**outlook, "overall": F.outlook_rows(root, outlook, market)["overall"] if outlook.get("path") else None},
-        "review": F.next_review(company), "warnings": warnings,
+        "earnings": earnings, "review": F.next_review(company), "warnings": warnings,
     }
 
 
@@ -168,9 +199,9 @@ def cmd_check(args: argparse.Namespace, root: Path) -> int:
         return emit(error)
     today = _today(args)
     m = monthly(company)
-    nxt = "company-report" if not m else state(company, today)
+    nxt, news = ("company-report", news_state(company, today)) if not m else next_step(company, today)
     return emit({"ok": True, "company": company.dirname, "name": company.display_name(), "date": today,
-                 "monthly": m and m["date"], "next": nxt,
+                 "monthly": m and m["date"], "next": nxt, "news": news,
                  "md": company.rel(company.file(today, MD_SUFFIX))})
 
 
@@ -195,6 +226,12 @@ def cmd_prepare(args: argparse.Namespace, root: Path) -> int:
     if now in ("write", "build") and not args.redo and not A.is_untouched(brief_path, md_path):
         return emit({"ok": True, "company": company.dirname, "date": today, "kept": True,
                      "brief": company.rel(brief_path), "md": company.rel(md_path), **_fields(company, md_path)})
+    news = news_state(company, today)
+    if news["state"] != "done" and not args.skip_news:
+        step = "news" if news["state"] == "none" else NEWS_NEXT[news["state"]]
+        return emit({"ok": False, "next": step, "news": news,
+                     "error": "先に今日の開示・ニュース（news_daily.py run と web 検索の記入）を終える"
+                              "（取得も記入もできなかったときだけ --skip-news）"})
     superseded = None
     if args.redo and company.file(today, JSON_SUFFIX).exists():
         superseded = A.supersede_today(company.reports_dir, today, KIND)
@@ -216,7 +253,8 @@ def cmd_prepare(args: argparse.Namespace, root: Path) -> int:
         "prices": {k: prices[k] for k in ("ok", "skipped", "rows", "last", "error") if k in prices},
         "price_date": facts["indicators"].get("date"),
         "points": [f"注目{p['no']} {p['title']}（{p['score']}）" for p in facts["watch"]["points"]],
-        "news": len(facts["news"]["recent"]), "monthly": facts["monthly"]["date"], "warnings": facts["warnings"],
+        "news": len(facts["news"]["recent"]), "earnings": (facts.get("earnings") or {}).get("date"),
+        "monthly": facts["monthly"]["date"], "warnings": facts["warnings"],
     })
 
 
@@ -236,7 +274,8 @@ def result_json(company: S.Company, facts: dict, date: str, warnings: list[str])
         "price": {"date": ind.get("date"), "close": ind.get("close"), "change_pct": ind.get("change_pct"),
                   "currency": facts["currency"]},
         "trend": trend, "points": [{k: p[k] for k in ("no", "title", "kind", "bias", "score")} for p in facts["watch"]["points"]],
-        "news": len(facts["news"]["recent"]), "monthly": (facts.get("monthly") or {}).get("date"),
+        "news": len(facts["news"]["recent"]), "earnings": (facts.get("earnings") or {}).get("date"),
+        "monthly": (facts.get("monthly") or {}).get("date"),
         "warnings": warnings, "md": company.rel(company.file(date, MD_SUFFIX)),
         "html": company.rel(company.file(date, HTML_SUFFIX)),
     }
@@ -304,6 +343,8 @@ def main(argv: list[str] | None = None, root: Path = A.REPO_ROOT) -> int:
         if name == "prepare":
             p.add_argument("--redo", action="store_true", help="今日の build 済み・書きかけの日次レポートがあっても作り直す")
             p.add_argument("--skip-prices", action="store_true", help="株価を取りに行かない（data/prices.csv をそのまま使う）")
+            p.add_argument("--skip-news", action="store_true",
+                           help="今日の開示・ニュースが終わっていなくても進む（取得も記入もできなかったときだけ。レポートに出る）")
         if name == "fill":
             p.add_argument("--from", dest="source", help=f"書き手の JSON。省略時は reports/{{日付}}{FILLS_SUFFIX}")
             p.add_argument("--build", action="store_true", help="流し込んで FILL が残らなければ、続けて build する")
