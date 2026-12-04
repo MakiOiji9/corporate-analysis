@@ -1,0 +1,36 @@
+{
+ "kind": "daily-report",
+ "company": "6506_yaskawa",
+ "name": "安川電機（6506）",
+ "date": "2026-12-04",
+ "market": "日本",
+ "price": {
+  "date": "2026-12-03",
+  "close": 3893.0,
+  "change_pct": 5.22,
+  "currency": "円"
+ },
+ "trend": "方向感のないもみ合い",
+ "points": [
+  {
+   "no": 1,
+   "title": "支持線 3,885 を守れるか",
+   "kind": "水準",
+   "bias": "down",
+   "score": 79
+  },
+  {
+   "no": 2,
+   "title": "ベアフラッグ（日足）が完成。目標 1,944 へ向かうか",
+   "kind": "チャートパターン",
+   "bias": "down",
+   "score": 65
+  }
+ ],
+ "news": 0,
+ "earnings": null,
+ "monthly": "2026-12-04",
+ "warnings": [],
+ "md": "companies/6506_yaskawa/reports/2026-12-04_daily-report.md",
+ "html": "companies/6506_yaskawa/reports/2026-12-04_daily-report.html"
+}
