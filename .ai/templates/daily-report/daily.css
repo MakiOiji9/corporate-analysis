@@ -1,0 +1,18 @@
+/* daily report: appended to the company report's stylesheet (.ai/templates/company-report/report.html) */
+.points { display: grid; gap: 14px; }
+.point { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 16px 18px 14px 22px;
+  position: relative; overflow: hidden; box-shadow: var(--shadow); }
+.point::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--tone, var(--pending)); }
+.point h3 { margin: 0 0 6px; font-size: var(--step-1); }
+.point h3 .no { color: var(--ink-3); font-size: var(--step--1); margin-right: 8px; letter-spacing: .08em; }
+.point .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.point .comment { margin: 6px 0 10px; }
+.point .facts, .point .conds { margin: 0 0 6px; padding-left: 1.2em; font-size: var(--step--1); color: var(--ink-2); }
+.point .label { font-size: var(--step--1); color: var(--ink-3); font-weight: 700; }
+.score { display: inline-block; font-size: var(--step--1); color: var(--ink-3); }
+.kpis { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0 0 18px; }
+.kpi { background: var(--surface); border: 1px solid var(--rule-soft); border-radius: 8px; padding: 10px 12px; }
+.kpi .k { font-size: var(--step--1); color: var(--ink-3); }
+.kpi .v { font-family: var(--font-serif); font-size: var(--step-1); font-weight: 700; }
+.kpi .v.pos { color: var(--pos); }
+.kpi .v.neg { color: var(--neg); }

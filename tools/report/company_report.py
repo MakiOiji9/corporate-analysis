@@ -185,7 +185,7 @@ def cmd_prepare(args: argparse.Namespace, root: Path) -> int:
         return emit({"ok": False, "error": gate, "next": status["next"], "steps": _compact(status["steps"])})
     superseded = None
     if args.redo and company.file(today, S.JSON_SUFFIX).exists():  # today's built report moves aside
-        superseded = A.supersede_today(company.reports_dir, today)
+        superseded = A.supersede_today(company.reports_dir, today, "company-report")
     prices = ({"ok": False, "skipped": True} if args.skip_prices
               else SP.run(root, company.dirname, SP.DEFAULT_YEARS, today))
     facts = F.build(root, company, today, status)
@@ -272,7 +272,7 @@ def cmd_build(args: argparse.Namespace, root: Path) -> int:
     atomic_write_text(html_path, page)
     result = result_json(company, facts, date, warnings)
     atomic_write_text(json_path, json.dumps(result, ensure_ascii=False, indent=1) + "\n")
-    pruned = A.prune(company.reports_dir, S.MD_SUFFIX)  # keep the latest report and the one before it
+    pruned = A.prune(company.reports_dir, S.MD_SUFFIX, only_kind=True)  # the latest report and the one before it (reports/ also holds the daily and weekly reports)
     return emit({"ok": True, "html": result["html"], "json": company.rel(json_path), "date": date,
                  "pruned": [company.rel(p) for p in pruned],
                  "horizons": {k: D.verdict_label(h) for k, h in facts["horizons"].items()},

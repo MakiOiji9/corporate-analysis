@@ -88,7 +88,12 @@ companies/{ticker}_{name}/
     ├── YYYY-MM-DD_company-report.md          # レポートの文章（判定の表はスクリプト、FILL 欄は LLM）
     ├── YYYY-MM-DD_company-report.json        # 3期間の判定・STEP 1〜3・株価レンジの要約（スクリプトが生成）
     ├── YYYY-MM-DD_company-report_facts.json  # 判定と数値のすべて（スクリプトが生成）
-    └── YYYY-MM-DD_company-report_brief.md    # 執筆の材料（スクリプトが生成）
+    ├── YYYY-MM-DD_company-report_brief.md    # 執筆の材料（スクリプトが生成）
+    ├── YYYY-MM-DD_daily-report.html          # 日次レポート（daily-report。テクニカルと最新の開示から今日の注目ポイント。単一 HTML、スクリプトが生成）
+    ├── YYYY-MM-DD_daily-report.md            # 日次レポートの文章（注目ポイントの見出し・根拠・条件はスクリプト、FILL 欄は LLM）
+    ├── YYYY-MM-DD_daily-report.json          # 注目ポイント・終値・トレンドの要約（スクリプトが生成）
+    ├── YYYY-MM-DD_daily-report_facts.json    # 数値と注目ポイントのすべて（スクリプトが生成）
+    └── YYYY-MM-DD_daily-report_brief.md      # 日次レポートの執筆の材料（スクリプトが生成）
 ```
 
 - `data/prices.csv` は日々の株価（分割調整済み、最大10年。`tools/collect/stock_prices.py` が company-report の prepare で更新する）

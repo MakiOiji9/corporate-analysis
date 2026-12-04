@@ -105,6 +105,19 @@ everything-claude-code プラグインの Fact-Forcing Gate（ファイル作成
 
 株価の取得は `tools/collect/stock_prices.py --company X [--years 10]`（Yahoo Finance のチャート API。非公式・キー不要。日本株は `{コード}.T`）。分割調整済みの日足を `companies/{ticker}_{name}/data/prices.csv`（`date,open,high,low,close,adj_close,volume,retrieved`）に保存する。
 
+### 日次レポート用（`tools/report/daily_report.py`）
+
+コマンド `daily-report`（`.ai/prompts/daily-report.md`、エントリーポイントは `.claude/commands/daily-report.md`）から呼び出す。入口は `daily_report.py` だけ。出力はすべて `companies/{ticker}_{name}/reports/{作成日}_daily-report*`（月次の `_company-report*` と同じ場所。古いものの削除・`--redo` の退避は種類ごとに行う）。
+
+| コマンド | 内容 | 出力 |
+|---|---|---|
+| `daily_report.py check --company X` | 月次の企業分析レポートが一度でも build されているか（無ければ `next: company-report`。古くても作り直さない）と、今日の日次レポートの状態から `next`（company-report / prepare / write / build / report_existing） | 1行の JSON |
+| `daily_report.py prepare --company X [--redo] [--skip-prices]` | 株価を取得し、終値が変わっていればテクニカル分析（`cr_tech_cache.py`）を作り直し、注目ポイントを選んで（`dr_watch.py`）facts.json・brief.md・md の骨組みを作る。書きかけの md は残す | `{日付}_daily-report_facts.json`・`_brief.md`・`.md` |
+| `daily_report.py fill --company X [--from JSON] [--build]` | 書き手の JSON（省略時は `{日付}_daily-report_fills.json`）を md の FILL に流し込む | md・（`--build` なら）HTML・json |
+| `daily_report.py build --company X [--date …]` | md を検証（スクリプトの行が変わっていないか・FILL・3行まとめの行数と長さ・各説明の長さ・推奨と株価の予想の表現・brief に無い数字は警告）し、単一 HTML と要約の json を出力。古い日次レポートは新しい10日分を残して削除 | `{日付}_daily-report.html`・`.json` |
+
+モジュール: `dr_watch.py`（注目ポイントの規則と注目度。水準・高値と安値・移動平均・チャートパターン・勢い・値動きと出来高・開示。純関数）、`dr_doc.py`（骨組み・材料・検証）、`dr_render.py`（HTML。企業分析レポートのページに `.ai/templates/daily-report/daily.css` を足す）。テンプレートは `.ai/templates/daily-report/`。
+
 ### お気に入り企業の台帳（`tools/report/favorites.py`）
 
 スキル `favorites`（`.ai/skills/favorites.md`）から呼び出す。台帳 `companies/favorites.json` は GitHub Actions の企業分析レポート（`.github/workflows/company-report.yml`）の対象で、このスクリプトだけが書く（write_guard がブロックし、台帳の `digest` が手修正を検出する）。
@@ -245,7 +258,7 @@ everything-claude-code プラグインの Fact-Forcing Gate（ファイル作成
 - collect-market-info の実行中（`market/sessions/*/.running`）は、tasks.json の `allowed_files` 以外への書き込みをブロック
 - `market/report/` の facts.json・brief.md・HTML は手書き禁止。outlook.md は Edit のみ（新規作成・上書き不可）で、過去の週の完成済みのものは変更禁止
 - `companies/*/analysis/five-forces/`・`three-c/`・`moat/`・`swot/`・`profitability/`・`growth/`・`cash-flow/`・`safety/`・`valuation/` の brief.md・json は手書き禁止。five-forces.md・three-c.md・moat.md・swot.md・profitability.md・growth.md・cash-flow.md・safety.md・valuation.md は Edit のみで、過去の日付の build 済み（json がある）ものは変更禁止
-- `companies/*/reports/` の company-report の HTML・json・facts.json・brief.md は手書き禁止。company-report.md は Edit のみで、過去の日付の build 済み（json がある）ものは変更禁止
+- `companies/*/reports/` の company-report・daily-report の HTML・json・facts.json・brief.md は手書き禁止。company-report.md・daily-report.md は Edit のみで、過去の日付の build 済み（json がある）ものは変更禁止
 
 ## GitHub Actions での定期実行
 
