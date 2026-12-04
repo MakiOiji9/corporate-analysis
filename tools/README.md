@@ -99,11 +99,39 @@ everything-claude-code プラグインの Fact-Forcing Gate（ファイル作成
 | `company_report.py prepare --company X [--redo] [--skip-prices] [--skip-market-report]` | 株価を取得し（`tools/collect/stock_prices.py`）、STEP 1・2 の総合判定（A/B/C）、判定マトリクス、短期・中期・長期の判定と条件表、株価のレンジ・移動平均を計算して facts.json に保存し、執筆の材料と md の骨組み（1章の判定の表はスクリプト、文章は FILL）を作る。作成途中の md は文章を残して判定の表だけを更新する | `{日付}_company-report_facts.json`・`_brief.md`・`.md` |
 | `company_report.py run --company X [--use-existing]` | STEP 2・3（profitability → investment → growth → safety → cash-flow → valuation）を、スクリプトで進められるところまで進める（`cr_batch.py`）。書き手の JSON があれば流し込んで build し、依存がそろった分析を prepare して書く欄（brief・`fill_spec`・md 冒頭の規則）を `write` に返す。valuation の不足が株価だけなら `refresh_valuation.py` を実行する。材料が足りない分析は `collect`、STEP 1 が新しくなければ `next` にそのスキル | 1行の JSON |
 | `company_report.py fill --company X [--from JSON] [--build]` | 書き手の JSON（`{"FILL のキー": "本文"}`。省略時は `{日付}_fills.json`）を md の FILL に流し込み、`--build` なら FILL が残っていなければ続けて build する。prepare は 4.2・4.3 を brief の候補と材料不足から記入済みにする（2行以上作れるとき） | md・（`--build` なら）HTML・json |
-| `company_report.py build --company X [--date …]` | md を検証（構造・FILL・判定の表が facts.json と同じか・3行まとめと箇条書きの数・各期間の説明が判定語を含むか・禁止表現）し、単一 HTML（判定カード・根拠の表・STEP 1〜3・財務と株価のチャート・用語集）と要約の json を出力 | `{日付}_company-report.html`・`.json` |
+| `company_report.py build --company X [--date …]` | md を検証（構造・FILL・判定の表が facts.json と同じか・3行まとめと箇条書きの数・各期間の説明が判定語を含むか・禁止表現）し、単一 HTML（判定カード（長期→中期→短期）・投資判断と行動計画・前回の月次からの変化・根拠の表・STEP 1〜3・財務と株価のチャート・用語集）と要約の json（判定と主要な数値 `figures`。次の月の「前回からの変化」が読む）を出力 | `{日付}_company-report.html`・`.json` |
 
-モジュール: `cr_status.py`（10の分析の鮮度と次の作業。各分析スクリプトの `evaluate()` を再利用）、`cr_judge.py`（STEP 1・2 の総合判定・判定マトリクス・3期間の判定。純関数）、`cr_prices.py`（株価のレンジ・移動平均・月次の系列・年ごとの高値と安値。prices.csv が無ければ raw の年次表）、`cr_facts.py`（分析結果・地合い・次回の見直し日の集約）、`cr_doc.py`（材料・骨組み・検証）、`cr_render.py`（HTML。`charts.py`・`slides.esc/table` を再利用）、`cr_glossary.py`（企業分析の用語集と判定語の説明）。テンプレートは `.ai/templates/company-report/`。
+モジュール: `cr_status.py`（10の分析の鮮度と次の作業。各分析スクリプトの `evaluate()` を再利用）、`cr_judge.py`（STEP 1・2 の総合判定・判定マトリクス・3期間の判定。純関数）、`cr_prices.py`（株価のレンジ・移動平均・月次の系列・年ごとの高値と安値。prices.csv が無ければ raw の年次表）、`cr_facts.py`（分析結果・地合い・次回の見直し日の集約）、`cr_changes.py`（前回の月次レポートとの判定・主要な数値の差。md の8章と HTML の03章）、`cr_doc.py`（材料・骨組み・検証）、`cr_render.py`（HTML。`charts.py`・`slides.esc/table` を再利用）、`cr_glossary.py`（企業分析の用語集と判定語の説明）。テンプレートは `.ai/templates/company-report/`。
 
 株価の取得は `tools/collect/stock_prices.py --company X [--years 10]`（Yahoo Finance のチャート API。非公式・キー不要。日本株は `{コード}.T`）。分割調整済みの日足を `companies/{ticker}_{name}/data/prices.csv`（`date,open,high,low,close,adj_close,volume,retrieved`）に保存する。
+
+### 日次レポート用（`tools/report/daily_report.py`）
+
+コマンド `daily-report`（`.ai/prompts/daily-report.md`、エントリーポイントは `.claude/commands/daily-report.md`）から呼び出す。入口は `daily_report.py` だけ。出力はすべて `companies/{ticker}_{name}/reports/{作成日}_daily-report*`（月次の `_company-report*` と同じ場所。古いものの削除・`--redo` の退避は種類ごとに行う）。
+
+| コマンド | 内容 | 出力 |
+|---|---|---|
+| `news_daily.py run --company DIR [--days N]` | 前回の daily-news 以降（既定7日・最大31日）の開示（日本は TDnet の適時開示一覧、米国は SEC EDGAR の提出書類）と、次の決算発表予定日（日本は JPX の決算発表予定日の xlsx）を取り、報道の web 検索の FILL 欄を付けて書く。同じ日には上書きしない。TDnet の過去の日の一覧は `.cache/tdnet/`、JPX の xlsx は `.cache/jpx/` にキャッシュ | `raw/news/{作成日}_daily-news.md` |
+| `news_daily.py check --company DIR` | daily-news の FILL が残っていないか・報道の表（5行まで・日付・URL）と決算発表予定日の形式（state: write / issues / done） | 1行の JSON |
+| `daily_report.py check --company X` | 月次の企業分析レポートが一度でも build されているか（無ければ `next: company-report`。古くても作り直さない）と、今日の daily-news（無い・未記入・誤り → `news` / `news_write` / `news_fix`）、今日の日次レポートの状態から `next`（company-report / news / news_write / news_fix / prepare / write / build / report_existing） | 1行の JSON |
+| `daily_report.py prepare --company X [--redo] [--skip-prices] [--skip-news]` | 今日の daily-news が done でなければ止まる（`--skip-news` で警告つきで進む）。株価を取得し、終値が変わっていればテクニカル分析（`cr_tech_cache.py`）を作り直し、注目ポイントを選んで（`dr_watch.py`）facts.json・brief.md・md の骨組みを作る。書きかけの md は残す | `{日付}_daily-report_facts.json`・`_brief.md`・`.md` |
+| `daily_report.py fill --company X [--from JSON] [--build]` | 書き手の JSON（省略時は `{日付}_daily-report_fills.json`）を md の FILL に流し込む | md・（`--build` なら）HTML・json |
+| `daily_report.py build --company X [--date …]` | md を検証（スクリプトの行が変わっていないか・FILL・3行まとめの行数と長さ・各説明の長さ・推奨と株価の予想の表現・brief に無い数字は警告）し、単一 HTML と要約の json を出力。古い日次レポートは新しい10日分を残して削除 | `{日付}_daily-report.html`・`.json` |
+
+モジュール: `dr_watch.py`（注目ポイントの規則と注目度。水準・高値と安値・移動平均・チャートパターン・勢い・値動きと出来高・開示と報道（報道は注目度60まで）・決算発表予定日（14日以内）。純関数）、`dr_doc.py`（骨組み・材料・検証）、`dr_render.py`（HTML。企業分析レポートのページに `.ai/templates/daily-report/daily.css` を足す）。開示・ニュースの表は `news_table.load(include_web=True)` が `*_press-releases.md` と `*_daily-news.md` の1章（開示）・3章（報道）をまとめる（月次の企業分析レポートは開示だけを読む）。テンプレートは `.ai/templates/daily-report/`。
+
+### 週次レポート用（`tools/report/weekly_report.py`）
+
+コマンド `weekly-report`（`.ai/prompts/weekly-report.md`、エントリーポイントは `.claude/commands/weekly-report.md`）から呼び出す。入口は `weekly_report.py` だけ。対象は直近に終わった月〜金の週（土日の実行ならその週、平日なら前の週。`--week` で月曜を指定できる）で、出力は `companies/{ticker}_{name}/reports/{週の月曜}_weekly-report*`。
+
+| コマンド | 内容 | 出力 |
+|---|---|---|
+| `weekly_report.py check --company X [--week …]` | 月次の企業分析レポートが一度でも build されているか（無ければ `next: company-report`。古くても作り直さない）と、その週の週次レポートの状態から `next`（company-report / prepare / write / build / report_existing） | 1行の JSON |
+| `weekly_report.py prepare --company X [--week …] [--redo] [--skip-prices]` | 株価と、比べる指数・業種の系列（`wr_series.py`。`market/data` は月曜の地合い収集でしか新しくならないため、2系列だけを地合いの取得関数で取り直す。`market/data` は書き換えない）を取り、週の終わりと前週の終わりの時点でテクニカル分析（`cr_tech_cache.analyze`）をして、週の振り返り（`wr_review.py`）・トレンドの判定（`wr_trend.py`）・その週の開示と報道（日次の daily-news。日次の無い日の開示は TDnet / EDGAR から取り、facts.json にだけ残す）から facts.json・brief.md・md の骨組みを作る。`--skip-prices` は何も取りに行かない | `{週の月曜}_weekly-report_facts.json`・`_brief.md`・`.md` |
+| `weekly_report.py fill --company X [--from JSON] [--build]` | 書き手の JSON（省略時は `{週の月曜}_weekly-report_fills.json`）を md の FILL に流し込む | md・（`--build` なら）HTML・json |
+| `weekly_report.py build --company X [--week …]` | md を検証（スクリプトの行・FILL・3行まとめの行数と長さ・各欄の行数と長さ・推奨と株価の予想の表現・brief に無い数字は警告）し、単一 HTML と要約の json を出力。古い週次レポートは新しい12週分を残して削除 | `{週の月曜}_weekly-report.html`・`.json` |
+
+モジュール: `wr_review.py`（週の始値・高値・安値・終値と騰落、過去13週の平均に対する出来高、指数・業種との比較（指数が週の最後の取引日まで届かなければ比べない）、β による市場要因とそれ以外、大きく動いた日（ふだんの値幅の2倍）、前週と今週のテクニカル分析の差で見つけたパターンの形成・完成・失敗。純関数）、`wr_trend.py`（週足のトレンドで向きを決め、日足が同じ向きなら確度を1段上げ、逆向きなら1段下げて「上昇の中の調整」「下降の中の戻り」、週足が横ばいなら「もみ合い（日足は…）」。前週の判定と比べて継続・継続（中身が変化）・転換。純関数）、`wr_series.py`（指数・業種の取り直し。エラー文から URL の問い合わせ部分と鍵を消す）、`wr_doc.py`（骨組み・材料・検証）、`wr_render.py`（HTML。日次と同じく企業分析レポートのページに `daily.css` を足す）。テンプレートは `.ai/templates/weekly-report/`。
 
 ### お気に入り企業の台帳（`tools/report/favorites.py`）
 
@@ -245,21 +273,26 @@ everything-claude-code プラグインの Fact-Forcing Gate（ファイル作成
 - collect-market-info の実行中（`market/sessions/*/.running`）は、tasks.json の `allowed_files` 以外への書き込みをブロック
 - `market/report/` の facts.json・brief.md・HTML は手書き禁止。outlook.md は Edit のみ（新規作成・上書き不可）で、過去の週の完成済みのものは変更禁止
 - `companies/*/analysis/five-forces/`・`three-c/`・`moat/`・`swot/`・`profitability/`・`growth/`・`cash-flow/`・`safety/`・`valuation/` の brief.md・json は手書き禁止。five-forces.md・three-c.md・moat.md・swot.md・profitability.md・growth.md・cash-flow.md・safety.md・valuation.md は Edit のみで、過去の日付の build 済み（json がある）ものは変更禁止
-- `companies/*/reports/` の company-report の HTML・json・facts.json・brief.md は手書き禁止。company-report.md は Edit のみで、過去の日付の build 済み（json がある）ものは変更禁止
+- `companies/*/reports/` の company-report・daily-report・weekly-report の HTML・json・facts.json・brief.md は手書き禁止。company-report.md・daily-report.md・weekly-report.md は Edit のみで、過去の日付の build 済み（json がある）ものは変更禁止
+- `companies/*/raw/news/{日付}_daily-news.md` は `news_daily.py run` が作り、その後は Edit のみ（新規作成・上書き不可）。過去の日付のものは変更禁止
 
 ## GitHub Actions での定期実行
 
 | ワークフロー | 実行日時（JST） | 内容 |
 |---|---|---|
 | `.github/workflows/market-report.yml` | 毎週月曜 0:10 | `/market-report`（その週の月曜の週。材料が古ければスキルが collect-market-info を先に実行） |
-| `.github/workflows/company-report.yml` | 月〜金 0:30（A グループ）・6:00（B グループ） | お気に入り（`companies/favorites.json`）の企業ごとに `/company-report {企業}` を1社ずつ実行 |
+| `.github/workflows/daily-report.yml` | 月〜金 0:30（A グループ）・5:40（B グループ） | お気に入り（`companies/favorites.json`）の企業ごとに `/daily-report {企業}` を1社ずつ実行 |
+| `.github/workflows/weekly-report.yml` | 土曜 23:00（A グループ）・日曜 3:10（B グループ） | 同じ形で `/weekly-report {企業}`（その土日に終わった月〜金の週） |
+| `.github/workflows/company-report.yml` | 毎月1日 10:50（A グループ）・16:00（B グループ） | 同じ形で `/company-report {企業}`（月次） |
 | `.github/workflows/issue-company-report.yml` | Issue「企業の初期分析」にラベル `company-analysis` が付いたとき | Issue ごとの作業ブランチとドラフト PR で、`/collect-company-info … mode=full 担当=…`（未了の担当だけ、1担当ずつコミット）→ `/company-report` を進め、完了したら PR を main にマージして Issue に結果をコメント |
+| `.github/workflows/favorites-report.yml` | 上の3つから呼ばれる（`workflow_call`） | 1グループの企業を1社ずつ、`.github/scripts/run-report.sh {company,daily,weekly}` でレポートができるまで繰り返し、コミットして Slack に投稿する。日次・週次で月次が一度も無い企業は先に月次を作る |
 | `.github/workflows/slack-post.yml` | Actions タブから手動（Run workflow） | 指定したファイル（`companies/`・`market/` 配下、main のもの）を Slack に投稿する。企業分析レポートの HTML なら隣の JSON から3期間の判定・STEP 1〜3・株価を、それ以外はファイル名と GitHub へのリンクを、任意のメッセージと一緒に添える。Claude は使わない |
 
 - どちらも Claude Code（バージョンはワークフローの `CLAUDE_CODE_VERSION`）を npm でインストールし、`claude -p` でヘッドレス実行する。権限は `.github/claude/ci-settings.json`（`--permission-mode dontAsk`。許可リストに無いツールは確認なしで拒否）と、`.claude/settings.json` の書き込みガード
 - 完了したら `.github/scripts/commit-outputs.sh` が `companies/`・`market/` の変更だけを main にコミットして push する。それ以外のパス（コード・設定・台帳）が変わっていたらコミットせず失敗する。途中で止まった分析もコミットされ、次の実行は鮮度が新しい分析をスキップして続きから進む
 - 日付はすべて JST（`TZ=Asia/Tokyo`）。GitHub の cron は UTC なので `日〜木 15:30 UTC` のように1日ずれて書いてある。混雑時は数分〜数十分遅れることがある
-- 2つのワークフローは `concurrency: reports` を共有し、同時には走らない（月曜 0:30 の A グループは地合いレポートの完了を待つ）。GitHub の仕様で待機できるのは1件だけなので、実行中＋待機中のところへ次の実行が来ると、待機中の実行は黙って取り消される（例: A グループが翌日 0:30 まで終わらず、待機中の B が取り消される）。Summary に実行が無い日はこれを疑う
+- concurrency のグループはワークフローごと（`reports-market`・`reports-daily`・`reports-weekly`・`reports-company`）で、同じワークフローの A と B は同時に走らない。種類が違えば同時に走ることがあり、main への push がぶつかったら `commit-outputs.sh` が取り込み直して再試行する。GitHub の仕様で1グループに待機できるのは1件だけなので、実行中＋待機中のところへ次の実行が来ると、待機中の実行は黙って取り消される（例: 日次の A が 5:40 を過ぎても終わらず待機中の B がいるところへ、翌日 0:30 の A が来る）。Summary に実行が無い日はこれを疑う
+- 月曜の日次（A 0:30）は地合いレポート（0:10）の完了を待たない。日次・週次は地合いの結論を前提の欄に引用するだけなので、地合いレポートがまだなら前の週のものを引用する
 - main へ push できなかったとき（競合・ブランチ保護）は、出力を `auto/rescue-…` ブランチに退避して失敗にする。手でマージする
 - 原本（`sources/`）は git にコミットされるので実行間で引き継がれる。git 管理外の 20MB 超の原本（`sources/_large/`）と `.cache/` は Actions のキャッシュで引き継ぐ（7日使われなければ消えるので、その後は再取得になる）
 - 結果（完了報告・未完了の企業・コミット）は各実行の Summary に出る。会話ログは保存しない
@@ -273,7 +306,7 @@ everything-claude-code プラグインの Fact-Forcing Gate（ファイル作成
 5. 情報収集は担当（collect-ir・collect-filings・collect-market・collect-peers-valuation）ごとに別の Claude 実行で進め、1担当終わるたびにブランチへコミット＆push する。Claude の実行中も5分ごとに途中保存する（`.github/scripts/autosave.sh`）。どこまで済んだかは `tools/collect/collect_progress.py` が raw の有無で判定し、済んだ担当は飛ばす
 6. 成功すると PR を Ready にして main にスカッシュマージし（Issue は自動で閉じる）、3期間の判定とレポートへのリンクをコメントする。失敗したとき（利用枠の上限など）はコメントして PR はドラフト・Issue は**開いたまま**にする。その実行の **Re-run failed jobs**、またはラベルの付け直しで、ブランチの続きから進む
 7. 1社あたり数十分〜数時間（1回の上限5時間。枠切れなら何回かに分けて進む）。Issue ごとに別に動くので、定期実行と同時に走ることがある
-   - Claude の1回の実行は `.github/scripts/run-claude.sh` が `--max-turns`（環境変数 `MAX_TURNS`、既定 100）で区切り、1回で利用枠を使い切らないようにしている。企業分析レポートのループ（`run-company-report.sh`）は上限で切れた回の続きを1回だけ同じ分析で進め、2回続けて切れたら失敗にする。情報収集と地合いレポートは上限で切れると失敗になる（Re-run failed jobs で続きから）
+   - Claude の1回の実行は `.github/scripts/run-claude.sh` が `--max-turns`（環境変数 `MAX_TURNS`、既定 100）で区切り、1回で利用枠を使い切らないようにしている。レポートのループ（`run-report.sh`）は上限で切れた回の続きを1回だけ同じ分析で進め、2回続けて切れたら失敗にする。情報収集と地合いレポートは上限で切れると失敗になる（Re-run failed jobs で続きから）
    - `ci-settings.json` が拒否するコマンドの形（パイプ・cat・sleep など）を試してターンを無駄にしないよう、`run-claude.sh` が CI 用の制約を `--append-system-prompt` で伝えている
 8. 定期実行に入れるときは、レポートができてから `/favorites` で登録する
 
@@ -282,9 +315,9 @@ everything-claude-code プラグインの Fact-Forcing Gate（ファイル作成
 1. ローカルで `claude setup-token` を実行し、表示された OAuth トークン（1年有効。Claude の利用にだけ使える）を控える。Pro / Max の利用枠を使うので、平日最大10社を回すなら Max を推奨（枠を使い切るとその企業は未完了になり、翌日続きから進む）
 2. GitHub のリポジトリの Settings → Environments で `reports` を作り、Deployment branches を `main` だけにする
 3. `reports` の Environment secrets に登録する: `CLAUDE_CODE_OAUTH_TOKEN`（手順 1）、`EDINET_API_KEY`・`FRED_API_KEY`・`SEC_USER_AGENT`（`.env` と同じ値）
-   - 任意: 企業分析レポートの HTML を Slack に投稿するなら、Slack App（Bot Token Scopes に `files:write`）をワークスペースにインストールし、Bot User OAuth Token（`xoxb-…`）を Environment secrets の `SLACK_BOT_TOKEN`、投稿先チャンネルの ID（`C…`。チャンネル詳細の最下部。秘密ではない）を Environment variables の `SLACK_CHANNEL_ID` に登録して、そのチャンネルに App を招待する（`/invite @App名`）。`company-report.yml` がレポートの build・コミットの後に `.github/scripts/slack_post.py company` で HTML を添付し、3期間の判定・STEP 1〜3・株価を添える。未登録なら投稿しない。投稿に失敗しても警告だけでジョブは失敗にしない。任意のファイルは `slack-post.yml`（`slack_post.py file`。未登録・失敗ならジョブが失敗する）で投稿する
+   - 任意: 企業分析レポートの HTML を Slack に投稿するなら、Slack App（Bot Token Scopes に `files:write`）をワークスペースにインストールし、Bot User OAuth Token（`xoxb-…`）を Environment secrets の `SLACK_BOT_TOKEN`、投稿先チャンネルの ID（`C…`。チャンネル詳細の最下部。秘密ではない）を Environment variables の `SLACK_CHANNEL_ID` に登録して、そのチャンネルに App を招待する（`/invite @App名`）。`favorites-report.yml` がレポートの build・コミットの後に `.github/scripts/slack_post.py {company,daily,weekly}` で HTML を添付し、月次は3期間の判定・STEP 1〜3・株価、日次は終値・日足のトレンド・注目ポイント上位3件・次の決算発表予定日、週次は週の騰落・指数との差・トレンドの判定と前週からの変化を添える。未登録なら投稿しない。投稿に失敗しても警告だけでジョブは失敗にしない。任意のファイルは `slack-post.yml`（`slack_post.py file`。未登録・失敗ならジョブが失敗する）で投稿する
 4. お気に入りを `favorites` スキルで登録してコミットする。Issue からの初期分析を使うなら、Issues → Labels でラベル `company-analysis` を作る（無いとテンプレートのラベルが付かず、ワークフローが動かない）。あわせて Settings → Actions → General の「Allow GitHub Actions to create and approve pull requests」を ON にする（作業ブランチのドラフト PR を GITHUB_TOKEN で作るため）
-5. Actions タブから `market-report` → `company-report`（グループ A）を Run workflow で手動実行し、Summary で完了報告・拒否されたツール・コミットを確認する
+5. Actions タブから `market-report` → `company-report` → `daily-report` → `weekly-report`（グループ A）を Run workflow で手動実行し、Summary で完了報告・拒否されたツール・コミットを確認する
 
 ### 認証情報の扱い
 

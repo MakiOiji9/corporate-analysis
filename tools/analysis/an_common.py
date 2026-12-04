@@ -99,11 +99,13 @@ def dated_files(directory: Path, suffix: str) -> list[tuple[str, Path]]:
 SUPERSEDED_DIR = "_superseded"
 
 
-def supersede_today(directory: Path, date: str) -> Path | None:
+def supersede_today(directory: Path, date: str, kind: str | None = None) -> Path | None:
     """Move the {date}_* files of a built analysis (or report) into {directory}/_superseded/{date}-{n}/ so a
     same-day --redo starts from a fresh skeleton. dated_files only looks at the directory itself, so the moved
-    result is never read as the latest one. Returns the new folder, or None when nothing was there."""
-    files = sorted(p for p in directory.glob(f"{date}_*") if p.is_file()) if directory.exists() else []
+    result is never read as the latest one. Returns the new folder, or None when nothing was there.
+    kind (e.g. "daily-report"): only the {date}_{kind}* files, for a directory several kinds of report share."""
+    pattern = f"{date}_{kind}*" if kind else f"{date}_*"
+    files = sorted(p for p in directory.glob(pattern) if p.is_file()) if directory.exists() else []
     if not files:
         return None
     n = 1
@@ -140,24 +142,29 @@ def _verdict(result: dict | None) -> str | None:
     return (result or {}).get("verdict") or (result or {}).get("attractiveness")
 
 
-def prune(directory: Path, md_suffix: str, keep: int = KEEP_RESULTS) -> list[Path]:
+def prune(directory: Path, md_suffix: str, keep: int = KEEP_RESULTS, only_kind: bool = False) -> list[Path]:
     """Delete what is older than the newest `keep` finished results (every {date}_* file of an older date, and the
     _superseded/ folder) to save space. A draft newer than them stays. The verdict of each deleted result goes to
     _history.json, so the freshness check can still tell what an upstream analysis said on an old day.
-    Returns the deleted paths (git keeps the history)."""
+    Returns the deleted paths (git keeps the history).
+    only_kind: only the files of md_suffix's kind ({date}_{kind}*, e.g. the company report's), for a directory
+    several kinds of report share (reports/: company-report, daily-report, weekly-report); the _superseded/ folder
+    is then kept, since it holds the other kinds too."""
     if not directory.exists():
         return []
     removed: list[Path] = []
     superseded = directory / SUPERSEDED_DIR
-    if superseded.exists():
+    if superseded.exists() and not only_kind:
         shutil.rmtree(superseded)
         removed.append(superseded)
     finished = [date for date, path in dated_files(directory, md_suffix) if not is_draft(path)]
     if len(finished) <= keep:
         return removed
     cutoff = finished[-keep]
+    stem = md_suffix[:-3]  # "_company-report"
     old = sorted(p for p in directory.iterdir()
-                 if p.is_file() and (m := DATE_PREFIX.match(p.name)) and m.group(1) < cutoff)
+                 if p.is_file() and (m := DATE_PREFIX.match(p.name)) and m.group(1) < cutoff
+                 and (not only_kind or p.name[10:].startswith(stem)))
     history_path = directory / HISTORY_FILE
     history = load_result(history_path) or {"pruned": {}}
     json_suffix = md_suffix[:-3] + ".json"

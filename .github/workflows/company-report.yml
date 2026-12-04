@@ -1,13 +1,12 @@
-# Company reports of the favorites: weekdays (Mon-Fri) 0:30 JST for group A and 6:00 JST for group B.
-# The groups live in companies/favorites.json (favorites skill; never edited by hand). Each company runs
-# /company-report in its own job, one after another, and is committed as soon as it is done.
+# Monthly company reports of the favorites: on the 1st of every month, 10:50 JST for group A and 16:00 JST for group B.
+# The jobs are in favorites-report.yml (one company at a time, committed and posted to Slack as soon as it is done).
 # Credentials: see "GitHub Actions での定期実行" in tools/README.md.
 name: company-report
 
 on:
   schedule:
-    - cron: "30 15 * * 0-4" # Sun-Thu 15:30 UTC = Mon-Fri 0:30 JST -> group A
-    - cron: "0 21 * * 0-4" # Sun-Thu 21:00 UTC = Mon-Fri 6:00 JST -> group B
+    - cron: "50 1 1 * *" # the 1st 01:50 UTC = the 1st 10:50 JST -> group A
+    - cron: "0 7 1 * *" # the 1st 07:00 UTC = the 1st 16:00 JST -> group B
   workflow_dispatch:
     inputs:
       group:
@@ -16,136 +15,41 @@ on:
         options: [A, B]
         default: A
 
-# Shared with market-report.yml: one run writes to main at a time (Monday 0:30 waits for the market report).
+# One run of this workflow at a time (A and B never overlap). Each kind has its own group: GitHub keeps only one
+# pending run per group and cancels an older pending one, so sharing a group across kinds could drop a run.
+# Pushes to main from runs of other kinds are retried with a rebase by commit-outputs.sh.
 concurrency:
-  group: reports
+  group: reports-company
   cancel-in-progress: false
 
 permissions:
   contents: read
 
-env:
-  TZ: Asia/Tokyo # every script dates its files with the local date
-  CLAUDE_CODE_VERSION: "2.1.123"
-  GROUP_A_CRON: "30 15 * * 0-4"
-
 jobs:
-  targets:
+  group:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 2
     outputs:
       group: ${{ steps.group.outputs.group }}
-      companies: ${{ steps.list.outputs.companies }}
-      count: ${{ steps.list.outputs.count }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          ref: main
-          persist-credentials: false
       - id: group
         env:
           EVENT: ${{ github.event_name }}
           SCHEDULE: ${{ github.event.schedule }}
           INPUT_GROUP: ${{ inputs.group }}
+          GROUP_A_CRON: "50 1 1 * *"
         run: |
           if [ "$EVENT" = "workflow_dispatch" ]; then group="$INPUT_GROUP"
           elif [ "$SCHEDULE" = "$GROUP_A_CRON" ]; then group=A
           else group=B; fi
           echo "group=$group" >> "$GITHUB_OUTPUT"
-      # validate fails on a hand-edited ledger (digest), over 5 companies, or a company without a built report.
-      - id: list
-        run: |
-          out="$(python3 -I tools/report/favorites.py targets --group "${{ steps.group.outputs.group }}")" || {
-            echo "$out"
-            { echo "## お気に入り台帳に問題がある"; echo; echo '```'; echo "$out"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          }
-          echo "$out"
-          companies="$(printf '%s' "$out" | python3 -I -c 'import json,sys; print(json.dumps(json.load(sys.stdin)["companies"]))')"
-          echo "companies=$companies" >> "$GITHUB_OUTPUT"
-          echo "count=$(printf '%s' "$companies" | python3 -I -c 'import json,sys; print(len(json.load(sys.stdin)))')" >> "$GITHUB_OUTPUT"
-          echo "## グループ ${{ steps.group.outputs.group }}: $companies" >> "$GITHUB_STEP_SUMMARY"
 
   report:
-    needs: targets
-    if: ${{ needs.targets.outputs.count != '0' }}
-    runs-on: ubuntu-latest
-    environment: reports
-    timeout-minutes: 180
+    needs: group
     permissions:
       contents: write
-    strategy:
-      fail-fast: false
-      max-parallel: 1 # one company at a time: each pushes to main and reads the previous one's commits
-      matrix:
-        company: ${{ fromJSON(needs.targets.outputs.companies) }}
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          ref: main # the latest main, including the previous company of this run
-          persist-credentials: false
-
-      - id: setup
-        uses: ./.github/actions/setup-reports
-        with:
-          edinet-api-key: ${{ secrets.EDINET_API_KEY }}
-          fred-api-key: ${{ secrets.FRED_API_KEY }}
-          sec-user-agent: ${{ secrets.SEC_USER_AGENT }}
-          claude-code-version: ${{ env.CLAUDE_CODE_VERSION }}
-
-      - name: Run /company-report
-        env:
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          PUSH_TOKEN: ${{ github.token }}
-          COMPANY: ${{ matrix.company }}
-        # Repeats /company-report until the report is built (a headless run tends to stop after one analysis),
-        # committing to main after each run.
-        run: |
-          bash .github/scripts/run-company-report.sh "$COMPANY" "企業分析レポート ${COMPANY}（グループ ${{ needs.targets.outputs.group }}・$(date +%F)）"
-
-      # Claude can end without the report (a skill that stopped to ask, the same skill needed twice).
-      - name: Check the report was built
-        env:
-          COMPANY: ${{ matrix.company }}
-        run: |
-          status="$(.venv/bin/python -I tools/report/company_report.py check --company "$COMPANY" || true)"
-          next="$(printf '%s' "$status" | python3 -I -c 'import json,sys; print(json.load(sys.stdin).get("next", ""))')"
-          echo "next: $next"
-          if [ "$next" != "report_existing" ]; then
-            echo "::error::$COMPANY の今日のレポートが build されていない（check の next: $next）"
-            echo "- $COMPANY: 未完了（check の next: \`$next\`）" >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-
-      # Partial output (analyses already built) is committed too, so the next run continues from it.
-      - name: Commit
-        if: ${{ !cancelled() }}
-        env:
-          PUSH_TOKEN: ${{ github.token }}
-          COMPANY: ${{ matrix.company }}
-        run: |
-          bash .github/scripts/commit-outputs.sh "chore: ${COMPANY} の企業分析レポート（自動実行 $(date +%F)・グループ ${{ needs.targets.outputs.group }}）"
-
-      # Only after the report was built and committed. Optional: skipped when the Slack secrets are not set,
-      # and a Slack failure leaves a warning without failing the job.
-      - name: Post to Slack
-        continue-on-error: true
-        env:
-          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
-          SLACK_CHANNEL_ID: ${{ vars.SLACK_CHANNEL_ID }} # not a secret: an Environment variable
-          COMPANY: ${{ matrix.company }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          python3 -I .github/scripts/slack_post.py company --company "$COMPANY" --repo "$GITHUB_REPOSITORY" --run-url "$RUN_URL"
-
-      - name: Save originals
-        if: ${{ always() && steps.setup.outputs.cache-key != '' }}
-        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
-        with:
-          path: |
-            companies/*/sources
-            market/**/sources
-            .cache
-            !companies/*/sources/manifest.csv
-            !market/**/sources/manifest.csv
-          key: ${{ steps.setup.outputs.cache-key }}
+    uses: ./.github/workflows/favorites-report.yml
+    with:
+      kind: company
+      group: ${{ needs.group.outputs.group }}
+    secrets: inherit

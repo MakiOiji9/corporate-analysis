@@ -187,3 +187,62 @@ def test_file_fails_without_credentials(tmp_path, monkeypatch, capsys):
     rel = _market(tmp_path)
     assert SP.main(["file", "--path", rel, "--repo", "o/r"], FakeSlack(), TODAY, tmp_path) == 1
     assert "::error::" in capsys.readouterr().out
+
+
+DAILY = {"kind": "daily-report", "company": "1234_example", "name": "サンプル（1234）", "date": "2026-11-13",
+         "price": {"date": "2026-11-12", "close": 3773.0, "change_pct": -1.24, "currency": "円"}, "trend": "上向き",
+         "points": [{"no": i, "title": f"ポイント{i}", "kind": "水準", "bias": "up", "score": 80 - i} for i in range(1, 6)],
+         "earnings": "2026-11-20", "md": "companies/1234_example/reports/2026-11-13_daily-report.md",
+         "html": "companies/1234_example/reports/2026-11-13_daily-report.html"}
+WEEKLY = {"kind": "weekly-report", "company": "1234_example", "name": "サンプル（1234）", "date": "2026-11-13",
+          "week": {"start": "2026-11-02", "end": "2026-11-06"},
+          "price": {"close": 3773.0, "change_pct": 2.04, "last_day": "2026-11-06", "currency": "円"}, "vs_index": 1.5,
+          "trend": {"label": "上昇", "direction": "up", "confidence": "中"}, "trend_change": "継続",
+          "md": "companies/1234_example/reports/2026-11-02_weekly-report.md",
+          "html": "companies/1234_example/reports/2026-11-02_weekly-report.html"}
+
+
+def test_daily_comment_lists_the_top_points():
+    text = SP.daily_comment(DAILY, "o/r", None)
+    assert "*日次レポート — サンプル（1234）*（2026-11-13）" in text
+    assert "終値 3,773円（2026-11-12、前日比 -1.2%）・日足のトレンド 上向き" in text
+    assert "3. ポイント3" in text and "ポイント4" not in text and "次の決算発表予定日 2026-11-20" in text
+    assert "予想・推奨ではない" in text
+    assert "注目ポイント: なし" in SP.daily_comment({**DAILY, "points": []}, "o/r", None)
+
+
+def test_weekly_comment_has_the_move_and_the_trend():
+    text = SP.weekly_comment(WEEKLY, "o/r", None)
+    assert "*週次レポート — サンプル（1234）*（2026-11-02〜2026-11-06）" in text
+    assert "週末の終値 3,773円（前週末比 +2.0%）・指数との差 +1.5 ポイント" in text
+    assert "トレンド 上昇（確度 中）・前週から 継続" in text
+    assert "トレンド 判定保留" in SP.weekly_comment({**WEEKLY, "trend": {}}, "o/r", None)
+
+
+def test_week_monday_is_the_week_that_ended():
+    assert SP.week_monday(dt.date(2026, 11, 13)) == dt.date(2026, 11, 2)  # a Friday: the week before
+    assert SP.week_monday(dt.date(2026, 11, 14)) == dt.date(2026, 11, 9)  # a Saturday: the week just ended
+    assert SP.week_monday(dt.date(2026, 11, 15)) == dt.date(2026, 11, 9)
+
+
+@pytest.mark.parametrize("kind,report,name", [("daily", DAILY, "2026-11-13_daily-report"),
+                                              ("weekly", WEEKLY, "2026-11-02_weekly-report")])
+def test_main_posts_daily_and_weekly(tmp_path, monkeypatch, kind, report, name):
+    monkeypatch.setenv("SLACK_BOT_TOKEN", "xoxb-t")
+    monkeypatch.setenv("SLACK_CHANNEL_ID", "C1")
+    reports = tmp_path / "companies" / "1234_example" / "reports"
+    reports.mkdir(parents=True)
+    (reports / f"{name}.json").write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
+    (reports / f"{name}.html").write_text("<html>r</html>", encoding="utf-8")
+    fake = FakeSlack()
+    assert SP.main([kind, "--company", "1234_example", "--repo", "o/r"], fake, TODAY, tmp_path) == 0
+    done = json.loads(fake.calls[-1][1].decode("utf-8"))
+    assert done["files"][0]["title"] == f"{name}.html" and ("日次" if kind == "daily" else "週次") in done["initial_comment"]
+
+
+def test_daily_without_todays_report_is_a_warning(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("SLACK_BOT_TOKEN", "xoxb-t")
+    monkeypatch.setenv("SLACK_CHANNEL_ID", "C1")
+    (tmp_path / "companies" / "1234_example" / "reports").mkdir(parents=True)
+    assert SP.main(["daily", "--company", "1234_example", "--repo", "o/r"], FakeSlack(), TODAY, tmp_path) == 1
+    assert "::warning::" in capsys.readouterr().out

@@ -586,3 +586,53 @@ def test_peer_only_dir_is_reported_as_uncollected(tmp_path):
     (peer / "status.md").write_text("x", encoding="utf-8")  # collected on its own: an ordinary company
     company, error = CR._resolve(tmp_path, "6954")
     assert error is None and company.dirname == "6954_fanuc"
+
+
+def test_next_month_shows_the_changes_and_the_long_first_order(repo, capsys):
+    company = _company(repo)
+    out = _prepare(repo, capsys)
+    md = company / "reports" / f"{TODAY}_company-report.md"
+    md.write_text(_fill(md.read_text(encoding="utf-8"), out["horizons"]), encoding="utf-8")
+    assert _run(repo, capsys, "build", "--company", "3798")["ok"]
+    first = json.loads((company / "reports" / f"{TODAY}_company-report.json").read_text(encoding="utf-8"))
+    assert first["figures"]["price"] is not None and first["changes"] == {"prev": None, "changed": []}
+    text = md.read_text(encoding="utf-8")
+    assert "## 8. 前回の月次からの変化" in text and "初回" in text
+
+    later = "2026-11-30"
+    _materials(company, later)
+    nxt = _run(repo, capsys, "prepare", "--company", "3798", "--date", later, "--skip-prices")
+    assert nxt["ok"], nxt
+    assert nxt["changes"]["prev"] == TODAY and nxt["changes"]["changed"] == []
+    md2 = company / "reports" / f"{later}_company-report.md"
+    text = md2.read_text(encoding="utf-8")
+    facts = json.loads((company / "reports" / f"{later}_company-report_facts.json").read_text(encoding="utf-8"))
+    assert D.change_rows(facts) in text and "| 判定 | 長期の判定 |" in text
+    assert "changes" not in nxt["fill_keys"]  # no verdict changed: the script writes 8.1
+    brief = (company / "reports" / f"{later}_company-report_brief.md").read_text(encoding="utf-8")
+    assert "## 前回の月次からの変化" in brief
+    md2.write_text(_fill(text, nxt["horizons"]), encoding="utf-8")
+    built = _run(repo, capsys, "build", "--company", "3798")
+    assert built["ok"], built
+    html = (company / "reports" / f"{later}_company-report.html").read_text(encoding="utf-8")
+    assert html.index('id="conclusion"') < html.index('id="thesis"') < html.index('id="changes"') < html.index('id="step1"')
+    assert html.index("長期（3年以上）") < html.index("中期（6ヶ月〜1年）") < html.index("短期（〜3ヶ月）")
+    assert f"前回（{TODAY}）" in html or TODAY in html[html.index('id="changes"'):]
+
+
+def test_a_changed_verdict_is_left_to_the_writer(repo, capsys):
+    company = _company(repo)
+    out = _prepare(repo, capsys)
+    md = company / "reports" / f"{TODAY}_company-report.md"
+    md.write_text(_fill(md.read_text(encoding="utf-8"), out["horizons"]), encoding="utf-8")
+    assert _run(repo, capsys, "build", "--company", "3798")["ok"]
+    (company / "analysis" / "valuation" / "2026-10-20_valuation.json").write_text(
+        json.dumps({**RESULTS["valuation"], "verdict": "割高"}, ensure_ascii=False), encoding="utf-8")
+    later = "2026-11-30"
+    _materials(company, later)
+    nxt = _run(repo, capsys, "prepare", "--company", "3798", "--date", later, "--skip-prices")
+    assert "STEP 3（株価の妥当性）" in nxt["changes"]["changed"] and "changes" in nxt["fill_keys"]
+    text = (company / "reports" / f"{later}_company-report.md").read_text(encoding="utf-8")
+    rows = text[text.index(D.CHANGE_HEADER):].splitlines()[2:2 + len(nxt["changes"]["changed"])]
+    assert [r.split(" | ")[1] for r in rows] == nxt["changes"]["changed"] and all(" → " in r for r in rows)
+    assert "| 判定 | STEP 3（株価の妥当性） | 割安 | 割高 | 割安 → 割高 |" in rows

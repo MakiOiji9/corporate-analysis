@@ -59,9 +59,9 @@ def take_profits(facts: dict) -> list[str]:
     if not target or str(target.get("label", "")).startswith(FAIR_LABEL_PREFIX):
         return []
     if not resistances:
-        return [f"利益確定の目安が食い違う: 03章は {target['price']:,.0f}、付録A は抵抗線なし"]
+        return [f"利益確定の目安が食い違う: 02章は {target['price']:,.0f}、付録A は抵抗線なし"]
     if abs(resistances[0]["price"] - target["price"]) > 0.5:
-        return [f"利益確定の目安が食い違う: 03章の売買シナリオは {target['price']:,.0f}、"
+        return [f"利益確定の目安が食い違う: 02章の売買シナリオは {target['price']:,.0f}、"
                 f"付録A の目安は {resistances[0]['price']:,.0f}"]
     return []
 

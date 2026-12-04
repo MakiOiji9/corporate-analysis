@@ -1,7 +1,10 @@
-"""The disclosures and news collect-ir writes to raw/news/*_press-releases.md, as one list.
+"""The disclosures and news under raw/news/, as one list.
 
-Every file's table (日付・見出し・要旨・URL) is read; an update file holds only what is new, so the files are joined
-and a row repeated in two files is kept once. Each item gets a kind from the words of its heading and summary.
+- *_press-releases.md (collect-ir): the first table (日付・見出し・要旨・URL)
+- *_daily-news.md (tools/collect/news_daily.py, the daily report): 1章 the disclosures (TDnet / SEC EDGAR) and, only with
+  include_web, 3章 the press found by the writer's web search (source 報道)
+An update file holds only what is new, so the files are joined and a row repeated in two files is kept once. Each item
+gets a kind from the words of its heading and summary, and a source: 開示 (the company or the exchange) or 報道.
 """
 from __future__ import annotations
 
@@ -25,17 +28,33 @@ def classify(title: str, summary: str) -> str:
     return next((kind for kind, words in KINDS if any(w in text for w in words)), "その他")
 
 
-def load(news_dir: Path) -> list[dict]:
-    """[{date, title, summary, url, kind}] newest first, from every *_press-releases.md under news_dir."""
+DAILY_SUFFIX = "_daily-news.md"
+PRESS, WEB = "開示", "報道"
+
+
+def _daily_parts(text: str, include_web: bool) -> list[tuple[str, list[dict[str, str]]]]:
+    parts = [(PRESS, M.table_dicts(M.section(text, "1.")))]
+    if include_web:
+        parts.append((WEB, M.table_dicts(M.section(text, "3."))))
+    return parts
+
+
+def load(news_dir: Path, include_web: bool = False) -> list[dict]:
+    """[{date, title, summary, url, kind, source}] newest first, from raw/news (see the module docstring)."""
     seen, out = set(), []
-    for path in sorted(news_dir.glob("*_press-releases.md")) if news_dir.exists() else []:
-        for row in M.table_dicts(path.read_text(encoding="utf-8")):
-            m = ISO.search(row.get("日付", ""))
-            title = (row.get("見出し") or "").strip()
-            if not m or M.is_blank(title) or (m.group(1), title) in seen:
-                continue
-            seen.add((m.group(1), title))
-            summary = "" if M.is_blank(row.get("要旨")) else row["要旨"].strip()
-            out.append({"date": m.group(1), "title": title, "summary": summary, "url": row.get("URL", ""),
-                        "kind": classify(title, summary)})
+    if not news_dir.exists():
+        return []
+    files = [(p, [(PRESS, M.table_dicts(p.read_text(encoding="utf-8")))]) for p in sorted(news_dir.glob("*_press-releases.md"))]
+    files += [(p, _daily_parts(p.read_text(encoding="utf-8"), include_web)) for p in sorted(news_dir.glob(f"*{DAILY_SUFFIX}"))]
+    for _, parts in files:
+        for source, rows in parts:
+            for row in rows:
+                m = ISO.search(row.get("日付", ""))
+                title = (row.get("見出し") or "").strip()
+                if not m or M.is_blank(title) or (m.group(1), title) in seen:
+                    continue
+                seen.add((m.group(1), title))
+                summary = "" if M.is_blank(row.get("要旨")) else row["要旨"].strip()
+                out.append({"date": m.group(1), "title": title, "summary": summary, "url": row.get("URL", ""),
+                            "kind": classify(title, summary), "source": source})
     return sorted(out, key=lambda x: x["date"], reverse=True)

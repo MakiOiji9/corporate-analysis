@@ -35,6 +35,7 @@ companies/{ticker}_{name}/
 │   ├── ir/                      # IR資料・決算資料・中期経営計画
 │   ├── filings/                 # 有価証券報告書(EDINET) / 10-K(SEC EDGAR)
 │   ├── news/                    # ニュース・プレスリリース
+│   │   └── YYYY-MM-DD_daily-news.md  # 日次の開示（TDnet / SEC EDGAR）・決算発表予定日（JPX）はスクリプト、報道の web 検索の欄は LLM（日次レポートの材料）
 │   └── market/                  # 業界・市場データ・競合情報
 ├── summaries/                   # business.md: raw/ から作成した主力事業の定義（評価・判定は含めない）
 │   ├── business.md              # 事業・市場・競合の要約
@@ -84,11 +85,21 @@ companies/{ticker}_{name}/
 └── reports/
     ├── YYYY-MM-DD_{type}.md     # 投資レポート
     │                            # type: initiation（新規）/ update（更新）/ exit（撤退）
-    ├── YYYY-MM-DD_company-report.html        # 企業分析レポート（company-report。STEP 1〜3 と短期・中期・長期の判定、株価の過去レンジ。単一 HTML、スクリプトが生成）
+    ├── YYYY-MM-DD_company-report.html        # 企業分析レポート（company-report。STEP 1〜3 と短期・中期・長期の判定、株価の過去レンジ、前回の月次からの変化。単一 HTML、スクリプトが生成）
     ├── YYYY-MM-DD_company-report.md          # レポートの文章（判定の表はスクリプト、FILL 欄は LLM）
-    ├── YYYY-MM-DD_company-report.json        # 3期間の判定・STEP 1〜3・株価レンジの要約（スクリプトが生成）
+    ├── YYYY-MM-DD_company-report.json        # 3期間の判定・STEP 1〜3・株価レンジ・主要な数値の要約。次の月の「前回からの変化」が読む（スクリプトが生成）
     ├── YYYY-MM-DD_company-report_facts.json  # 判定と数値のすべて（スクリプトが生成）
-    └── YYYY-MM-DD_company-report_brief.md    # 執筆の材料（スクリプトが生成）
+    ├── YYYY-MM-DD_company-report_brief.md    # 執筆の材料（スクリプトが生成）
+    ├── YYYY-MM-DD_daily-report.html          # 日次レポート（daily-report。テクニカルと最新の開示から今日の注目ポイント。単一 HTML、スクリプトが生成）
+    ├── YYYY-MM-DD_daily-report.md            # 日次レポートの文章（注目ポイントの見出し・根拠・条件はスクリプト、FILL 欄は LLM）
+    ├── YYYY-MM-DD_daily-report.json          # 注目ポイント・終値・トレンドの要約（スクリプトが生成）
+    ├── YYYY-MM-DD_daily-report_facts.json    # 数値と注目ポイントのすべて（スクリプトが生成）
+    ├── YYYY-MM-DD_daily-report_brief.md      # 日次レポートの執筆の材料（スクリプトが生成）
+    ├── YYYY-MM-DD_weekly-report.html         # 週次レポート（weekly-report。日付は対象週の月曜。前週の値動き・トレンドの判定・見通し。単一 HTML、スクリプトが生成）
+    ├── YYYY-MM-DD_weekly-report.md           # 週次レポートの文章（週の数字・判定・見通しの条件の行はスクリプト、FILL 欄は LLM）
+    ├── YYYY-MM-DD_weekly-report.json         # 週の騰落・トレンドの判定と前週からの変化の要約（スクリプトが生成）
+    ├── YYYY-MM-DD_weekly-report_facts.json   # 数値・判定・日次の無い日に補った開示のすべて（スクリプトが生成）
+    └── YYYY-MM-DD_weekly-report_brief.md     # 週次レポートの執筆の材料（スクリプトが生成）
 ```
 
 - `data/prices.csv` は日々の株価（分割調整済み、最大10年。`tools/collect/stock_prices.py` が company-report の prepare で更新する）

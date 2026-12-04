@@ -26,6 +26,13 @@ Rules (paths relative to the repository; writes outside it are not checked):
   7. companies/*/reports/: {date}_company-report.html, .json, _facts.json and _brief.md are script-only.
      {date}_company-report.md is created by company_report.py prepare and only edited (not overwritten);
      once an earlier day's report is built (its json exists) it is immutable.
+  8. The same for the daily report: {date}_daily-report.html, .json, _facts.json and _brief.md are script-only;
+     {date}_daily-report.md is created by daily_report.py prepare, only edited, and immutable once an earlier day's is
+     built. The writer's JSON ({date}_daily-report_fills.json) is free. The weekly report ({Monday}_weekly-report.*,
+     weekly_report.py) follows the same rule.
+  9. companies/*/raw/news/{date}_daily-news.md: created by tools/collect/news_daily.py run, then only edited (the
+     writer's web-search FILL and the fixes news_daily.py check asks for), never overwritten; earlier days are
+     immutable by rule 3.
 """
 from __future__ import annotations
 
@@ -57,7 +64,7 @@ SCRIPT_ONLY = [
         r"|investment)/"
         r"[^/]+_(brief\.md|five-forces\.json|three-c\.json|moat\.json|swot\.json|profitability\.json|cash-flow\.json"
         r"|growth\.json|safety\.json|valuation\.json|investment\.json)$",
-        r"^companies/[^/]+/reports/[^/]+_company-report(\.html|\.json|_facts\.json|_brief\.md)$",
+        r"^companies/[^/]+/reports/[^/]+_(company|daily|weekly)-report(\.html|\.json|_facts\.json|_brief\.md)$",
     )
 ]
 ANALYSIS_SCRIPT = {"five-forces": "five_forces.py", "three-c": "three_c.py", "moat": "moat.py", "swot": "swot.py",
@@ -72,7 +79,9 @@ ANALYSIS_MD = re.compile(
 MARKET_RAW = re.compile(r"^market/(policy/[^/]+|sessions/[^/]+)/raw/[^/]+\.md$")
 COMPANY_RAW = re.compile(r"^companies/[^/]+/raw/")
 REPORT_OUTLOOK = re.compile(r"^market/report/(\d{4}-\d{2}-\d{2})_outlook\.md$")
-COMPANY_REPORT_MD = re.compile(r"^companies/[^/]+/reports/(\d{4}-\d{2}-\d{2})_company-report\.md$")
+COMPANY_REPORT_MD = re.compile(r"^companies/[^/]+/reports/(\d{4}-\d{2}-\d{2})_(company|daily|weekly)-report\.md$")
+REPORT_SCRIPT = {"company": "company_report.py", "daily": "daily_report.py", "weekly": "weekly_report.py"}
+DAILY_NEWS = re.compile(r"^companies/[^/]+/raw/news/\d{4}-\d{2}-\d{2}_daily-news\.md$")
 ABORT_HINT = "スキルを中断するには: python -I tools/collect/market/market_collect.py abort --session <session>"
 
 
@@ -126,14 +135,16 @@ def analysis_reason(tool: str, rel: str, target: Path, kind: str, date: str, tod
     return None
 
 
-def company_report_reason(tool: str, rel: str, target: Path, date: str, today: str) -> str | None:
+def company_report_reason(tool: str, rel: str, target: Path, date: str, today: str, kind: str = "company") -> str | None:
+    script = REPORT_SCRIPT[kind]
     if not target.exists():
-        return f"{rel} は company_report.py prepare が骨組みを作る。新しいファイルを作らない。"
+        return f"{rel} は {script} prepare が骨組みを作る。新しいファイルを作らない。"
     if tool == "Write":
         return f"{rel} は上書きしない。Edit で <!-- FILL:... --> の部分（build の指摘箇所）だけを直す。"
-    if date < today and target.with_name(f"{date}_company-report.json").exists():
+    if date < today and target.with_name(f"{date}_{kind}-report.json").exists():
+        when = "対象週の月曜の日付で作られる。同じ週を作り直すのはユーザーの指示で --redo" if kind == "weekly" else "今日の日付で作られる"
         return (f"{rel} は過去の日付の完成済みレポートなので変更禁止。新しく作るときは "
-                "company_report.py prepare を実行する（今日の日付で作られる）。")
+                f"{script} prepare を実行する（{when}）。")
     return None
 
 
@@ -165,9 +176,14 @@ def decide(tool: str, rel: str | None, root: Path, today: str) -> str | None:
             return reason
     company_report = COMPANY_REPORT_MD.match(rel)
     if company_report:
-        reason = company_report_reason(tool, rel, target, company_report.group(1), today)
+        reason = company_report_reason(tool, rel, target, company_report.group(1), today, company_report.group(2))
         if reason:
             return reason
+    if DAILY_NEWS.match(rel):
+        if not target.exists():
+            return f"{rel} は news_daily.py run が作る。新しいファイルを作らない。"
+        if tool == "Write":
+            return f"{rel} は上書きしない。Edit で <!-- FILL:... --> の部分（news_daily.py check の指摘箇所）だけを直す。"
     if COMPANY_RAW.match(rel) and target.exists():
         m = RAW_DATE.match(target.name)
         if m and m.group(1) < today:

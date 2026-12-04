@@ -32,8 +32,12 @@ from cr_html import paragraphs as _paragraphs
 from cr_html import section as _section
 from slides import table
 
-TOC = (("conclusion", "結論"), ("reasons", "良い点・悪い点"), ("thesis", "行動計画"), ("step1", "STEP 1 事業"),
+TOC = (("conclusion", "結論"), ("thesis", "行動計画"), ("changes", "前回からの変化"), ("reasons", "良い点・悪い点"),
+       ("step1", "STEP 1 事業"),
        ("step2", "STEP 2 財務"), ("step3", "STEP 3 株価"), ("gaps", "材料不足"))
+ORDER = ("long", "mid", "short")  # 長期から並べる（月次は長期の視点のレポート。点数の重みは変えない）
+CHANGE_LEAD = ("前回の月次レポートと比べて、判定と主要な数値がどう変わったか。判定が変わった項目を上に並べた"
+               "（数値の差は参考で、それだけでは判定の変化に数えない）。")
 # 付録: chapters that barely move the scores, folded at the end (docs/proposals/company-report-review-feedback.md 5.6)
 APPENDIX = (("market", "付録A", "株価の動き"), ("tech", "付録B", "テクニカル分析"), ("legends", "付録C", "投資の神"))
 APPENDIX_LEAD = ("点数への影響が小さい参考の章。株価の動き・チャートの見立て・投資の神の視点を、必要なときに開いて読む。"
@@ -116,7 +120,7 @@ def _stale_notice(facts: dict) -> str:
 
 def conclusion(facts: dict, parsed: dict) -> str:
     cards = _stale_notice(facts) + '<div class="verdicts">' + "".join(
-        _card(k, facts["horizons"][k]) for k in ("short", "mid", "long")) + "</div>"
+        _card(k, facts["horizons"][k]) for k in ORDER) + "</div>"
     summary = '<ol class="summary">' + "".join(f"<li>{esc(s)}</li>" for s in parsed["summary"]) + "</ol>"
     legend = "".join(f"<dt>{badge(w)}</dt><dd>{esc(t)}</dd>" for w, t in G.VERDICTS.items())
     spans = "".join(f"<p><b>{esc(n)}</b>（{esc(s)}）: {esc(t)}</p>" for n, s, t in PLAIN_HORIZONS)
@@ -134,8 +138,8 @@ def conclusion(facts: dict, parsed: dict) -> str:
 def reasons(facts: dict, parsed: dict) -> str:
     body = "".join(X.horizon_block(PERIODS[key], SPANS[key], facts["horizons"][key], _paragraphs(parsed[key]),
                                    facts.get("matrix") if key == "long" else None)
-                   for key in ("short", "mid", "long"))
-    return _section("reasons", "02", "期間ごとの良い点・悪い点",
+                   for key in ORDER)
+    return _section("reasons", "04", "期間ごとの良い点・悪い点",
                     "期間ごとに重視する要素が違う。点数を押し上げた要素が良い点、押し下げた要素が悪い点"
                     "（点数の決め方は「結論」の「判定の読み方」）。", body)
 
@@ -179,7 +183,7 @@ def step1(facts: dict) -> str:
             + _details("勝てる理由（3C）を詳しく見る", X.three_c_block(d["three_c"]["detail"], d["three_c"], quiet))
             + _details("経営と株主", X.governance_block(facts))
             + _details("詳しく見る（A の条件・業界の5つの力・モートの源泉）", inner))
-    return _section("step1", "04", "STEP 1 事業と競争環境", "儲けやすい業界か、選ばれる理由があるか、その強みは続くか。", body)
+    return _section("step1", "05", "STEP 1 事業と競争環境", "儲けやすい業界か、選ばれる理由があるか、その強みは続くか。", body)
 
 
 def _roic_chart(moat: dict) -> str:
@@ -294,7 +298,7 @@ def step2(facts: dict) -> str:
             + _details("何に投資したか（投資の質）", X.investment_block(facts))
             + _details("株主還元（配当・自社株買い）", X.dividends_block(facts))
             + _details("詳しく見る（A の条件・各分析の要点・ROE の分解・安全性・キャッシュフロー）", inner))
-    return _section("step2", "05", "STEP 2 財務", "稼ぐ力・伸びる力・つぶれにくさ・お金の流れを数字で確かめる。", body)
+    return _section("step2", "06", "STEP 2 財務", "稼ぐ力・伸びる力・つぶれにくさ・お金の流れを数字で確かめる。", body)
 
 
 def step3(facts: dict) -> str:
@@ -312,7 +316,7 @@ def step3(facts: dict) -> str:
              if detail.get("cheap_reason") else "")
     body = (head + f'<div class="steps">{cards}</div>' + X.peers_block(facts)
             + _details("判定が変わる株価・安い理由", f"<h3>判定が変わる株価</h3>{flips}{cheap}"))
-    return _section("step3", "06", "STEP 3 株価の妥当性", "今の株価は、過去の水準と同業他社に比べて安いか高いか。"
+    return _section("step3", "07", "STEP 3 株価の妥当性", "今の株価は、過去の水準と同業他社に比べて安いか高いか。"
                     "割安・割高は現時点の位置づけ。", body)
 
 
@@ -323,8 +327,23 @@ def thesis(facts: dict, parsed: dict) -> str:
             + f'<div class="panel"><h3>投資の理由（または見送りの理由）</h3>{_paragraphs(parsed["thesis"])}</div>'
             + ST.html(facts, []) + f'<h3>次に確かめること</h3>{_list(parsed["watch"])}'
             + _details("チャートから見た買いの候補の価格（損切り・利益確定・リスクリワード）", CP.scenarios(facts)))
-    return _section("thesis", "03", "投資判断と行動計画",
+    return _section("thesis", "02", "投資判断と行動計画",
                     "結論を踏まえて、何を根拠に、どんな条件で判断を変えるか。", body)
+
+
+def changes(facts: dict, parsed: dict) -> str:
+    c = facts.get("changes") or {}
+    if not c.get("ok"):
+        return _section("changes", "03", "前回の月次からの変化", "",
+                        f'<p class="muted">{esc(c.get("reason") or "前回の月次レポートが無い（今回が初回）")}。</p>')
+    rows = [[esc(r["group"]), esc(r["item"]), esc(r["before"]), esc(r["after"]),
+             f'<b>{esc(r["change"])}</b>' if r["changed"] else esc(r["change"])] for r in c["rows"]]
+    head = (f'<p>前回: {esc(c["prev_date"])} の月次レポート。判定が変わった項目 {len(c["changed"])} 件'
+            + (f'（{esc("・".join(c["changed"]))}）' if c["changed"] else "") + "。</p>")
+    body = (head + f'<div class="prose">{_paragraphs(parsed.get("changes") or "")}</div>'
+            + table(["区分", "項目", f"前回（{c['prev_date']}）", f"今回（{facts['date']}）", "変化"], rows,
+                    nowrap=frozenset({0, 2, 3, 4})))
+    return _section("changes", "03", "前回の月次からの変化", CHANGE_LEAD, body)
 
 
 def _legend_card(v: dict, prose: str, action: str = "") -> str:
@@ -372,7 +391,7 @@ def gaps(facts: dict) -> str:
     body = (_list([f"{g['label']}: {g['gap']}" for g in facts["gaps"]]) + stale_html + material_html
             + "<h3>このレポートが使った分析</h3>"
             + table(["STEP", "分析", "分析日", "結論", "ファイル"], rows, nowrap=frozenset({2})))
-    return _section("gaps", "07", "材料不足と使った分析", "判定に影響しうる、まだ確かめられていない点。", body)
+    return _section("gaps", "08", "材料不足と使った分析", "判定に影響しうる、まだ確かめられていない点。", body)
 
 
 def glossary(text: str) -> str:
@@ -392,7 +411,8 @@ def appendix(chapters: list[str]) -> str:
 
 
 def render(template: str, facts: dict, parsed: dict, md_text: str) -> str:
-    main = X.annotate(conclusion(facts, parsed) + reasons(facts, parsed) + thesis(facts, parsed) + step1(facts)
+    main = X.annotate(conclusion(facts, parsed) + thesis(facts, parsed) + changes(facts, parsed) + reasons(facts, parsed)
+                      + step1(facts)
                       + step2(facts) + step3(facts) + gaps(facts)
                       + appendix([CP.chapter(facts, parsed, "付録A"), CT.chapter(facts, "付録B"), legends(facts, parsed)]))
     body = (masthead(facts) + "<main>" + main
