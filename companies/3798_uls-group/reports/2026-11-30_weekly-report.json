@@ -1,0 +1,39 @@
+{
+ "kind": "weekly-report",
+ "company": "3798_uls-group",
+ "name": "ULSグループ（3798）",
+ "date": "2026-12-06",
+ "week": {
+  "start": "2026-11-30",
+  "end": "2026-12-04"
+ },
+ "market": "日本",
+ "price": {
+  "close": 501.0,
+  "change_pct": 5.9,
+  "last_day": "2026-12-04",
+  "currency": "円"
+ },
+ "vs_index": 3.8,
+ "vs_sector": 4.6,
+ "trend": {
+  "label": "下降",
+  "direction": "down",
+  "confidence": "高"
+ },
+ "trend_prev": {
+  "label": "下降",
+  "direction": "down",
+  "confidence": "高"
+ },
+ "trend_change": "継続",
+ "patterns": [
+  "日足のベアフラッグ（下落につながる形）の形成が始まった"
+ ],
+ "news": 0,
+ "earnings": null,
+ "monthly": "2026-12-04",
+ "warnings": [],
+ "md": "companies/3798_uls-group/reports/2026-11-30_weekly-report.md",
+ "html": "companies/3798_uls-group/reports/2026-11-30_weekly-report.html"
+}
