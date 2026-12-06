@@ -1,0 +1,62 @@
+{
+ "kind": "daily-report",
+ "company": "6506_yaskawa",
+ "name": "安川電機（6506）",
+ "date": "2026-12-07",
+ "market": "日本",
+ "price": {
+  "date": "2026-12-04",
+  "close": 3675.0,
+  "change_pct": -5.6,
+  "currency": "円"
+ },
+ "trend": "方向感のないもみ合い",
+ "points": [
+  {
+   "no": 1,
+   "title": "抵抗線 3,758 を上抜けるか",
+   "kind": "水準",
+   "bias": "up",
+   "score": 83
+  },
+  {
+   "no": 2,
+   "title": "1時間足の抵抗線 3,694 を上抜けるか",
+   "kind": "水準",
+   "bias": "up",
+   "score": 78
+  },
+  {
+   "no": 3,
+   "title": "ベアフラッグ（日足）が完成。目標 1,944 へ向かうか",
+   "kind": "チャートパターン",
+   "bias": "down",
+   "score": 65
+  },
+  {
+   "no": 4,
+   "title": "支持線 3,446 を守れるか",
+   "kind": "水準",
+   "bias": "down",
+   "score": 62
+  },
+  {
+   "no": 5,
+   "title": "報道: 多関節ロボット市場予測レポート：安川電機を主要プレイヤーとして分析",
+   "kind": "開示・ニュース",
+   "bias": "flat",
+   "score": 60
+  }
+ ],
+ "news": 1,
+ "earnings": "2027-01-08",
+ "monthly": "2026-12-04",
+ "strategy": {
+  "short_verdict": "見送り",
+  "daily_leading": "弱気",
+  "hourly_leading": "弱気"
+ },
+ "warnings": [],
+ "md": "companies/6506_yaskawa/reports/2026-12-07_daily-report.md",
+ "html": "companies/6506_yaskawa/reports/2026-12-07_daily-report.html"
+}
