@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="tools/report/company_report.py build">
+<title>ULSグループ（3798） 日次レポート 2026-12-11</title>
+<style>
+:root {
+  --paper: #f5f2ea;
+  --surface: #fffdf7;
+  --surface-2: #efebe0;
+  --ink: #1a1c21;
+  --ink-2: #474c56;
+  --ink-3: #6f747d;
+  --rule: #d6cfbf;
+  --rule-soft: #e6e0d2;
+  --accent: #1d4a85;
+  --c0: #1d4a85;
+  --c1: #a77a12;
+  --c2: #6f747d;
+  --pos: #1f7a52;
+  --neg: #b3261e;
+  --consider: #1f7a52;
+  --watch: #a86400;
+  --pass: #b3261e;
+  --pending: #5a6472;
+  --lvl-res: #7b3fa8;
+  --c-mid: #0f7d88;
+  --c-zig: #b8327e;
+  --consider-bg: #e3f0e8;
+  --watch-bg: #f6ead3;
+  --pass-bg: #f6e0dd;
+  --pending-bg: #e6e8eb;
+  --on-badge: #ffffff;
+  --shadow: 0 1px 0 rgba(26, 28, 33, .04), 0 10px 30px -18px rgba(26, 28, 33, .35);
+  --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans JP", system-ui, sans-serif;
+  --font-serif: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "Times New Roman", serif;
+  --step--1: clamp(.78rem, .75rem + .15vw, .86rem);
+  --step-0: clamp(.92rem, .88rem + .2vw, 1.02rem);
+  --step-1: clamp(1.08rem, 1rem + .4vw, 1.28rem);
+  --step-2: clamp(1.4rem, 1.15rem + 1vw, 1.95rem);
+  --step-3: clamp(1.9rem, 1.35rem + 2.4vw, 3.2rem);
+  --gutter: clamp(16px, 4vw, 48px);
+  --radius: 10px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111317; --surface: #191c22; --surface-2: #22262e; --ink: #ece7dc; --ink-2: #bdb7ab; --ink-3: #8f939c;
+    --rule: #333843; --rule-soft: #272b33; --accent: #79a6e6; --c0: #79a6e6; --c1: #dcae45; --c2: #8f939c;
+    --pos: #4cc08a; --neg: #f0645a; --consider: #4cc08a; --watch: #f0a63a; --pass: #f0645a; --pending: #9aa3b0;
+    --lvl-res: #c79bea; --c-mid: #3fbfca; --c-zig: #f07fbe; --consider-bg: #16312a; --watch-bg: #3a2d14; --pass-bg: #3d1d1b; --pending-bg: #262a31; --on-badge: #111317;
+    --shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 12px 30px -18px rgba(0, 0, 0, .8);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #111317; --surface: #191c22; --surface-2: #22262e; --ink: #ece7dc; --ink-2: #bdb7ab; --ink-3: #8f939c;
+  --rule: #333843; --rule-soft: #272b33; --accent: #79a6e6; --c0: #79a6e6; --c1: #dcae45; --c2: #8f939c;
+  --pos: #4cc08a; --neg: #f0645a; --consider: #4cc08a; --watch: #f0a63a; --pass: #f0645a; --pending: #9aa3b0;
+  --lvl-res: #c79bea; --c-mid: #3fbfca; --c-zig: #f07fbe; --consider-bg: #16312a; --watch-bg: #3a2d14; --pass-bg: #3d1d1b; --pending-bg: #262a31; --on-badge: #111317;
+  --shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 12px 30px -18px rgba(0, 0, 0, .8);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-sans); font-size: var(--step-0);
+  line-height: 1.75; font-feature-settings: "palt" 1; overflow-x: hidden; }
+h1, h2, h3 { font-family: var(--font-serif); font-weight: 600; line-height: 1.3; margin: 0; letter-spacing: .01em; }
+p { margin: 0 0 .7em; }
+a { color: var(--accent); }
+.muted { color: var(--ink-3); }
+.small { font-size: var(--step--1); }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 var(--gutter); }
+
+/* ---------- top ---------- */
+.masthead { border-bottom: 1px solid var(--rule); padding: clamp(28px, 5vw, 56px) 0 24px; }
+.kicker { font-size: var(--step--1); letter-spacing: .14em; color: var(--ink-3); }
+.masthead h1 { font-size: var(--step-3); margin: 6px 0 14px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: var(--step--1); color: var(--ink-2); }
+.meta b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.toc { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 1px solid var(--rule-soft); }
+.toc .wrap { display: flex; gap: 4px; overflow-x: auto; padding-top: 8px; padding-bottom: 8px; scrollbar-width: none; }
+.toc a { flex: none; font-size: var(--step--1); color: var(--ink-2); text-decoration: none; padding: 4px 10px;
+  border-radius: 999px; border: 1px solid transparent; }
+.toc a:hover, .toc a:focus-visible { border-color: var(--rule); color: var(--ink); outline: none; }
+
+/* ---------- sections ---------- */
+section { padding: clamp(32px, 5vw, 60px) 0; border-bottom: 1px solid var(--rule-soft); scroll-margin-top: 48px; }
+section > .wrap > h2 { font-size: var(--step-2); margin-bottom: 6px; }
+.lead { color: var(--ink-2); max-width: 46em; margin-bottom: 20px; }
+.num { font-size: var(--step--1); color: var(--ink-3); letter-spacing: .12em; display: block; margin-bottom: 4px; }
+h3 { font-size: var(--step-1); margin: 26px 0 10px; }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 18px 20px;
+  box-shadow: var(--shadow); }
+.cols { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.prose { max-width: 46em; }
+
+.notice { border: 1px solid var(--watch); background: var(--watch-bg); border-radius: 8px; padding: 10px 14px;
+  font-size: var(--step--1); margin: 0 0 14px; }
+
+/* ---------- verdict cards ---------- */
+.verdicts { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 4px 0 22px; }
+.vcard { border-radius: var(--radius); padding: 18px 18px 16px 22px; border: 1px solid var(--rule); background: var(--surface);
+  position: relative; overflow: hidden; box-shadow: var(--shadow); }
+.vcard::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--tone); }
+.vcard .period { font-size: var(--step--1); color: var(--ink-3); }
+.vcard .word { font-family: var(--font-serif); font-size: var(--step-2); font-weight: 700; color: var(--tone); margin: 2px 0 6px; }
+.vcard .prov { font-size: var(--step--1); color: var(--ink-2); }
+.vcard .why { font-size: var(--step--1); color: var(--ink-2); line-height: 1.6; margin: 0; }
+.v-consider { --tone: var(--consider); --tone-bg: var(--consider-bg); }
+.v-watch { --tone: var(--watch); --tone-bg: var(--watch-bg); }
+.v-pass { --tone: var(--pass); --tone-bg: var(--pass-bg); }
+.v-pending { --tone: var(--pending); --tone-bg: var(--pending-bg); }
+.badge { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: var(--step--1); font-weight: 700;
+  background: var(--tone-bg, var(--surface-2)); color: var(--tone, var(--ink)); white-space: nowrap; }
+.summary { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: s; }
+.summary li { padding: 10px 14px 10px 42px; position: relative; background: var(--surface); border: 1px solid var(--rule-soft);
+  border-radius: 8px; }
+.summary li::before { counter-increment: s; content: counter(s); position: absolute; left: 12px; top: 12px; width: 20px;
+  height: 20px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 12px; display: grid; place-items: center; }
+
+/* ---------- STEP cards ---------- */
+.steps { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.stepcard { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 14px 16px; }
+.stepcard .label { font-size: var(--step--1); color: var(--ink-3); }
+.stepcard .res { font-family: var(--font-serif); font-size: var(--step-1); font-weight: 700; margin: 2px 0 6px; }
+.stepcard p { font-size: var(--step--1); color: var(--ink-2); margin: 0; }
+.grade { display: inline-grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 8px; font-family: var(--font-serif);
+  font-weight: 700; font-size: var(--step-1); background: var(--pending); color: var(--on-badge); margin-right: 12px; flex: none; }
+.grade.g-A { background: var(--consider); } .grade.g-B { background: var(--watch); } .grade.g-C { background: var(--pass); }
+.stephead { display: flex; align-items: center; margin: 22px 0 10px; }
+.stephead h3 { margin: 0; }
+.stephead p { margin: 2px 0 0; font-size: var(--step--1); color: var(--ink-2); }
+
+/* ---------- tables ---------- */
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: var(--step--1); }
+th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule-soft); }
+th { background: var(--surface-2); font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+td.nw, th.nw { white-space: nowrap; }
+.ok-yes { color: var(--pos); font-weight: 700; }
+.ok-no { color: var(--neg); font-weight: 700; }
+.ok-unk { color: var(--ink-3); }
+
+/* ---------- details ---------- */
+details { margin-top: 12px; border: 1px solid var(--rule-soft); border-radius: 8px; background: var(--surface); }
+details > summary { cursor: pointer; padding: 10px 14px; font-size: var(--step--1); color: var(--ink-2); list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: "＋"; display: inline-block; width: 1.4em; color: var(--ink-3); }
+details[open] > summary::before { content: "−"; }
+details > summary:hover, details > summary:focus-visible { color: var(--ink); outline: none; }
+details > .inner { padding: 0 14px 14px; }
+/* ---------- appendix (付録: chapters that barely move the scores, folded) ---------- */
+details.appendix { margin: 0; border: 0; border-bottom: 1px solid var(--rule-soft); border-radius: 0; background: none; }
+details.appendix > summary { padding: 18px 0; font-size: var(--step-1); color: var(--ink); }
+details.appendix > summary .num { display: inline; margin-right: 10px; }
+details.appendix > section { border-bottom: 0; padding-top: 0; }
+.toc .toc-sep { flex: none; align-self: center; font-size: var(--step--1); color: var(--ink-3); padding: 0 4px; }
+
+/* ---------- price ---------- */
+.ranges { display: grid; gap: 14px; }
+.range { display: grid; grid-template-columns: 8em 1fr; gap: 12px; align-items: center; }
+.range .lbl { font-size: var(--step--1); color: var(--ink-2); line-height: 1.4; }
+.track { position: relative; height: 40px; }
+.track .bar { position: absolute; left: 0; right: 0; top: 16px; height: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--consider) 0 33.3%, var(--rule) 33.3% 66.6%, var(--pass) 66.6% 100%); opacity: .5; }
+.track .mark { position: absolute; top: 9px; width: 3px; height: 20px; background: var(--ink); border-radius: 2px; transform: translateX(-50%); }
+.track .lo, .track .hi { position: absolute; top: 25px; font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.track .lo { left: 0; } .track .hi { right: 0; }
+.track .at { position: absolute; top: -6px; font-size: 11px; font-weight: 700; transform: translateX(-50%); white-space: nowrap; }
+figure.chartbox { margin: 0 0 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 14px 16px 10px; }
+figure.chartbox figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-bottom: 6px; font-size: var(--step--1); }
+.source { font-size: 11px; color: var(--ink-3); margin-top: 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+svg.chart { width: 100%; height: auto; display: block; overflow: visible; font-family: var(--font-sans); }
+svg.chart .grid { stroke: var(--rule-soft); stroke-width: 1; }
+svg.chart .grid.zero { stroke: var(--ink-3); }
+svg.chart .tick { fill: var(--ink-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+svg.chart .ln { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+svg.chart .end { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; stroke: none; }
+svg.chart .hit { fill: transparent; }
+svg.chart .hit:hover { fill: var(--ink); fill-opacity: .3; }
+svg.chart .bar.pos { fill: var(--c0); fill-opacity: .72; }
+svg.chart .bar.neg { fill: var(--neg); fill-opacity: .78; }
+svg.chart .bar:hover { fill-opacity: 1; }
+svg .ln.s0 { stroke: var(--c0); } svg .ln.s1 { stroke: var(--c1); stroke-dasharray: 5 4; } svg .ln.s2 { stroke: var(--c2); }
+text.s0, circle.s0 { fill: var(--c0); } text.s1, circle.s1 { fill: var(--c1); } text.s2, circle.s2 { fill: var(--c2); }
+.sw.s0 { background: var(--c0); } .sw.s1 { background: var(--c1); } .sw.s2 { background: var(--c2); }
+/* technical charts: every line has its own colour and dash, and the legend swatch draws the same dash */
+.sw.s1 { background: repeating-linear-gradient(90deg, var(--c1) 0 5px, transparent 5px 8px); }
+.chartbox.tech svg .ln.s2 { stroke: var(--c-mid); }
+.chartbox.tech text.s2, .chartbox.tech circle.s2, .chartbox.tech .sw.s2 { fill: var(--c-mid); background: var(--c-mid); }
+.sw.zig { background: var(--c-zig); } .sw.neck { background: var(--ink); height: 2px; }
+svg.chart .ln.zig { stroke: var(--c-zig); stroke-width: 1.8; }
+svg.chart .pt.zig { fill: var(--c-zig); stroke: var(--surface); stroke-width: 1.2; }
+svg.chart .ln.neck { stroke: var(--ink); stroke-width: 1.6; }
+.callout.disclaimer { background: var(--watch-bg); border-left: 4px solid var(--watch); border-radius: var(--radius);
+  padding: 8px 14px; margin: 8px 0 14px; font-size: var(--step--1); }
+.callout.disclaimer p { margin: 0; }
+.tx-ev { margin: 6px 0 0; padding-left: 0; list-style: none; font-size: var(--step--1); }
+.tx-ev li { padding: 3px 0; border-bottom: 1px solid var(--rule-soft); }
+.tx-ev .tag { display: inline-block; margin-right: 8px; padding: 0 7px; border-radius: 999px; background: var(--surface-2);
+  color: var(--ink-2); font-size: 11px; font-weight: 700; }
+svg.chart .ln.band { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 2 3; }
+.sw.band { height: 1px; background: repeating-linear-gradient(90deg, var(--ink-3) 0 2px, transparent 2px 5px); }
+svg.chart .hl { stroke-width: 1.4; stroke-dasharray: 1 4; stroke-linecap: round; }
+svg.chart .hl.sup { stroke: var(--consider); } svg.chart .hl.res { stroke: var(--lvl-res); }
+svg.chart .hl.stop { stroke: var(--pass); } svg.chart .hl.ref { stroke: var(--ink-2); stroke-dasharray: 8 4; stroke-linecap: butt; }
+.sw.hl { height: 2px; border-radius: 0; background: repeating-linear-gradient(90deg, var(--hl) 0 2px, transparent 2px 5px); }
+.sw.hl.sup { --hl: var(--consider); } .sw.hl.res { --hl: var(--lvl-res); } .sw.hl.stop { --hl: var(--pass); }
+.sw.hl.ref { background: repeating-linear-gradient(90deg, var(--ink-2) 0 6px, transparent 6px 9px); }
+svg.chart .hl-l { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; fill: var(--ink-2);
+  paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+svg.chart .hl-l.sup { fill: var(--consider); } svg.chart .hl-l.res { fill: var(--lvl-res); }
+svg.chart .hl-l.stop { fill: var(--pass); }
+.tech-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 8px 0 14px; }
+.tech-box { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 10px 12px;
+  min-width: 0; }
+.tech-box h4 { margin: 0 0 6px; font-size: var(--step--1); }
+.tech-box.sup { border-top: 4px solid var(--consider); } .tech-box.res { border-top: 4px solid var(--lvl-res); }
+.tech-box.stop { border-top: 4px solid var(--pass); }
+.tech-box ul { margin: 0; padding-left: 0; list-style: none; font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) { .tech-grid { grid-template-columns: 1fr; } }
+.chart-empty { display: grid; place-items: center; min-height: 140px; color: var(--ink-3); font-size: var(--step--1);
+  border: 1px dashed var(--rule); border-radius: 8px; }
+
+/* ---------- score gauge / horizons ---------- */
+.vcard .word { display: flex; align-items: baseline; gap: 10px; }
+.vscore { font-family: var(--font-sans); font-size: var(--step-0); color: var(--ink-2); font-weight: 600;
+  font-variant-numeric: tabular-nums; }
+.gauge { position: relative; height: 30px; margin: 6px 0 4px; }
+.gauge .g-zone { position: absolute; top: 4px; height: 8px; opacity: .55; }
+.gauge .g-pass { background: var(--pass); border-radius: 4px 0 0 4px; }
+.gauge .g-watch { background: var(--watch); }
+.gauge .g-consider { background: var(--consider); border-radius: 0 4px 4px 0; }
+.gauge .g-mark { position: absolute; top: 0; width: 4px; height: 16px; margin-left: -2px; background: var(--ink);
+  border-radius: 2px; box-shadow: 0 0 0 2px var(--surface); }
+.gauge span { position: absolute; top: 16px; font-size: 10px; color: var(--ink-3); }
+.gauge .g-l { left: 0; } .gauge .g-m { left: 50%; transform: translateX(-30%); } .gauge .g-r { right: 0; }
+.horizon { background: var(--surface); border: 1px solid var(--rule); border-left: 5px solid var(--tone, var(--rule));
+  border-radius: var(--radius); padding: 16px 18px; margin: 0 0 18px; box-shadow: var(--shadow); }
+.h-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.h-head h3 { margin: 0; }
+.h-score { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.pn { margin-top: 10px; }
+.pn h4 { margin: 0 0 6px; font-size: var(--step--1); }
+.pn ul { margin: 0; padding-left: 1.1em; font-size: var(--step--1); }
+.pn li { margin-bottom: 6px; }
+.pn .plus { border-top: 3px solid var(--consider); padding-top: 8px; }
+.pn .minus { border-top: 3px solid var(--pass); padding-top: 8px; }
+h4 { font-size: var(--step-0); margin: 18px 0 8px; }
+.cons { display: inline-block; margin-left: 8px; font-family: var(--font-sans); font-size: 11px; font-weight: 600;
+  padding: 1px 7px; border-radius: 999px; background: var(--watch-bg); color: var(--watch); vertical-align: middle; }
+
+/* ---------- 3C / SWOT ---------- */
+.c3-grid { display: grid; gap: 12px; grid-template-columns: 1fr 1.4fr 1fr; margin-bottom: 14px; }
+.c3 { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 12px 14px; min-width: 0; }
+.c3-h { font-family: var(--font-serif); font-weight: 700; margin-bottom: 6px; }
+.c-customer { border-top: 4px solid var(--c0); } .c-competitor { border-top: 4px solid var(--c1); }
+.c-company { border-top: 4px solid var(--consider); }
+ol.kbf { margin: 0 0 8px; padding-left: 1.4em; font-size: var(--step--1); }
+ol.kbf li.top { font-weight: 700; }
+.mk { display: inline-grid; place-items: center; min-width: 1.6em; height: 1.6em; border-radius: 50%; font-weight: 700; }
+.mk-good { background: var(--consider-bg); color: var(--consider); } .mk-mid { background: var(--surface-2); }
+.mk-bad { background: var(--pass-bg); color: var(--pass); } .mk-unk { background: var(--pending-bg); color: var(--pending); }
+.swot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+.swq { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 10px 12px; min-width: 0; }
+.swq-h { font-family: var(--font-serif); font-weight: 700; display: flex; justify-content: space-between; align-items: baseline; }
+.swq-h span { font-family: var(--font-sans); font-size: 11px; color: var(--ink-3); font-weight: 400; }
+.swq-S { border-top: 4px solid var(--consider); } .swq-W { border-top: 4px solid var(--watch); }
+.swq-O { border-top: 4px solid var(--c0); } .swq-T { border-top: 4px solid var(--pass); }
+.swq ul { margin: 6px 0 0; padding-left: 0; list-style: none; font-size: var(--step--1); }
+.swq li { padding: 5px 6px; border-radius: 6px; margin-bottom: 4px; }
+.swq li.top { outline: 2px solid var(--ink-3); }
+.imp { display: inline-block; min-width: 1.6em; text-align: center; font-size: 11px; font-weight: 700; border-radius: 4px;
+  padding: 0 4px; }
+.imp-hi { background: var(--pass-bg); color: var(--pass); } .imp-mid { background: var(--watch-bg); color: var(--watch); }
+.imp-lo { background: var(--surface-2); color: var(--ink-2); } .imp-unk { background: var(--pending-bg); color: var(--pending); }
+.self-row { font-weight: 700; } .median-row { color: var(--ink-3); font-style: italic; }
+
+/* ---------- dashboard: the nine analyses, key figures, price band ---------- */
+.strip { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; margin: 4px 0 14px; }
+.strip .cell { display: flex; flex-direction: column; gap: 2px; padding: 8px 8px 9px; border-radius: 8px; min-width: 0;
+  background: var(--tone-bg); border-top: 4px solid var(--tone); color: var(--ink); text-decoration: none;
+  transition: transform .15s ease, box-shadow .15s ease; }
+.strip .cell:hover, .strip .cell:focus-visible { transform: translateY(-2px); box-shadow: var(--shadow); outline: none; }
+.strip .cell .k { font-size: 11px; color: var(--ink-2); line-height: 1.3; }
+.strip .cell .v { font-family: var(--font-serif); font-weight: 700; color: var(--tone); font-size: var(--step-0); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 18px; }
+.kpi { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 10px 14px; }
+.kpi .k { font-size: 11px; color: var(--ink-3); }
+.kpi .v { font-family: var(--font-serif); font-size: var(--step-2); font-weight: 700; font-variant-numeric: tabular-nums;
+  line-height: 1.2; }
+.kpi .n { font-size: 11px; color: var(--ink-3); }
+.fair-text { font-size: var(--step-0); margin: 0 0 8px; }
+.conf { display: inline-block; margin-left: 8px; font-family: var(--font-sans); font-size: 11px; font-weight: 600;
+  padding: 1px 7px; border-radius: 999px; vertical-align: middle; cursor: help; }
+.conf-高 { background: var(--consider-bg); color: var(--consider); }
+.conf-中 { background: var(--surface-2); color: var(--ink-2); }
+.conf-低 { background: var(--pass-bg); color: var(--pass); }
+.action { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 14px; align-items: center;
+  margin: 0 0 16px; padding: 12px 16px; border-radius: var(--radius); background: var(--surface-2);
+  border: 1px solid var(--rule); }
+.action .k { display: block; font-size: 11px; color: var(--ink-3); }
+.action b { font-family: var(--font-serif); font-size: var(--step-1); }
+.action a { font-size: var(--step--1); color: var(--accent); white-space: nowrap; }
+.action .rv { display: block; font-size: var(--step--1); color: var(--ink-2); line-height: 1.5; }
+.action .hz { display: block; font-size: var(--step--1); line-height: 1.6; }
+.action .hz b { font-size: var(--step-0); }
+.hplan { border: 1px solid var(--rule); border-radius: var(--radius); padding: 10px 14px 4px; margin: 12px 0;
+  background: var(--surface); }
+.hplan h4 { margin: 0 0 6px; }
+.legend-act { background: var(--surface-2); border-left: 3px solid var(--accent); padding: 6px 10px; margin: 6px 0;
+  font-size: var(--step--1); }
+@media (max-width: 760px) { .action { grid-template-columns: 1fr; } }
+p.howto { font-size: var(--step--1); color: var(--ink-2); margin: 6px 0 2px; padding-left: 10px;
+  border-left: 3px solid var(--rule); }
+svg.chart .rng { fill: var(--c0); fill-opacity: .28; stroke: var(--c0); stroke-width: 1.2; }
+svg.chart .rng.alt { fill: var(--ink-3); fill-opacity: .14; stroke: var(--ink-3); stroke-dasharray: 3 3; }
+svg.chart .rng:hover { fill-opacity: .45; }
+svg.chart .mid { stroke: var(--c0); stroke-width: 3; }
+svg.chart .now { stroke: var(--pass); stroke-width: 2; }
+svg.chart .now-l { fill: var(--pass); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+svg.chart .rlabel { fill: var(--ink-2); font-size: 12px; }
+.sub { margin-top: 26px; }
+.sub:first-of-type { margin-top: 8px; }
+h3.subhead { font-family: var(--font-serif); font-size: var(--step-1); border-left: 4px solid var(--accent);
+  padding-left: 10px; margin: 0 0 8px; }
+@media (max-width: 900px) { .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ---------- tooltips ---------- */
+.term { border-bottom: 1px dotted var(--ink-3); cursor: help; position: relative; }
+.term:hover::after, .term:focus::after { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px);
+  z-index: 40; width: max-content; max-width: min(300px, 80vw); white-space: normal; background: var(--ink);
+  color: var(--paper); font-size: 12px; font-weight: 400; line-height: 1.55; padding: 8px 10px; border-radius: 8px;
+  box-shadow: var(--shadow); font-family: var(--font-sans); }
+.term:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 2px; }
+
+/* ---------- glossary / foot ---------- */
+dl.gloss { display: grid; grid-template-columns: minmax(7em, max-content) 1fr; gap: 6px 18px; margin: 0; font-size: var(--step--1); }
+dl.gloss dt { font-weight: 700; }
+dl.gloss dd { margin: 0; color: var(--ink-2); }
+ul.plain { margin: 0; padding-left: 1.2em; }
+ul.plain li { margin-bottom: 4px; }
+footer { padding: 28px 0 72px; font-size: var(--step--1); color: var(--ink-3); }
+.theme { position: fixed; right: 14px; bottom: 14px; z-index: 30; border: 1px solid var(--rule); background: var(--surface);
+  color: var(--ink-2); border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer; box-shadow: var(--shadow); }
+.theme:hover, .theme:focus-visible { color: var(--ink); outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .verdicts { grid-template-columns: 1fr; }
+  .c3-grid, .swot { grid-template-columns: 1fr; }
+  .range { grid-template-columns: 1fr; gap: 2px; }
+  dl.gloss { grid-template-columns: 1fr; gap: 0; }
+  dl.gloss dd { margin-bottom: 8px; }
+}
+@media print {
+  .toc, .theme { display: none !important; }
+  body { background: #fff; }
+  section { padding: 20px 0; }
+  .panel, .vcard, figure.chartbox, .stepcard { box-shadow: none; break-inside: avoid; }
+}
+/* daily report: appended to the company report's stylesheet (.ai/templates/company-report/report.html) */
+.points { display: grid; gap: 14px; }
+.point { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 16px 18px 14px 22px;
+  position: relative; overflow: hidden; box-shadow: var(--shadow); }
+.point::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--tone, var(--pending)); }
+.point h3 { margin: 0 0 6px; font-size: var(--step-1); }
+.point h3 .no { color: var(--ink-3); font-size: var(--step--1); margin-right: 8px; letter-spacing: .08em; }
+.point .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.point .comment { margin: 6px 0 10px; }
+.point .facts, .point .conds { margin: 0 0 6px; padding-left: 1.2em; font-size: var(--step--1); color: var(--ink-2); }
+.point .label { font-size: var(--step--1); color: var(--ink-3); font-weight: 700; }
+.score { display: inline-block; font-size: var(--step--1); color: var(--ink-3); }
+.kpis { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0 0 18px; }
+.kpi { background: var(--surface); border: 1px solid var(--rule-soft); border-radius: 8px; padding: 10px 12px; }
+.kpi .k { font-size: var(--step--1); color: var(--ink-3); }
+.kpi .v { font-family: var(--font-serif); font-size: var(--step-1); font-weight: 700; }
+.kpi .v.pos { color: var(--pos); }
+.kpi .v.neg { color: var(--neg); }
+
+</style>
+</head>
+<body>
+<header class="masthead"><div class="wrap"><div class="kicker">日次レポート ・ テクニカルと開示</div><h1>ULSグループ（3798）</h1><div class="meta"><span>作成日 <b>2026-12-11</b></span><span>市場 <b>日本</b></span><span>終値 <b>518円（2026-12-10、前日比 -0.8%）</b></span><span>地合い <b>警戒（2026-12-07 週）</b></span><span>月次レポート <b>2026-12-04</b></span><span>次の決算 <b>2027-02-05（ULSグループ IRカレンダー https://www.ulsgroup.co.jp/ir_収集したデータ/）（あと56日）</b></span></div></div></header><nav class="toc" aria-label="目次"><div class="wrap"><a href="#watch">今日の注目</a><a href="#chart">チャート</a><a href="#tech">テクニカル</a><a href="#strategy">売買シナリオ</a><a href="#news">開示・ニュース</a><a href="#premise">前提</a></div></nav><main><section id="watch"><div class="wrap"><span class="num">01</span><h2>今日の注目</h2><p class="lead">終値・テクニカル指標・開示から、今日の値動きで確かめたい点を決まった規則で選び、注目度の高い順に並べた（注目度は規則の上での目安で、当たる確率ではない）。</p><ol class="summary"><li>終値518円（前日比-4円・-0.8%）、日足は下降トレンド（確度中）で75日線522円が上の壁</li><li>上: 抵抗線522円を終値で上抜けると次の目安558円、押し返されると497〜522のレンジ継続</li><li>週足のダブルトップが完成済みで、ネックライン490円割れにより目標416円が意識される</li></ol><h3>主な数字</h3><div class="kpis"><div class="kpi"><div class="k">終値</div><div class="v">518</div></div><div class="kpi"><div class="k">前日比</div><div class="v neg">-0.8%</div></div><div class="kpi"><div class="k">日足のトレンド</div><div class="v">下降トレンド</div></div><div class="kpi"><div class="k">RSI（14日）</div><div class="v">59</div></div><div class="kpi"><div class="k">出来高（20日平均比）</div><div class="v">0.5 倍</div></div><div class="kpi"><div class="k">52週の高値・安値</div><div class="v">700・456</div></div></div><h3>注目ポイント</h3><div class="points"><article class="point v-consider"><h3><span class="no">注目1</span>抵抗線 522 を上抜けるか</h3><div class="tags"><span class="badge">水準（日足）</span><span class="badge v-consider">上向きの材料</span><span class="score">注目度 86</span></div><p class="comment">終値で522円を上抜けると、75日線・200日線を同時に突破したことになり次の抵抗線558円が目安となる。522円付近で押し返されると、497〜522円のレンジ内での推移が続く形となる。</p><div class="label">根拠</div><ul class="facts"><li>終値 518、上の抵抗線 522（75日線・200日線・直近の底）まで +0.8%（1日の平均的な値幅 ATR 16.95 の 0.2 倍）</li></ul><div class="label">見ておく条件</div><ul class="conds"><li>終値で 522 を上抜けると、次の抵抗線 558（直近の天井）が目安になる</li><li>522 の手前で押し戻されると、支持線 497 までの範囲で動く形が続く</li></ul></article><article class="point v-pass"><h3><span class="no">注目2</span>ダブルトップ（週足）が完成。目標 416 へ向かうか</h3><div class="tags"><span class="badge">チャートパターン（週足）</span><span class="badge v-pass">下向きの材料</span><span class="score">注目度 60</span></div><p class="comment">週足でダブルトップが完成しており、すでにネックライン490円を終値で割り込んだ形になっている。チャートから算出した目安は416円で、終値で570円を上抜けると完成は失敗となり下落シナリオは崩れる。</p><div class="label">根拠</div><ul class="facts"><li>週足: ダブルトップが完成。ネックライン 490 を終値で割り込む形になっており、目標は 416。終値が 570 を上回ると失敗。</li><li>この銘柄の過去 2 回で、4週後に想定の向きへ進んだのは 0%（件数が少ない参考値）</li></ul><div class="label">見ておく条件</div><ul class="conds"><li>形の上の目安は 416（予想ではなく、かたちから計算した値）</li><li>終値で 570 を上抜けると、完成したかたちは失敗になる</li></ul></article><article class="point v-pass"><h3><span class="no">注目3</span>支持線 497 を守れるか</h3><div class="tags"><span class="badge">水準（日足）</span><span class="badge v-pass">下向きの材料</span><span class="score">注目度 59</span></div><p class="comment">終値で497円を割り込むと、フィボナッチ38.2%戻しの支持線が機能しなくなり次の支持線489円（フィボナッチ50.0%戻し）が目安となる。497円より上に踏みとどまれば支持線が引き続き有効と確かめられる。</p><div class="label">根拠</div><ul class="facts"><li>終値 518、下の支持線 497（フィボナッチ 38.2% 戻し）まで -4.1%（ATR 16.95 の 1.3 倍）</li></ul><div class="label">見ておく条件</div><ul class="conds"><li>終値で 497 を割り込むと、次の支持線 489（フィボナッチ 50.0% 戻し）が目安になる</li><li>497 の上で踏みとどまれば、支持線として働いていることが確かめられる</li></ul></article><article class="point v-pass"><h3><span class="no">注目4</span>1時間足の支持線 501 を守れるか</h3><div class="tags"><span class="badge">水準（1時間足）</span><span class="badge v-pass">下向きの材料</span><span class="score">注目度 59</span></div><p class="comment">1時間足の支持線501円を割り込むと、200本線・75本線が重なる次の支持線493円が目安となる。501円より上を維持できれば、1時間足の上昇トレンド（確度中）が続きやすい形を保てる。</p><div class="label">根拠</div><ul class="facts"><li>終値 518、1時間足の下の支持線 501（フィボナッチ 38.2% 戻し・フィボナッチ 50.0% 戻し）まで -3.2%（ATR 16.95 の 1.0 倍）</li></ul><div class="label">見ておく条件</div><ul class="conds"><li>終値で 501 を割り込むと、1時間足の次の支持線 493（200本線・直近 35 本の安値・75本線・フィボナッチ 61.8% 戻し）が目安になる</li><li>501 の上で踏みとどまれば、支持線として働いていることが確かめられる</li></ul></article></div></div></section><section id="chart"><div class="wrap"><span class="num">02</span><h2>チャート（日足・1時間足）</h2><p class="lead">日足は直近1年ほど、1時間足は直近20営業日ほどの終値と移動平均（1時間足の移動平均は本数で数える）、いちばん近い支持線・抵抗線、見つかったチャートパターンの線。</p><figure class="chartbox tech"><figcaption><b>日足の株価とチャートパターン</b><div class="legend"><span><i class="sw s0"></i>終値</span><span><i class="sw s1"></i>25日線</span><span><i class="sw s2"></i>75日線</span><span><i class="sw hl sup"></i>支持線</span><span><i class="sw hl res"></i>抵抗線</span></div></figcaption><svg class="chart" viewBox="0 0 720 300" role="img" aria-label="日足の株価とチャートパターン"><line class="grid" x1="52" x2="642" y1="270.0" y2="270.0"/><text class="tick" x="46" y="274.0" text-anchor="end">400</text><line class="grid" x1="52" x2="642" y1="206.0" y2="206.0"/><text class="tick" x="46" y="210.0" text-anchor="end">500</text><line class="grid" x1="52" x2="642" y1="142.0" y2="142.0"/><text class="tick" x="46" y="146.0" text-anchor="end">600</text><line class="grid" x1="52" x2="642" y1="78.0" y2="78.0"/><text class="tick" x="46" y="82.0" text-anchor="end">700</text><line class="grid" x1="52" x2="642" y1="14.0" y2="14.0"/><text class="tick" x="46" y="18.0" text-anchor="end">800</text><text class="tick" x="52.0" y="288" text-anchor="start">2025-12</text><text class="tick" x="200.3" y="288" text-anchor="middle">2026-03</text><text class="tick" x="350.2" y="288" text-anchor="middle">2026-06</text><text class="tick" x="493.7" y="288" text-anchor="middle">2026-09</text><text class="tick" x="642.0" y="288" text-anchor="end">2026-12</text><line class="hl sup" x1="52" x2="642" y1="208.1" y2="208.1"><title>支持線: 497</title></line><line class="hl res" x1="52" x2="642" y1="191.8" y2="191.8"><title>抵抗線: 522</title></line><path class="ln s0" d="M52.0,161.2 L53.6,170.2 L55.2,165.7 L56.7,167.6 L58.3,172.7 L63.0,174.6 L64.6,169.5 L66.2,171.4 L67.8,165.0 L69.4,165.0 L74.1,163.8 L75.7,175.3 L77.2,140.1 L78.8,150.3 L80.4,143.3 L85.1,126.6 L86.7,117.0 L88.3,103.0 L89.9,108.7 L91.4,102.3 L96.2,105.5 L97.7,89.5 L107.2,78.0 L108.8,88.2 L110.4,85.7 L111.9,81.2 L113.5,85.0 L119.8,88.2 L121.4,101.7 L123.0,104.2 L124.6,113.8 L129.3,117.7 L130.9,128.6 L132.5,135.6 L134.0,136.9 L135.6,127.9 L140.3,132.4 L141.9,137.5 L143.5,155.4 L145.1,153.5 L146.7,161.2 L151.4,167.6 L153.0,154.2 L154.5,184.2 L156.1,181.0 L157.7,184.2 L162.4,191.3 L164.0,172.7 L167.2,181.7 L168.7,195.8 L173.5,179.1 L175.0,188.7 L176.6,171.4 L178.2,152.2 L179.8,161.2 L186.1,195.1 L187.7,181.7 L189.2,174.0 L190.8,168.9 L195.6,186.2 L197.1,189.4 L198.7,202.8 L200.3,190.0 L201.9,177.2 L206.6,190.0 L208.2,186.8 L209.8,180.4 L211.3,193.8 L212.9,197.0 L217.6,198.3 L219.2,201.5 L220.8,191.9 L222.4,206.6 L228.7,217.5 L230.3,208.6 L231.8,207.3 L233.4,212.4 L235.0,193.2 L239.7,210.5 L241.3,212.4 L242.9,199.0 L244.5,204.7 L246.0,195.1 L250.8,193.8 L252.3,195.8 L253.9,188.1 L255.5,191.9 L257.1,199.6 L261.8,204.1 L263.4,193.8 L265.0,179.8 L266.5,165.7 L268.1,168.2 L272.9,169.5 L274.4,169.5 L276.0,161.8 L277.6,183.0 L279.2,189.4 L283.9,198.3 L285.5,202.8 L288.6,209.2 L290.2,211.1 L299.7,203.4 L301.3,193.8 L306.0,195.8 L307.6,206.0 L309.1,201.5 L310.7,202.8 L312.3,195.1 L317.0,200.9 L318.6,199.0 L320.2,207.9 L321.8,197.7 L323.3,191.9 L328.1,200.2 L329.6,203.4 L331.2,206.0 L332.8,212.4 L334.4,193.8 L339.1,190.6 L340.7,184.2 L342.3,188.7 L343.8,195.1 L345.4,194.5 L350.2,196.4 L351.7,191.3 L353.3,190.6 L354.9,189.4 L356.5,188.7 L361.2,186.8 L362.8,201.5 L364.4,195.1 L365.9,183.6 L367.5,202.8 L372.2,205.4 L373.8,209.2 L375.4,208.6 L377.0,205.4 L378.6,212.4 L383.3,204.1 L384.9,204.1 L386.4,205.4 L388.0,188.7 L389.6,173.4 L394.3,165.7 L395.9,172.7 L397.5,174.6 L399.1,177.2 L400.6,174.0 L405.4,170.2 L406.9,167.6 L408.5,165.7 L410.1,168.9 L411.7,165.7 L418.0,165.7 L419.6,173.4 L421.1,175.3 L422.7,176.6 L427.5,163.8 L429.0,161.2 L430.6,153.5 L432.2,150.3 L433.8,166.3 L438.5,172.7 L440.1,169.5 L441.7,171.4 L443.2,174.6 L444.8,170.8 L449.5,169.5 L452.7,161.8 L454.3,200.2 L455.9,190.0 L460.6,188.1 L462.2,194.5 L463.7,190.6 L465.3,184.9 L466.9,187.4 L471.6,184.2 L473.2,183.0 L474.8,185.5 L476.4,187.4 L477.9,170.8 L482.7,174.0 L484.2,177.8 L485.8,191.3 L487.4,189.4 L489.0,174.6 L493.7,180.4 L495.3,184.2 L496.9,190.6 L498.4,191.3 L500.0,197.0 L504.8,183.0 L506.3,175.9 L507.9,170.2 L509.5,167.6 L511.1,164.4 L520.5,161.2 L522.1,169.5 L526.8,174.6 L528.4,183.6 L530.0,184.9 L531.6,179.8 L533.1,184.2 L537.9,190.6 L539.5,189.4 L541.0,193.8 L542.6,196.4 L544.2,189.4 L550.5,186.2 L552.1,186.2 L553.7,196.4 L555.2,168.9 L560.0,177.8 L561.5,186.8 L563.1,179.8 L564.7,167.6 L566.3,161.2 L571.0,168.2 L572.6,167.0 L574.2,167.0 L575.7,175.3 L577.3,179.8 L582.1,183.6 L585.2,177.2 L586.8,175.9 L588.4,190.0 L593.1,215.0 L594.7,216.9 L596.3,217.5 L597.8,211.1 L599.4,212.4 L604.1,213.0 L605.7,220.1 L607.3,227.1 L608.9,219.4 L610.4,232.9 L616.8,234.2 L618.3,226.5 L619.9,221.4 L621.5,223.3 L626.2,226.5 L627.8,228.4 L629.4,228.4 L631.0,216.2 L632.5,205.4 L637.3,206.0 L638.8,209.2 L640.4,191.9 L642.0,194.5"><title>終値</title></path><circle class="dot s0" cx="642.0" cy="194.5" r="3.5"/><path class="ln s1" d="M52.0,101.1 L53.6,106.2 L55.2,111.6 L56.7,116.4 L58.3,120.4 L63.0,124.6 L64.6,129.3 L66.2,134.6 L67.8,138.9 L69.4,142.9 L74.1,146.3 L75.7,149.1 L77.2,150.5 L78.8,152.5 L80.4,155.2 L85.1,156.1 L86.7,155.5 L88.3,154.0 L89.9,152.2 L91.4,150.2 L96.2,148.3 L97.7,146.2 L107.2,143.4 L108.8,140.9 L110.4,138.4 L111.9,135.2 L113.5,131.8 L119.8,128.7 L121.4,126.1 L123.0,123.3 L124.6,120.9 L129.3,118.8 L130.9,117.1 L132.5,115.9 L134.0,114.8 L135.6,113.4 L140.3,111.7 L141.9,111.6 L143.5,111.8 L145.1,112.2 L146.7,113.6 L151.4,115.6 L153.0,117.6 L154.5,120.6 L156.1,123.8 L157.7,126.9 L162.4,131.0 L164.0,134.8 L167.2,138.5 L168.7,142.9 L173.5,146.9 L175.0,151.0 L176.6,154.3 L178.2,156.4 L179.8,158.6 L186.1,161.9 L187.7,164.5 L189.2,166.3 L190.8,167.6 L195.6,169.6 L197.1,172.0 L198.7,174.8 L200.3,176.9 L201.9,177.8 L206.6,179.3 L208.2,180.3 L209.8,180.8 L211.3,182.4 L212.9,182.9 L217.6,183.6 L219.2,184.3 L220.8,184.3 L222.4,185.7 L228.7,187.1 L230.3,187.6 L231.8,188.7 L233.4,189.7 L235.0,190.6 L239.7,192.9 L241.3,194.9 L242.9,195.1 L244.5,196.0 L246.0,196.9 L250.8,197.9 L252.3,198.2 L253.9,198.2 L255.5,197.8 L257.1,198.1 L261.8,199.2 L263.4,199.4 L265.0,199.1 L266.5,198.5 L268.1,197.5 L272.9,196.4 L274.4,195.2 L276.0,193.6 L277.6,193.3 L279.2,192.6 L283.9,191.8 L285.5,191.6 L288.6,191.7 L290.2,191.6 L299.7,192.0 L301.3,191.4 L306.0,190.7 L307.6,191.0 L309.1,190.8 L310.7,191.2 L312.3,191.2 L317.0,191.4 L318.6,191.8 L320.2,192.5 L321.8,192.4 L323.3,191.9 L328.1,192.2 L329.6,193.1 L331.2,194.7 L332.8,196.5 L334.4,197.5 L339.1,198.3 L340.7,199.2 L342.3,199.4 L343.8,199.7 L345.4,199.5 L350.2,199.3 L351.7,198.6 L353.3,197.7 L354.9,197.2 L356.5,197.0 L361.2,196.6 L362.8,196.4 L364.4,196.2 L365.9,195.4 L367.5,195.7 L372.2,195.9 L373.8,196.3 L375.4,196.3 L377.0,196.6 L378.6,197.4 L383.3,197.6 L384.9,197.6 L386.4,197.6 L388.0,196.7 L389.6,195.8 L394.3,194.8 L395.9,194.4 L397.5,193.8 L399.1,193.1 L400.6,192.3 L405.4,191.2 L406.9,190.3 L408.5,189.3 L410.1,188.5 L411.7,187.5 L418.0,186.7 L419.6,185.6 L421.1,184.8 L422.7,184.5 L427.5,182.9 L429.0,181.2 L430.6,178.9 L432.2,176.6 L433.8,175.0 L438.5,173.5 L440.1,172.1 L441.7,170.8 L443.2,169.5 L444.8,168.8 L449.5,168.7 L452.7,168.5 L454.3,169.6 L455.9,170.2 L460.6,170.7 L462.2,171.5 L463.7,172.3 L465.3,173.0 L466.9,173.9 L471.6,174.5 L473.2,175.2 L474.8,176.0 L476.4,176.5 L477.9,176.4 L482.7,176.3 L484.2,176.8 L485.8,178.0 L487.4,179.5 L489.0,180.4 L493.7,181.0 L495.3,181.4 L496.9,182.3 L498.4,183.1 L500.0,184.0 L504.8,184.5 L506.3,184.7 L507.9,185.1 L509.5,183.8 L511.1,182.7 L520.5,181.7 L522.1,180.7 L526.8,180.0 L528.4,180.0 L530.0,179.9 L531.6,179.7 L533.1,179.7 L537.9,179.9 L539.5,180.0 L541.0,180.9 L542.6,181.8 L544.2,182.3 L550.5,182.1 L552.1,182.0 L553.7,182.8 L555.2,182.4 L560.0,182.1 L561.5,182.0 L563.1,181.5 L564.7,180.3 L566.3,179.5 L571.0,179.1 L572.6,179.0 L574.2,179.0 L575.7,179.4 L577.3,180.2 L582.1,180.7 L585.2,180.8 L586.8,180.5 L588.4,180.7 L593.1,182.1 L594.7,183.4 L596.3,184.5 L597.8,185.4 L599.4,186.1 L604.1,186.8 L605.7,188.0 L607.3,189.7 L608.9,191.0 L610.4,192.5 L616.8,195.1 L618.3,197.0 L619.9,198.4 L621.5,200.1 L626.2,202.5 L627.8,205.2 L629.4,207.6 L631.0,209.6 L632.5,211.1 L637.3,212.3 L638.8,213.5 L640.4,213.8 L642.0,214.5"><title>25日線</title></path><circle class="dot s1" cx="642.0" cy="214.5" r="3.5"/><path class="ln s2" d="M52.0,56.5 L53.6,58.1 L55.2,59.7 L56.7,61.3 L58.3,62.9 L63.0,64.5 L64.6,65.9 L66.2,67.4 L67.8,68.8 L69.4,70.0 L74.1,71.1 L75.7,72.6 L77.2,73.7 L78.8,75.1 L80.4,76.6 L85.1,78.1 L86.7,79.4 L88.3,80.5 L89.9,81.7 L91.4,82.8 L96.2,83.9 L97.7,84.9 L107.2,85.7 L108.8,86.5 L110.4,87.2 L111.9,87.8 L113.5,88.4 L119.8,89.0 L121.4,89.8 L123.0,90.8 L124.6,92.0 L129.3,93.1 L130.9,94.4 L132.5,95.9 L134.0,97.1 L135.6,98.3 L140.3,99.3 L141.9,100.4 L143.5,101.8 L145.1,103.4 L146.7,105.7 L151.4,107.8 L153.0,110.0 L154.5,112.5 L156.1,115.0 L157.7,117.4 L162.4,119.6 L164.0,121.5 L167.2,123.6 L168.7,125.8 L173.5,127.7 L175.0,129.7 L176.6,131.6 L178.2,132.9 L179.8,134.1 L186.1,135.8 L187.7,137.5 L189.2,139.3 L190.8,140.8 L195.6,142.4 L197.1,143.9 L198.7,145.2 L200.3,146.3 L201.9,147.4 L206.6,148.9 L208.2,150.0 L209.8,150.6 L211.3,151.3 L212.9,151.9 L217.6,152.5 L219.2,153.2 L220.8,153.8 L222.4,154.6 L228.7,155.5 L230.3,156.3 L231.8,156.9 L233.4,157.5 L235.0,157.9 L239.7,158.4 L241.3,159.0 L242.9,159.3 L244.5,159.8 L246.0,160.1 L250.8,160.5 L252.3,160.9 L253.9,161.2 L255.5,161.4 L257.1,162.2 L261.8,162.9 L263.4,163.6 L265.0,164.3 L266.5,165.0 L268.1,165.8 L272.9,166.6 L274.4,167.5 L276.0,168.3 L277.6,169.5 L279.2,171.0 L283.9,172.5 L285.5,174.1 L288.6,175.8 L290.2,177.4 L299.7,179.0 L301.3,180.2 L306.0,181.4 L307.6,182.7 L309.1,183.8 L310.7,184.8 L312.3,185.6 L317.0,186.4 L318.6,187.4 L320.2,188.4 L321.8,189.2 L323.3,189.6 L328.1,190.3 L329.6,190.8 L331.2,191.4 L332.8,192.1 L334.4,192.3 L339.1,192.4 L340.7,192.4 L342.3,192.3 L343.8,192.6 L345.4,192.8 L350.2,192.8 L351.7,193.0 L353.3,193.0 L354.9,193.3 L356.5,193.7 L361.2,194.1 L362.8,194.2 L364.4,194.3 L365.9,194.5 L367.5,194.9 L372.2,195.2 L373.8,195.4 L375.4,195.5 L377.0,195.7 L378.6,196.2 L383.3,196.4 L384.9,196.6 L386.4,196.9 L388.0,196.9 L389.6,196.6 L394.3,196.1 L395.9,195.7 L397.5,195.5 L399.1,195.1 L400.6,194.5 L405.4,194.0 L406.9,193.5 L408.5,192.9 L410.1,192.6 L411.7,192.0 L418.0,191.3 L419.6,191.0 L421.1,190.6 L422.7,190.4 L427.5,189.9 L429.0,189.5 L430.6,189.0 L432.2,188.5 L433.8,188.0 L438.5,187.6 L440.1,187.3 L441.7,187.2 L443.2,187.3 L444.8,187.3 L449.5,187.3 L452.7,187.2 L454.3,187.7 L455.9,187.8 L460.6,187.8 L462.2,187.8 L463.7,187.6 L465.3,187.3 L466.9,187.0 L471.6,186.7 L473.2,186.6 L474.8,186.4 L476.4,186.2 L477.9,185.8 L482.7,185.4 L484.2,185.2 L485.8,185.0 L487.4,184.9 L489.0,184.5 L493.7,184.2 L495.3,184.1 L496.9,184.0 L498.4,183.8 L500.0,183.7 L504.8,183.3 L506.3,183.1 L507.9,182.8 L509.5,182.6 L511.1,182.3 L520.5,181.8 L522.1,181.5 L526.8,181.2 L528.4,181.1 L530.0,181.0 L531.6,180.9 L533.1,180.8 L537.9,180.9 L539.5,180.7 L541.0,180.7 L542.6,180.9 L544.2,180.7 L550.5,180.4 L552.1,180.1 L553.7,180.0 L555.2,179.5 L560.0,179.0 L561.5,178.8 L563.1,178.5 L564.7,177.9 L566.3,177.6 L571.0,177.5 L572.6,177.5 L574.2,177.5 L575.7,177.5 L577.3,177.5 L582.1,177.6 L585.2,177.7 L586.8,177.8 L588.4,178.2 L593.1,178.8 L594.7,179.5 L596.3,180.1 L597.8,180.6 L599.4,181.1 L604.1,181.6 L605.7,182.4 L607.3,183.3 L608.9,184.1 L610.4,185.2 L616.8,186.1 L618.3,186.9 L619.9,187.5 L621.5,188.2 L626.2,188.9 L627.8,189.7 L629.4,190.5 L631.0,191.2 L632.5,191.3 L637.3,191.5 L638.8,191.8 L640.4,191.7 L642.0,191.8"><title>75日線</title></path><circle class="dot s2" cx="642.0" cy="191.8" r="3.5"/><text x="650" y="195.8" class="end s2">522</text><text x="650" y="208.8" class="end s0">518</text><text x="650" y="221.8" class="end s1">487</text><text x="56" y="187.8" class="hl-l res">抵抗線 522</text><text x="56" y="204.1" class="hl-l sup">支持線 497</text></svg><div class="source">支持線・抵抗線は直近の水準、目標・失敗の線は上のチャートパターンの値。出典: 日々の株価（Yahoo Finance）</div></figure><figure class="chartbox tech"><figcaption><b>1時間足の株価とチャートパターン</b><div class="legend"><span><i class="sw s0"></i>終値</span><span><i class="sw s1"></i>25本線</span><span><i class="sw s2"></i>75本線</span><span><i class="sw hl sup"></i>支持線</span><span><i class="sw hl res"></i>抵抗線</span></div></figcaption><svg class="chart" viewBox="0 0 720 300" role="img" aria-label="1時間足の株価とチャートパターン"><line class="grid" x1="52" x2="642" y1="270.0" y2="270.0"/><text class="tick" x="46" y="274.0" text-anchor="end">440</text><line class="grid" x1="52" x2="642" y1="218.8" y2="218.8"/><text class="tick" x="46" y="222.8" text-anchor="end">460</text><line class="grid" x1="52" x2="642" y1="167.6" y2="167.6"/><text class="tick" x="46" y="171.6" text-anchor="end">480</text><line class="grid" x1="52" x2="642" y1="116.4" y2="116.4"/><text class="tick" x="46" y="120.4" text-anchor="end">500</text><line class="grid" x1="52" x2="642" y1="65.2" y2="65.2"/><text class="tick" x="46" y="69.2" text-anchor="end">520</text><line class="grid" x1="52" x2="642" y1="14.0" y2="14.0"/><text class="tick" x="46" y="18.0" text-anchor="end">540</text><text class="tick" x="52.0" y="288" text-anchor="start">11-12</text><text class="tick" x="200.6" y="288" text-anchor="middle">11-19</text><text class="tick" x="349.1" y="288" text-anchor="middle">11-27</text><text class="tick" x="493.4" y="288" text-anchor="middle">12-03</text><text class="tick" x="642.0" y="288" text-anchor="end">12-10</text><line class="hl sup" x1="52" x2="642" y1="113.0" y2="113.0"><title>支持線: 501</title></line><line class="hl res" x1="52" x2="642" y1="49.8" y2="49.8"><title>抵抗線: 526</title></line><path class="ln s0" d="M52.0,159.9 L56.2,154.8 L60.5,147.1 L64.7,147.1 L69.0,152.2 L73.2,147.1 L77.5,144.6 L81.7,134.3 L86.0,113.8 L90.2,119.0 L94.4,131.8 L98.7,126.6 L102.9,136.9 L107.2,139.4 L111.4,136.9 L115.7,144.6 L119.9,139.4 L124.2,136.9 L128.4,142.0 L132.6,147.1 L136.9,149.7 L141.1,167.6 L145.4,170.2 L149.6,167.6 L153.9,170.2 L158.1,175.3 L162.4,177.8 L166.6,177.8 L170.8,195.8 L175.1,208.6 L179.3,211.1 L183.6,195.8 L187.8,203.4 L192.1,208.6 L196.3,200.9 L200.6,185.5 L204.8,190.6 L209.1,185.5 L213.3,180.4 L217.5,172.7 L221.8,175.3 L226.0,172.7 L230.3,216.2 L234.5,216.2 L238.8,221.4 L243.0,223.9 L247.3,234.2 L251.5,221.4 L255.7,221.4 L260.0,221.4 L264.2,234.2 L268.5,223.9 L272.7,229.0 L277.0,229.0 L281.2,226.5 L285.5,223.9 L289.7,229.0 L293.9,223.9 L298.2,236.7 L302.4,213.7 L306.7,200.9 L310.9,203.4 L315.2,195.8 L319.4,193.2 L323.7,188.1 L327.9,193.2 L332.1,185.5 L336.4,175.3 L340.6,170.2 L344.9,172.7 L349.1,193.2 L353.4,185.5 L357.6,188.1 L361.9,180.4 L366.1,180.4 L370.3,183.0 L374.6,183.0 L378.8,190.6 L383.1,190.6 L387.3,190.6 L391.6,195.8 L395.8,200.9 L400.1,195.8 L404.3,195.8 L408.5,211.1 L412.8,208.6 L417.0,206.0 L421.3,206.0 L425.5,208.6 L429.8,208.6 L434.0,206.0 L438.3,208.6 L442.5,208.6 L446.7,208.6 L451.0,206.0 L455.2,211.1 L459.5,208.6 L463.7,206.0 L468.0,175.3 L472.2,165.0 L476.5,165.0 L480.7,165.0 L484.9,167.6 L489.2,162.5 L493.4,159.9 L497.7,119.0 L501.9,126.6 L506.2,129.2 L510.4,121.5 L514.7,108.7 L518.9,116.4 L523.2,108.7 L527.4,116.4 L531.6,113.8 L535.9,111.3 L540.1,116.4 L544.4,119.0 L548.6,111.3 L552.9,111.3 L557.1,131.8 L561.4,129.2 L565.6,124.1 L569.8,119.0 L574.1,121.5 L578.3,124.1 L582.6,126.6 L586.8,88.2 L591.1,57.5 L595.3,60.1 L599.6,55.0 L603.8,55.0 L608.0,52.4 L612.3,55.0 L616.5,62.6 L620.8,65.2 L625.0,70.3 L629.3,60.1 L633.5,60.1 L637.8,67.8 L642.0,70.3"><title>終値</title></path><circle class="dot s0" cx="642.0" cy="70.3" r="3.5"/><path class="ln s1" d="M52.0,146.6 L56.2,151.4 L60.5,155.1 L64.7,159.0 L69.0,159.2 L73.2,159.4 L77.5,159.2 L81.7,158.1 L86.0,156.0 L90.2,155.0 L94.4,154.4 L98.7,152.9 L102.9,152.1 L107.2,151.4 L111.4,150.5 L115.7,149.6 L119.9,148.6 L124.2,147.2 L128.4,146.5 L132.6,145.5 L136.9,144.9 L141.1,144.9 L145.4,145.0 L149.6,145.0 L153.9,145.1 L158.1,145.7 L162.4,146.6 L166.6,147.8 L170.8,149.8 L175.1,152.0 L179.3,154.6 L183.6,156.6 L187.8,159.4 L192.1,163.2 L196.3,166.5 L200.6,168.6 L204.8,171.2 L209.1,173.1 L213.3,174.8 L217.5,176.2 L221.8,177.4 L226.0,178.8 L230.3,181.9 L234.5,184.9 L238.8,187.9 L243.0,190.8 L247.3,193.5 L251.5,195.6 L255.7,197.7 L260.0,199.8 L264.2,202.1 L268.5,204.0 L272.7,206.0 L277.0,207.3 L281.2,208.0 L285.5,208.6 L289.7,209.9 L293.9,210.7 L298.2,211.8 L302.4,212.3 L306.7,213.0 L310.9,213.5 L315.2,213.9 L319.4,214.4 L323.7,215.0 L327.9,215.7 L332.1,216.2 L336.4,214.6 L340.6,212.8 L344.9,210.8 L349.1,209.6 L353.4,207.6 L357.6,206.3 L361.9,204.7 L366.1,203.0 L370.3,201.0 L374.6,199.3 L378.8,197.8 L383.1,196.3 L387.3,194.8 L391.6,193.7 L395.8,192.6 L400.1,191.5 L404.3,189.8 L408.5,189.7 L412.8,190.0 L417.0,190.1 L421.3,190.5 L425.5,191.2 L429.8,192.0 L434.0,192.5 L438.3,193.4 L442.5,194.7 L446.7,196.3 L451.0,197.6 L455.2,198.3 L459.5,199.2 L463.7,200.0 L468.0,199.8 L472.2,199.1 L476.5,198.4 L480.7,197.7 L484.9,196.8 L489.2,195.7 L493.4,194.4 L497.7,191.4 L501.9,188.4 L506.2,185.7 L510.4,182.8 L514.7,178.7 L518.9,175.0 L523.2,171.1 L527.4,167.5 L531.6,163.7 L535.9,159.8 L540.1,156.2 L544.4,152.6 L548.6,148.8 L552.9,144.9 L557.1,141.9 L561.4,138.6 L565.6,135.2 L569.8,131.8 L574.1,129.6 L578.3,128.0 L582.6,126.4 L586.8,123.4 L591.1,119.0 L595.3,114.9 L599.6,110.7 L603.8,108.1 L608.0,105.1 L612.3,102.2 L616.5,99.8 L620.8,98.1 L625.0,96.2 L629.3,94.3 L633.5,92.0 L637.8,90.2 L642.0,88.5"><title>25本線</title></path><circle class="dot s1" cx="642.0" cy="88.5" r="3.5"/><path class="ln s2" d="M52.0,47.0 L56.2,49.7 L60.5,52.3 L64.7,54.8 L69.0,57.3 L73.2,60.3 L77.5,62.9 L81.7,65.3 L86.0,67.5 L90.2,69.7 L94.4,72.1 L98.7,74.3 L102.9,76.5 L107.2,78.6 L111.4,80.8 L115.7,82.8 L119.9,84.9 L124.2,86.8 L128.4,88.8 L132.6,90.7 L136.9,92.5 L141.1,94.5 L145.4,96.6 L149.6,98.7 L153.9,100.9 L158.1,103.1 L162.4,105.0 L166.6,106.8 L170.8,108.9 L175.1,111.3 L179.3,113.7 L183.6,115.8 L187.8,118.1 L192.1,120.7 L196.3,123.0 L200.6,125.4 L204.8,127.9 L209.1,130.4 L213.3,133.0 L217.5,135.2 L221.8,137.9 L226.0,140.5 L230.3,143.7 L234.5,146.8 L238.8,149.9 L243.0,152.9 L247.3,156.0 L251.5,157.9 L255.7,160.1 L260.0,162.5 L264.2,164.8 L268.5,167.3 L272.7,169.6 L277.0,172.0 L281.2,173.1 L285.5,174.2 L289.7,175.3 L293.9,176.1 L298.2,177.0 L302.4,177.9 L306.7,178.7 L310.9,179.2 L315.2,179.7 L319.4,180.2 L323.7,180.6 L327.9,180.9 L332.1,181.2 L336.4,181.2 L340.6,181.4 L344.9,181.4 L349.1,181.8 L353.4,182.0 L357.6,182.3 L361.9,182.4 L366.1,182.6 L370.3,182.9 L374.6,183.3 L378.8,183.9 L383.1,184.5 L387.3,185.0 L391.6,185.6 L395.8,186.4 L400.1,187.2 L404.3,188.3 L408.5,189.5 L412.8,190.5 L417.0,191.6 L421.3,192.5 L425.5,193.4 L429.8,194.4 L434.0,195.2 L438.3,196.1 L442.5,197.1 L446.7,198.0 L451.0,198.8 L455.2,199.6 L459.5,200.1 L463.7,200.6 L468.0,200.7 L472.2,200.6 L476.5,200.5 L480.7,200.3 L484.9,200.2 L489.2,199.8 L493.4,199.1 L497.7,197.9 L501.9,197.0 L506.2,196.0 L510.4,194.8 L514.7,193.6 L518.9,192.7 L523.2,191.6 L527.4,190.6 L531.6,189.7 L535.9,188.9 L540.1,188.2 L544.4,187.4 L548.6,186.0 L552.9,184.6 L557.1,183.4 L561.4,182.2 L565.6,180.7 L569.8,179.4 L574.1,178.0 L578.3,176.7 L582.6,175.3 L586.8,173.5 L591.1,171.2 L595.3,168.9 L599.6,166.7 L603.8,164.4 L608.0,162.0 L612.3,159.8 L616.5,157.5 L620.8,155.5 L625.0,153.8 L629.3,151.8 L633.5,150.0 L637.8,148.3 L642.0,146.8"><title>75本線</title></path><circle class="dot s2" cx="642.0" cy="146.8" r="3.5"/><text x="650" y="74.3" class="end s0">518</text><text x="650" y="92.5" class="end s1">511</text><text x="650" y="150.8" class="end s2">488</text><text x="56" y="45.8" class="hl-l res">抵抗線 526</text><text x="56" y="109.0" class="hl-l sup">支持線 501</text></svg><div class="source">支持線・抵抗線は直近の水準、目標・失敗の線は上のチャートパターンの値。出典: 1時間ごとの株価（Yahoo Finance。夜と休日の間は詰めて描く）</div></figure></div></section><section id="tech"><div class="wrap"><span class="num">03</span><h2>テクニカルの状態</h2><p class="lead">終値 2026-12-10 までの日足と週足、2026-12-10 15:00 の足までの1時間足から、切り口ごとの今の状態と見立て。1時間足は数日の短い動きを見るもので、日足より早く変わる。確度は根拠の向きがどれだけそろっているかの目安で、当たる確率ではない。</p><p><b>日足と週足の関係</b>: 日足と週足の向きがそろっている。</p><h3>日足</h3><p><b>総合</b>: 2 つの切り口が下向きでそろい、逆向きはない。</p><div class="table-wrap"><table><thead><tr><th>切り口</th><th class="nw">向き</th><th>状態</th><th class="nw">確度</th><th>見立て</th></tr></thead><tbody><tr><td>トレンド</td><td class="nw"><span class="badge v-pass">下向き</span></td><td>下降トレンド</td><td class="nw">中</td><td>下降の流れが続きやすい形。75日線 522 を終値で上回ると流れが変わりうる。</td></tr><tr><td>モメンタム（勢い）</td><td class="nw"><span class="badge v-watch">中立</span></td><td>順張り系（MACD）は上向き、逆張り系（RSI・ストキャスティクス）は下向き</td><td class="nw">低</td><td>順張り系と逆張り系で向きが割れており、打ち消し合っている。勢いだけでは方向を決められない。</td></tr><tr><td>ボラティリティ（値動きの大きさ）</td><td class="nw"><span class="badge v-watch">中立</span></td><td>通常</td><td class="nw">中</td><td>値動きの大きさは平常。</td></tr><tr><td>出来高</td><td class="nw"><span class="badge v-pass">下向き</span></td><td>売りが優勢</td><td class="nw">低</td><td>出来高は下げを裏づけている。</td></tr><tr><td>水準（支持線・抵抗線）</td><td class="nw"><span class="badge v-watch">中立</span></td><td>支持線 497、抵抗線 522 の間</td><td class="nw">低</td><td>複数の根拠が重なる線ほど意識されやすい。下は 497 付近、上は 522 付近が目安。</td></tr><tr><td>チャートパターン</td><td class="nw"><span class="badge v-watch">中立</span></td><td>確認できる形はない</td><td class="nw">低</td><td>形がないことは、強気とも弱気とも言えない。</td></tr></tbody></table></div><div class="table-wrap"><table><thead><tr><th>見立て</th><th>内容（きっかけ・目安・崩れる条件）</th><th class="nw">確度</th></tr></thead><tbody><tr><td>強気</td><td>終値で 522 を上抜けると上昇に向かう形。目安は 558。終値で 497 を割り込むと、この見方は崩れる。</td><td class="nw">低</td></tr><tr><td>基本（もみ合い）</td><td>497 から 522 の範囲で推移し、どちらにも抜けない見方。</td><td class="nw">中</td></tr><tr><td>弱気</td><td>終値で 497 を割り込むと下落に向かう形。目安は 489。終値で 522 を上抜けると、この見方は崩れる。</td><td class="nw">中</td></tr></tbody></table></div><h3>週足</h3><p><b>総合</b>: 3 つの切り口が下向きでそろい、逆向きはない。</p><div class="table-wrap"><table><thead><tr><th>切り口</th><th class="nw">向き</th><th>状態</th><th class="nw">確度</th><th>見立て</th></tr></thead><tbody><tr><td>トレンド</td><td class="nw"><span class="badge v-pass">下向き</span></td><td>下降トレンド</td><td class="nw">中</td><td>下降の流れが続きやすい形。26週線 531 を終値で上回ると流れが変わりうる。</td></tr><tr><td>モメンタム（勢い）</td><td class="nw"><span class="badge v-watch">中立</span></td><td>目立った偏りはない</td><td class="nw">低</td><td>勢いに偏りはない。</td></tr><tr><td>ボラティリティ（値動きの大きさ）</td><td class="nw"><span class="badge v-watch">中立</span></td><td>通常</td><td class="nw">低</td><td>値動きの大きさは平常。</td></tr><tr><td>出来高</td><td class="nw"><span class="badge v-pass">下向き</span></td><td>売りが優勢</td><td class="nw">低</td><td>出来高は下げを裏づけている。</td></tr><tr><td>水準（支持線・抵抗線）</td><td class="nw"><span class="badge v-watch">中立</span></td><td>支持線 514、抵抗線 531 の間</td><td class="nw">低</td><td>複数の根拠が重なる線ほど意識されやすい。下は 514 付近、上は 531 付近が目安。</td></tr><tr><td>チャートパターン</td><td class="nw"><span class="badge v-pass">下向き</span></td><td>ダブルトップ（完成）ほか</td><td class="nw">低</td><td>ダブルトップが完成。ネックライン 490 を終値で割り込む形になっており、目標は 416。終値が 570 を上回ると失敗。</td></tr></tbody></table></div><div class="table-wrap"><table><thead><tr><th>見立て</th><th>内容（きっかけ・目安・崩れる条件）</th><th class="nw">確度</th></tr></thead><tbody><tr><td>強気</td><td>終値で 531 を上抜けると上昇に向かう形。目安は 543。終値で 514 を割り込むと、この見方は崩れる。</td><td class="nw">低</td></tr><tr><td>基本（もみ合い）</td><td>514 から 531 の範囲で推移し、どちらにも抜けない見方。</td><td class="nw">低</td></tr><tr><td>弱気</td><td>終値で 514 を割り込むと下落に向かう形。目安は 416。終値で 531 を上抜けると、この見方は崩れる。</td><td class="nw">高</td></tr></tbody></table></div><h3>1時間足</h3><p><b>総合</b>: 切り口ごとに向きが割れている（上向き 2・下向き 1・中立 1）。合算して「中立」に見えても、打ち消し合った結果なので、内訳を見て判断する。</p><div class="table-wrap"><table><thead><tr><th>切り口</th><th class="nw">向き</th><th>状態</th><th class="nw">確度</th><th>見立て</th></tr></thead><tbody><tr><td>トレンド</td><td class="nw"><span class="badge v-consider">上向き</span></td><td>上昇トレンド</td><td class="nw">中</td><td>上昇の流れが続きやすい形。75本線 488 を終値で割り込むと流れが変わりうる。</td></tr><tr><td>モメンタム（勢い）</td><td class="nw"><span class="badge v-pass">下向き</span></td><td>順張り系（MACD）は下向き</td><td class="nw">低</td><td>勢いは下向き。</td></tr><tr><td>ボラティリティ（値動きの大きさ）</td><td class="nw"><span class="badge v-watch">中立</span></td><td>拡大</td><td class="nw">中</td><td>値動きが大きく広がっている。荒れた相場で、損切り幅は広めに見る必要がある。</td></tr><tr><td>出来高</td><td class="nw"><span class="badge v-consider">上向き</span></td><td>買いが優勢</td><td class="nw">低</td><td>出来高は上げを支えている。</td></tr><tr><td>水準（支持線・抵抗線）</td><td class="nw"><span class="badge v-watch">中立</span></td><td>支持線 501、抵抗線 526 の間</td><td class="nw">中</td><td>複数の根拠が重なる線ほど意識されやすい。下は 501 付近、上は 526 付近が目安。</td></tr><tr><td>チャートパターン</td><td class="nw"><span class="badge v-watch">中立</span></td><td>ダブルトップ（失敗）</td><td class="nw">低</td><td>ダブルトップは失敗。終値が 479 を上回るため、このかたちは当てはまらなくなった。</td></tr></tbody></table></div><div class="table-wrap"><table><thead><tr><th>見立て</th><th>内容（きっかけ・目安・崩れる条件）</th><th class="nw">確度</th></tr></thead><tbody><tr><td>強気</td><td>終値で 526 を上抜けると上昇に向かう形。目安は 710。終値で 501 を割り込むと、この見方は崩れる。</td><td class="nw">中</td></tr><tr><td>基本（もみ合い）</td><td>501 から 526 の範囲で推移し、どちらにも抜けない見方。</td><td class="nw">低</td></tr><tr><td>弱気</td><td>終値で 501 を割り込むと下落に向かう形。目安は 493。終値で 526 を上抜けると、この見方は崩れる。</td><td class="nw">低</td></tr></tbody></table></div></div></section><section id="strategy"><div class="wrap"><span class="num">04</span><h2>売買シナリオ（参考）</h2><p class="lead">日足と1時間足のシナリオと、保有している場合・まだ保有していない場合に見ておく価格。価格はすべてチャート（支持線・抵抗線・1日の平均的な値幅）とバリュエーションから計算した条件の目安で、株価の予想でも売買の推奨でもない。</p><p class="comment">日足の基本シナリオは497〜522円のレンジ継続（確度中）で、終値で497円を下回ると弱気シナリオに転じ目安489円へ。保有中は542円付近が利益確定の最初の目安で、494円を下回ったら損切りを検討する。</p><p><b>前提</b>: 月次の短期（〜3ヶ月）の判定 ウォッチ。確度は変えていない（テクニカルのまま）。</p><h3>日足のシナリオ（確度の高い順）</h3><div class="table-wrap"><table><thead><tr><th>シナリオ</th><th class="nw">きっかけ</th><th class="nw">目安</th><th class="nw">崩れる条件</th><th class="nw">確度</th><th class="nw">テクニカルだけ</th></tr></thead><tbody><tr><td>基本（もみ合い）</td><td class="nw">—</td><td class="nw">—</td><td class="nw">—</td><td class="nw">中</td><td class="nw">中</td></tr><tr><td>弱気</td><td class="nw">497</td><td class="nw">489</td><td class="nw">522</td><td class="nw">中</td><td class="nw">中</td></tr><tr><td>強気</td><td class="nw">522</td><td class="nw">558</td><td class="nw">497</td><td class="nw">低</td><td class="nw">低</td></tr></tbody></table></div><h3>1時間足のシナリオ（2026-12-10 15:00 の足まで。数日の動き）</h3><div class="table-wrap"><table><thead><tr><th>シナリオ</th><th class="nw">きっかけ</th><th class="nw">目安</th><th class="nw">崩れる条件</th><th class="nw">確度</th></tr></thead><tbody><tr><td>強気</td><td class="nw">526</td><td class="nw">710</td><td class="nw">501</td><td class="nw">中</td></tr><tr><td>基本（もみ合い）</td><td class="nw">—</td><td class="nw">—</td><td class="nw">—</td><td class="nw">低</td></tr><tr><td>弱気</td><td class="nw">501</td><td class="nw">493</td><td class="nw">526</td><td class="nw">低</td></tr></tbody></table></div><h3>まだ保有していない場合</h3><div class="table-wrap"><table><thead><tr><th class="nw">候補の価格</th><th>根拠</th><th>損切りの目安</th><th class="nw">下げ幅</th><th>利益確定の目安</th><th class="nw">上げ幅</th><th class="nw">リスクリワード</th></tr></thead><tbody><tr><td class="nw">518</td><td>今の株価（2026-12-10 終値）。PER が過去レンジの割安圏になる株価 750 より今の株価が安い（すでに割安圏）。適正PBR から2割安い株価 589 より今の株価が安い（すでに割安圏）</td><td>494（直近の安値、2026-09-11、511、の 1 ATR 下）</td><td class="nw">-4.6%</td><td>542（以前の安値、2026-07-24、今は上値の抵抗になりやすい）</td><td class="nw">+4.6%</td><td class="nw">1.00</td></tr><tr><td class="nw">511</td><td>下の支持線（直近の安値、2026-09-11）</td><td>488（直近の安値、2026-08-13、505、の 1 ATR 下）</td><td class="nw">-4.5%</td><td>528（26週線）</td><td class="nw">+3.4%</td><td class="nw">0.76</td></tr></tbody></table></div><div class="label">注意点</div><ul class="plain"><li>518: 株価は下降トレンドの途中で、損切りの目安（494）まで下がる余地がある／次の決算（2027年3月期 第3四半期決算の発表、日付は IR カレンダーで要確認）で業績予想が変わると値動きが大きくなる</li><li>511: 支持線（直近の安値、2026-09-11）を終値で割り込むと、次の支持線まで下がりやすい／次の決算（2027年3月期 第3四半期決算の発表、日付は IR カレンダーで要確認）で業績予想が変わると値動きが大きくなる</li></ul><h3>保有している場合</h3><div class="table-wrap"><table><thead><tr><th>見ておく価格</th><th>値</th></tr></thead><tbody><tr><td>利益確定の目安（これらに近づいたら一部の利益確定を考える）</td><td>542（以前の安値、2026-07-24、今は上値の抵抗になりやすい）・561（直近の高値、2026-08-31）・578（直近の高値、2026-10-26）</td></tr><tr><td>損切りの目安（終値で下回ったら損切りを考える）</td><td>494（損切りの目安、直近の安値、2026-09-11、の 1 ATR 下）・450（52週安値を割る、1年の下値を更新）</td></tr><tr><td>数日の動きで最初に見る線（1時間足）</td><td>下の支持線 501・上の抵抗線 526</td></tr></tbody></table></div><p class="small muted">確度は根拠の向きがどれだけそろっているかの目安（当たる確率ではない）。日足は月次の企業分析レポートの短期（〜3ヶ月）の判定で1段階まで調整し、テクニカルだけの確度も並べた。リスクリワードは、利益確定の目安までの上げ幅を損切りの目安までの下げ幅で割った値。</p></div></section><section id="news"><div class="wrap"><span class="num">05</span><h2>開示・ニュース</h2><ul class="plain"><li>直近7日に新しい開示・ニュースは見当たらない</li></ul><p class="small muted">取得元: 適時開示（TDnet）・会社のプレスリリース・web 検索で見つけた報道（直近7日）</p></div></section><section id="premise"><div class="wrap"><span class="num">06</span><h2>前提（月次レポートと地合い）</h2><p class="lead">2026-12-04 の月次の企業分析レポートの結論（日次では判定し直さず、引用だけする）と、地合い。日々の値動きは、この前提の上で見る。</p><div class="table-wrap"><table><thead><tr><th>期間</th><th class="nw">判定</th><th class="nw">点数</th></tr></thead><tbody><tr><td>短期（〜3ヶ月）</td><td class="nw"><span class="badge v-watch">ウォッチ</span></td><td class="nw">-0.20</td></tr><tr><td>中期（6ヶ月〜1年）</td><td class="nw"><span class="badge v-watch">ウォッチ</span></td><td class="nw">+0.23</td></tr><tr><td>長期（3年以上）</td><td class="nw"><span class="badge v-consider">投資検討</span></td><td class="nw">+0.28</td></tr></tbody></table></div><p>事業（STEP 1）B・財務（STEP 2）B・株価の妥当性（STEP 3）割安</p><p>地合い: 警戒（2026-12-07 週）。次の決算: 2027-02-05（ULSグループ IRカレンダー https://www.ulsgroup.co.jp/ir_収集したデータ/）（あと56日）</p><p class="small">月次レポート: <a href="2026-12-04_company-report.html">2026-12-04_company-report.html</a></p></div></section></main><footer><div class="wrap"><p>このレポートは、日々の株価から計算したテクニカル指標と公表された開示を、決まった規則で整理したもの。注目ポイントは「この価格を超えたら・割り込んだら」という条件で、株価の予想でも売買の推奨でもない。投資の判断はご自身の責任で行ってください。</p><p>判定・点数・価格の目安は、作成日時点の材料から計算した条件の目安で、将来の株価やリターンの予想でも、売買の推奨でもない。各章では繰り返さない。</p><p>作成日 2026-12-11。注目ポイントの規則の改定 1</p></div></footer>
+<button class="theme" type="button" aria-label="表示の明暗を切り替える">明暗</button>
+<script>
+(function () {
+  var root = document.documentElement, key = "company-report-theme";
+  try { var saved = localStorage.getItem(key); if (saved) { root.setAttribute("data-theme", saved); } } catch (e) {}
+  document.querySelector(".theme").addEventListener("click", function () {
+    var current = root.getAttribute("data-theme");
+    var dark = current === "dark" || (!current && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    var next = dark ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem(key, next); } catch (e) {}
+  });
+  // a link into the folded appendix opens it first
+  function openTarget() {
+    var id = decodeURIComponent(location.hash.slice(1)), el = id && document.getElementById(id);
+    for (var d = el; d; d = d.parentElement) { if (d.tagName === "DETAILS") { d.open = true; } }
+    if (el) { el.scrollIntoView(); }
+  }
+  window.addEventListener("hashchange", openTarget);
+  openTarget();
+  window.addEventListener("beforeprint", function () {
+    document.querySelectorAll("details").forEach(function (d) { d.setAttribute("open", ""); });
+  });
+})();
+</script>
+</body>
+</html>
