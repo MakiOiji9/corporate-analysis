@@ -1,0 +1,39 @@
+{
+ "kind": "weekly-report",
+ "company": "6506_yaskawa",
+ "name": "安川電機（6506）",
+ "date": "2026-12-12",
+ "week": {
+  "start": "2026-12-07",
+  "end": "2026-12-11"
+ },
+ "market": "日本",
+ "price": {
+  "close": 3678.0,
+  "change_pct": 0.1,
+  "last_day": "2026-12-11",
+  "currency": "円"
+ },
+ "vs_index": 4.1,
+ "vs_sector": 5.4,
+ "trend": {
+  "label": "下降",
+  "direction": "down",
+  "confidence": "高"
+ },
+ "trend_prev": {
+  "label": "下降",
+  "direction": "down",
+  "confidence": "高"
+ },
+ "trend_change": "継続",
+ "patterns": [
+  "日足の下降ウェッジ（上昇につながる形）が完成した"
+ ],
+ "news": 6,
+ "earnings": "2027-01-08",
+ "monthly": "2026-12-04",
+ "warnings": [],
+ "md": "companies/6506_yaskawa/reports/2026-12-07_weekly-report.md",
+ "html": "companies/6506_yaskawa/reports/2026-12-07_weekly-report.html"
+}
