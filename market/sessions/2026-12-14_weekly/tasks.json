@@ -1,0 +1,150 @@
+{
+ "session": "market/sessions/2026-12-14_weekly",
+ "collected": "2026-12-14",
+ "markets": [
+  "japan",
+  "us"
+ ],
+ "mode": "update",
+ "tasks": [
+  {
+   "type": "summarize-doc",
+   "docs": [
+    {
+     "market": "us",
+     "title": "Federal Reserve issues FOMC statement",
+     "doc_key": "fomc-statement-2026-12-09",
+     "output": "market/policy/us/raw/2026-12-14_fomc-statement-2026-12-09.md",
+     "inputs": [
+      "market/policy/us/sources/2026-12-14/monetary20261209a.htm.excerpt.txt",
+      "market/policy/us/raw/2026-10-29_fomc-statement-2026-10-28.md"
+     ],
+     "template": ".ai/templates/collect-market-info/raw/monetary-doc.md"
+    }
+   ],
+   "allowed_files": [
+    "market/policy/us/raw/2026-12-14_fomc-statement-2026-12-09.md"
+   ],
+   "id": "T01"
+  },
+  {
+   "type": "search-calendar",
+   "market": "japan",
+   "title": "政治・イベント日程（日本）",
+   "output": "market/sessions/2026-12-14_weekly/raw/calendar-japan.md",
+   "inputs": [],
+   "max_searches": 12,
+   "template": ".ai/templates/collect-market-info/raw/calendar.md",
+   "allowed_files": [
+    "market/sessions/2026-12-14_weekly/raw/calendar-japan.md"
+   ],
+   "id": "T02"
+  },
+  {
+   "type": "search-calendar",
+   "market": "us",
+   "title": "政治・イベント日程（米国）",
+   "output": "market/sessions/2026-12-14_weekly/raw/calendar-us.md",
+   "inputs": [],
+   "max_searches": 12,
+   "template": ".ai/templates/collect-market-info/raw/calendar.md",
+   "allowed_files": [
+    "market/sessions/2026-12-14_weekly/raw/calendar-us.md"
+   ],
+   "id": "T03"
+  }
+ ],
+ "new_docs": [
+  {
+   "doc_key": "presidential-actions-2026-12-11",
+   "watch_key": "presidential-actions",
+   "layer": "A",
+   "title": "Presidential Permit: Authorizing the General Service Administration to Construct, Maintain, And Operate the Douglas Commercial Land Port of Entry",
+   "published": "2026-12-11",
+   "url": "https://www.whitehouse.gov/presidential-actions/2026/12/presidential-permit-authorizing-the-general-service-administration-to-construct-maintain-and-operate-the-douglas-commercial-land-port-of-entry/",
+   "page_url": "",
+   "raw_path": "market/policy/us/raw/2026-12-14_presidential-actions.md",
+   "collected": "2026-12-14",
+   "status": "listed",
+   "market": "us"
+  },
+  {
+   "doc_key": "presidential-actions-2026-12-11-2",
+   "watch_key": "presidential-actions",
+   "layer": "A",
+   "title": "National Security Presidential Memorandum/NSPM-19",
+   "published": "2026-12-11",
+   "url": "https://www.whitehouse.gov/presidential-actions/2026/12/national-security-presidential-memorandum-nspm-19/",
+   "page_url": "",
+   "raw_path": "market/policy/us/raw/2026-12-14_presidential-actions.md",
+   "collected": "2026-12-14",
+   "status": "listed",
+   "market": "us"
+  },
+  {
+   "doc_key": "presidential-actions-2026-12-11-3",
+   "watch_key": "presidential-actions",
+   "layer": "A",
+   "title": "Providing for the Closing of Executive Departments and Agencies of the Federal Government on December 24, 2026",
+   "published": "2026-12-11",
+   "url": "https://www.whitehouse.gov/presidential-actions/2026/12/providing-for-the-closing-of-executive-departments-and-agencies-of-the-federal-government-on-december-24-2026/",
+   "page_url": "",
+   "raw_path": "market/policy/us/raw/2026-12-14_presidential-actions.md",
+   "collected": "2026-12-14",
+   "status": "listed",
+   "market": "us"
+  },
+  {
+   "doc_key": "presidential-actions-2026-12-10",
+   "watch_key": "presidential-actions",
+   "layer": "A",
+   "title": "Protecting Americans from Foreign Extremism",
+   "published": "2026-12-10",
+   "url": "https://www.whitehouse.gov/presidential-actions/2026/12/protecting-americans-from-foreign-extremism/",
+   "page_url": "",
+   "raw_path": "market/policy/us/raw/2026-12-14_presidential-actions.md",
+   "collected": "2026-12-14",
+   "status": "listed",
+   "market": "us"
+  },
+  {
+   "doc_key": "presidential-actions-2026-12-10-2",
+   "watch_key": "presidential-actions",
+   "layer": "A",
+   "title": "Establishing the National Compact to Defeat Violent Crime",
+   "published": "2026-12-10",
+   "url": "https://www.whitehouse.gov/presidential-actions/2026/12/establishing-the-national-compact-to-defeat-violent-crime/",
+   "page_url": "",
+   "raw_path": "market/policy/us/raw/2026-12-14_presidential-actions.md",
+   "collected": "2026-12-14",
+   "status": "listed",
+   "market": "us"
+  },
+  {
+   "doc_key": "presidential-actions-2026-12-09",
+   "watch_key": "presidential-actions",
+   "layer": "A",
+   "title": "Providing An Order Of Succession Within The Department of Justice",
+   "published": "2026-12-09",
+   "url": "https://www.whitehouse.gov/presidential-actions/2026/12/providing-an-order-of-succession-within-the-department-of-justice/",
+   "page_url": "",
+   "raw_path": "market/policy/us/raw/2026-12-14_presidential-actions.md",
+   "collected": "2026-12-14",
+   "status": "listed",
+   "market": "us"
+  },
+  {
+   "doc_key": "fomc-statement-2026-12-09",
+   "watch_key": "fomc-statement",
+   "layer": "C",
+   "title": "Federal Reserve issues FOMC statement",
+   "published": "2026-12-09",
+   "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+   "page_url": "",
+   "raw_path": "market/policy/us/raw/2026-12-14_fomc-statement-2026-12-09.md",
+   "collected": "2026-12-14",
+   "status": "pending",
+   "market": "us"
+  }
+ ]
+}
