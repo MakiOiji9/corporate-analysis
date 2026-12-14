@@ -1,0 +1,62 @@
+{
+ "kind": "daily-report",
+ "company": "6506_yaskawa",
+ "name": "安川電機（6506）",
+ "date": "2026-12-15",
+ "market": "日本",
+ "price": {
+  "date": "2026-12-14",
+  "close": 3694.0,
+  "change_pct": 0.44,
+  "currency": "円"
+ },
+ "trend": "方向感のないもみ合い",
+ "points": [
+  {
+   "no": 1,
+   "title": "抵抗線 3,720 を上抜けるか",
+   "kind": "水準",
+   "bias": "up",
+   "score": 83
+  },
+  {
+   "no": 2,
+   "title": "1時間足の支持線 3,622 を守れるか",
+   "kind": "水準",
+   "bias": "down",
+   "score": 69
+  },
+  {
+   "no": 3,
+   "title": "ダブルトップが成立するか（1時間足、3,618 を割り込むと成立）",
+   "kind": "チャートパターン",
+   "bias": "down",
+   "score": 66
+  },
+  {
+   "no": 4,
+   "title": "下降ウェッジ（日足）が完成。目標 4,439 へ向かうか",
+   "kind": "チャートパターン",
+   "bias": "up",
+   "score": 65
+  },
+  {
+   "no": 5,
+   "title": "ベアフラッグ（日足）が完成。目標 1,944 へ向かうか",
+   "kind": "チャートパターン",
+   "bias": "down",
+   "score": 65
+  }
+ ],
+ "news": 6,
+ "earnings": "2027-01-08",
+ "monthly": "2026-12-04",
+ "strategy": {
+  "short_verdict": "見送り",
+  "daily_leading": null,
+  "hourly_leading": null
+ },
+ "warnings": [],
+ "md": "companies/6506_yaskawa/reports/2026-12-15_daily-report.md",
+ "html": "companies/6506_yaskawa/reports/2026-12-15_daily-report.html"
+}
