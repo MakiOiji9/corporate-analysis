@@ -1,0 +1,62 @@
+{
+ "kind": "daily-report",
+ "company": "3798_uls-group",
+ "name": "ULSグループ（3798）",
+ "date": "2026-12-17",
+ "market": "日本",
+ "price": {
+  "date": "2026-12-16",
+  "close": 515.0,
+  "change_pct": -2.28,
+  "currency": "円"
+ },
+ "trend": "下降トレンド",
+ "points": [
+  {
+   "no": 1,
+   "title": "抵抗線 521 を上抜けるか",
+   "kind": "水準",
+   "bias": "up",
+   "score": 79
+  },
+  {
+   "no": 2,
+   "title": "200日線 525 を割り込んだ",
+   "kind": "移動平均",
+   "bias": "down",
+   "score": 70
+  },
+  {
+   "no": 3,
+   "title": "上昇ウェッジが成立するか（1時間足、510 を割り込むと成立）",
+   "kind": "チャートパターン",
+   "bias": "down",
+   "score": 67
+  },
+  {
+   "no": 4,
+   "title": "支持線 500 を守れるか",
+   "kind": "水準",
+   "bias": "down",
+   "score": 66
+  },
+  {
+   "no": 5,
+   "title": "1時間足の支持線 505 を守れるか",
+   "kind": "水準",
+   "bias": "down",
+   "score": 66
+  }
+ ],
+ "news": 0,
+ "earnings": null,
+ "monthly": "2026-12-04",
+ "strategy": {
+  "short_verdict": "ウォッチ",
+  "daily_leading": null,
+  "hourly_leading": "弱気"
+ },
+ "warnings": [],
+ "md": "companies/3798_uls-group/reports/2026-12-17_daily-report.md",
+ "html": "companies/3798_uls-group/reports/2026-12-17_daily-report.html"
+}
