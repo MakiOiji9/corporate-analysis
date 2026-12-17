@@ -1,0 +1,64 @@
+{
+ "kind": "daily-report",
+ "company": "6506_yaskawa",
+ "name": "安川電機（6506）",
+ "date": "2026-12-18",
+ "market": "日本",
+ "price": {
+  "date": "2026-12-17",
+  "close": 4089.0,
+  "change_pct": 6.46,
+  "currency": "円"
+ },
+ "trend": "方向感のないもみ合い",
+ "points": [
+  {
+   "no": 1,
+   "title": "抵抗線 4,127 を上抜けるか",
+   "kind": "水準",
+   "bias": "up",
+   "score": 77
+  },
+  {
+   "no": 2,
+   "title": "支持線 3,907 を守れるか",
+   "kind": "水準",
+   "bias": "down",
+   "score": 75
+  },
+  {
+   "no": 3,
+   "title": "ベアフラッグ（日足）の失敗の線 4,196 に近い",
+   "kind": "チャートパターン",
+   "bias": "down",
+   "score": 75
+  },
+  {
+   "no": 4,
+   "title": "ブルフラッグ（日足）が完成。目標 4,606 へ向かうか",
+   "kind": "チャートパターン",
+   "bias": "up",
+   "score": 65
+  },
+  {
+   "no": 5,
+   "title": "報道: 安川電機、ロボット事業が主力に「if文では書けない」領域でAI展開へ",
+   "kind": "開示・ニュース",
+   "bias": "flat",
+   "score": 60
+  }
+ ],
+ "news": 3,
+ "earnings": "2027-01-08",
+ "monthly": "2026-12-04",
+ "strategy": {
+  "short_verdict": "見送り",
+  "daily_leading": null,
+  "hourly_leading": "強気"
+ },
+ "warnings": [
+  "開示・ニュース 1 行目: 82字（目安 80字以内）"
+ ],
+ "md": "companies/6506_yaskawa/reports/2026-12-18_daily-report.md",
+ "html": "companies/6506_yaskawa/reports/2026-12-18_daily-report.html"
+}
