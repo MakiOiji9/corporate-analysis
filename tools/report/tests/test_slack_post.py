@@ -292,3 +292,16 @@ def test_market_skips_without_credentials(tmp_path, monkeypatch):
     monkeypatch.delenv("SLACK_BOT_TOKEN", raising=False)
     monkeypatch.delenv("SLACK_CHANNEL_ID", raising=False)
     assert SP.main(["market", "--repo", "o/r"], FakeSlack(), TODAY, _market_dir(tmp_path)) == 0
+
+
+def test_daily_and_weekly_comments_emphasize_a_raised_turn():
+    turn = {"stage": "転換の可能性が高い", "prev_stage": "初期の兆し", "base": "down", "raised": True,
+            "confirm": {"label": "26週線", "price": 4684.73}}
+    daily = SP.daily_comment({"name": "x", "date": "2026-12-18", "reversal": turn}, "o/r", None)
+    assert "*【転換の兆し】前日から 初期の兆し → 転換の可能性が高い*" in daily and "4,685" in daily
+    weekly = SP.weekly_comment({"name": "x", "week": {"start": "a", "end": "b"}, "reversal": turn}, "o/r", None)
+    assert "【転換の兆し】前週から" in weekly
+    kept = SP.daily_comment({"name": "x", "reversal": {**turn, "raised": False}}, "o/r", None)
+    assert "【転換の兆し】" not in kept and "転換の兆し 転換の可能性が高い（下降トレンド" in kept
+    assert "転換の兆し" not in SP.daily_comment({"name": "x", "reversal": {"stage": "兆しなし"}}, "o/r", None)
+    assert "転換の兆し" not in SP.daily_comment({"name": "x"}, "o/r", None)

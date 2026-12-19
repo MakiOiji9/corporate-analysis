@@ -117,6 +117,19 @@ def test_trend_change_kinds():
     assert TR.evaluate(adj, up)["change"]["kind"] == "継続（中身が変化）"
     assert TR.evaluate(down, up)["change"]["kind"] == "転換"
     assert TR.evaluate(up, {})["change"]["kind"] is None
+    sign = {"stage": "初期の兆し"}
+    assert TR.evaluate(up, up, sign)["change"]["kind"] == "転換の兆し"
+    assert TR.evaluate(down, up, sign)["change"]["kind"] == "転換"  # a change of direction stays 転換
+    assert TR.evaluate(up, up, {"stage": "兆しなし"})["change"]["kind"] == "継続"
+
+
+def test_the_summary_must_name_the_stage_of_the_turn():
+    facts = {"reversal": {"now": {"stage": "転換の可能性が高い"}}}
+    text = "\n".join(["## 1. 今週のまとめ", "", "### 3行まとめ", "", "- 週は上げた", "- 下降が続く", "- 来週は 100 が焦点", ""])
+    issues, _ = D.validate(text, "", facts, "")
+    assert any("転換の兆しの段階" in i for i in issues)
+    issues, _ = D.validate(text.replace("下降が続く", "下降が続くが転換の可能性が高い"), "", facts, "")
+    assert not any("転換の兆しの段階" in i for i in issues)
 
 
 def test_series_errors_never_carry_a_key():

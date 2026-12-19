@@ -12,6 +12,7 @@ from string import Template
 
 import cr_technicals as T
 import outlook as O
+import tr_reversal as RV
 from an_fill import FILL_MARKER
 
 SUMMARY_LINES, SUMMARY_LIMIT = 3, 70
@@ -75,12 +76,35 @@ def strategy_block(facts: dict) -> str:
     return "\n".join(lines + ["", f"<!-- FILL:strategy {STRATEGY_HINT.format(limit=STRATEGY_LIMIT)} -->"])
 
 
+def trend_text(facts: dict) -> str:
+    """The daily and weekly trend in one line (the technical views)."""
+    parts = []
+    for key in ("daily", "weekly"):
+        v = facts["technical"].get(key) or {}
+        a = next((a for a in v.get("aspects") or [] if a["key"] == "trend"), None)
+        parts.append(f"{v.get('label') or key} {a['state']}（確度 {a['confidence']}）" if a else f"{v.get('label') or key} 判定しない")
+    return "・".join(parts)
+
+
+def reversal_block(facts: dict) -> str:
+    """The script's lines of 「トレンドと転換の兆し」 (fixed at the top every day; none in facts made before it)."""
+    rv = facts.get("reversal")
+    if not rv:
+        return ""
+    return "\n".join([f"- 今のトレンド: {trend_text(facts)}"] + RV.summary_lines(rv["now"], rv.get("change")))
+
+
+REVERSAL_SECTION = "### トレンドと転換の兆し\n\n${reversal}\n\n"
+
+
 def render_skeleton(template: str, facts: dict, brief_rel: str) -> str:
     ind = facts["indicators"]
+    if not facts.get("reversal"):  # a draft prepared before the section existed keeps its old shape
+        template = template.replace(REVERSAL_SECTION, "")
     return Template(template).safe_substitute(
         company=facts["name"], date=facts["date"], price_date=ind.get("date") or "—",
         change=change_text(ind), monthly=monthly_text(facts.get("monthly")), brief=brief_rel,
-        points=points_block(facts), strategy=strategy_block(facts))
+        points=points_block(facts), strategy=strategy_block(facts), reversal=reversal_block(facts))
 
 
 def auto_fills(facts: dict) -> dict[str, str | None]:
@@ -133,6 +157,12 @@ def _lv(x: dict | None) -> str:
     return "—" if not x else f"{_px(x['price'])}（{x['label']}）"
 
 
+def retarget_notes(rows: list[dict]) -> list[str]:
+    """One line for each scenario whose trigger is the turn's 確認ライン (tr_reversal.retarget)."""
+    return [f"- {r['name']}のきっかけ {_px(r['trigger'])} は、転換の確認ライン（{r.get('trigger_label')}）"
+            for r in rows if r.get("retargeted")]
+
+
 def strategy_lines(facts: dict) -> list[str]:
     st = facts.get("strategy")
     if not st:
@@ -141,6 +171,7 @@ def strategy_lines(facts: dict) -> list[str]:
            f"- 前提: 月次の短期（〜3ヶ月）の判定 {st.get('short_verdict') or '—'}。{st['weight']}", ""]
     if st["daily"]:
         out += ["### 日足のシナリオ（確度の高い順）", ""] + _scenario_table(st["daily"], True) + [""]
+        out += retarget_notes(st["daily"]) + ([""] if retarget_notes(st["daily"]) else [])
     if st["hourly"]:
         out += [f"### 1時間足のシナリオ（{st.get('hourly_date') or '—'} の足まで。数日の動き。月次の判定では調整しない）", ""]
         out += _scenario_table(st["hourly"], False) + [""]
@@ -195,6 +226,8 @@ def render_brief(facts: dict, md_rel: str) -> str:
         ["ボリンジャーバンド（+2σ / −2σ）", " / ".join(_px((ind.get("band") or {}).get(k)) for k in ("upper", "lower"))],
         ["ATR（1日の平均的な値幅）", f"{_px(ind.get('atr'))}（株価の {ind.get('atr_pct')}%）"],
         ["52週高値・安値", f"{_px(ind.get('high_52w'))} / {_px(ind.get('low_52w'))}"]])
+    lines += ["", "## トレンドと転換の兆し（md の「トレンドと転換の兆し」と同じ。段階はスクリプトが決めた。変えない）", ""]
+    lines += reversal_block(facts).splitlines() + [""]
     lines += ["", "## テクニカルの状態", ""] + _tech_lines(facts["technical"])
     lines += ["## 今日の注目ポイント（スクリプトが選んだもの。md の各ポイントに1〜2文を書く）", ""]
     for p in facts["watch"]["points"]:

@@ -14,6 +14,7 @@ from string import Template
 import cr_ch_tech as CT
 import cr_notes as N
 import dr_doc as D
+import tr_reversal as RV
 from cr_html import badge, esc, section
 from slides import table
 
@@ -75,11 +76,36 @@ def _point(p: dict, comment: str) -> str:
             f'<div class="label">見ておく条件</div><ul class="conds">{conds}</ul></article>')
 
 
+REVERSAL_NOTE = ("転換の兆しは、今のトレンド（週足が基準）に逆らう材料を日足と週足で数え、決まった規則で4段階"
+                 "（兆しなし・初期の兆し・転換の可能性が高い・転換）にしたもの。段階は上がるときはすぐ、下がるときは3営業日"
+                 "続いてから変わる。確認ライン・否定ラインは条件の目安で、株価の予想ではない。")
+REVERSAL_CLASS = {"up": "v-consider", "down": "v-pass"}
+
+
+def reversal_card(rv: dict | None, word: str = "前日から") -> str:
+    """The turn of the trend (tr_reversal) as a card; '' without it."""
+    if not rv or not (rv.get("now") or {}).get("ok"):
+        return ""
+    now, ch = rv["now"], rv.get("change") or {}
+    cls = REVERSAL_CLASS.get(now.get("toward") or "", "v-watch") if now.get("stage") != "兆しなし" else "v-watch"
+    signs = "".join(f"<li>{esc(x['timeframe'])}: {esc(x['text'])}</li>" for x in now.get("signs") or [])
+    conds = "".join(f"<li>{esc(c)}</li>" for c in RV.condition_lines(now))
+    raised = ' <span class="badge v-pass">段階が上がった</span>' if ch.get("raised") else ""
+    return (f'<article class="point {cls}"><h3>転換の兆し: {esc(now["stage"])}{raised}</h3>'
+            f'<p class="comment">{esc(now["text"])}</p>'
+            + (f'<div class="label">転換の材料</div><ul class="facts">{signs}</ul>' if signs else "")
+            + (f'<div class="label">見ておく条件</div><ul class="conds">{conds}</ul>' if conds else "")
+            + (f'<div class="label">{esc(word)}</div><p class="small">{esc(ch["text"])}</p>' if ch.get("kind") else "")
+            + f'<p class="small muted">{esc(REVERSAL_NOTE)}</p></article>')
+
+
 def watch(facts: dict, parsed: dict) -> str:
     summary = "".join(f"<li>{esc(line)}</li>" for line in parsed["summary"])
     points = "".join(_point(p, parsed["points"].get(p["no"], "")) for p in facts["watch"]["points"])
     notice = "".join(f'<p class="notice">{esc(w)}</p>' for w in facts.get("warnings") or [])
+    card = reversal_card(facts.get("reversal"))
     body = (notice + f'<ol class="summary">{summary}</ol><h3>主な数字</h3>' + _kpis(facts)
+            + (f'<h3>トレンドと転換の兆し</h3><p>今のトレンド: {esc(D.trend_text(facts))}</p>{card}' if card else "")
             + f'<h3>注目ポイント</h3><div class="points">{points or "<p class=muted>なし</p>"}</div>')
     return section("watch", "01", "今日の注目", WATCH_LEAD, body)
 
@@ -148,6 +174,7 @@ def strategy(facts: dict, parsed: dict) -> str:
              f'<p><b>前提</b>: 月次の短期（〜3ヶ月）の判定 {esc(st.get("short_verdict") or "—")}。{esc(st["weight"])}。</p>']
     if st["daily"]:
         parts.append("<h3>日足のシナリオ（確度の高い順）</h3>" + _scenario_table(st["daily"], True))
+    parts += [f'<p class="small">{esc(n[2:])}</p>' for n in D.retarget_notes(st["daily"])]
     if st["hourly"]:
         parts.append(f'<h3>1時間足のシナリオ（{esc(st.get("hourly_date") or "—")} の足まで。数日の動き）</h3>'
                      + _scenario_table(st["hourly"], False))

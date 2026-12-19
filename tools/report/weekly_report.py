@@ -53,6 +53,9 @@ import news_daily as ND  # noqa: E402
 import news_table as NT  # noqa: E402
 import sector_map as SM  # noqa: E402
 import stock_prices as SP  # noqa: E402
+import cr_technicals as CT  # noqa: E402
+import dr_strategy as DS  # noqa: E402
+import tr_reversal as RVS  # noqa: E402
 import wr_doc as D  # noqa: E402
 import wr_render as R  # noqa: E402
 import wr_review as RV  # noqa: E402
@@ -142,7 +145,14 @@ def build_facts(root: Path, company: S.Company, today: str, start: str, end: str
     review = RV.evaluate(upto, series["series"].get(index_id) or [],
                          series["series"].get(sector_id) if sector_id else None, start, end, news["items"],
                          tech_now, tech_prev, index_name, SM.NAMES.get(sector_id) if sector_id else None)
-    trend = TR.evaluate(tech_now, tech_prev)
+    rev_now = RVS.evaluate(upto, DRP.patterns_of(tech_now)) if upto else {"ok": False, "text": "株価が無い"}
+    rev_prev = RVS.evaluate(before, DRP.patterns_of(tech_prev)) if before else None
+    reversal = {"version": RVS.VERSION, "now": rev_now, "prev": rev_prev, "change": RVS.change(rev_prev, rev_now)}
+    trend = TR.evaluate(tech_now, tech_prev, rev_now)
+    levels = ((CT.evaluate(upto).get("levels") or {}).get("lines")) if upto else None
+    scenarios = {"weekly": DS.scenario_rows(tech_now.get("weekly") or {}, rev_now, levels),
+                 "daily": DS.scenario_rows(tech_now.get("daily") or {}, rev_now, levels),
+                 "weight": DS.weight_text(None, rev_now)}
     news_dir = company.path / "raw" / "news"
     earnings = ND.latest_earnings(news_dir, today)
     if earnings:
@@ -166,7 +176,7 @@ def build_facts(root: Path, company: S.Company, today: str, start: str, end: str
         "version": 1, "kind": KIND, "company": company.dirname, "name": company.display_name(),
         "ticker": company.ticker, "market": market, "currency": "円" if market == "日本" else "ドル", "date": today,
         "week": {"start": start, "end": end},
-        "review": review, "trend": trend,
+        "review": review, "trend": trend, "reversal": reversal, "scenarios": scenarios,
         "technical": {"price_asof": tech_now.get("price_asof"), "alignment": tech_now.get("alignment"),
                       "daily": _view(tech_now.get("daily")), "weekly": _view(tech_now.get("weekly")),
                       "daily_view": tech_now.get("daily") or {}, "weekly_view": tech_now.get("weekly") or {}},
@@ -262,7 +272,7 @@ def result_json(company: S.Company, facts: dict, start: str, warnings: list[str]
         "vs_index": c.get("vs_index"), "vs_sector": c.get("vs_sector"),
         "trend": {k: (t.get("now") or {}).get(k) for k in ("label", "direction", "confidence")},
         "trend_prev": {k: (t.get("prev") or {}).get(k) for k in ("label", "direction", "confidence")},
-        "trend_change": t["change"]["kind"], "patterns": [e["title"] for e in r.get("patterns") or []],
+        "trend_change": t["change"]["kind"], "reversal": DRP.reversal_json(facts), "patterns": [e["title"] for e in r.get("patterns") or []],
         "news": len(facts["news"]["items"]), "earnings": (facts.get("earnings") or {}).get("date"),
         "monthly": (facts.get("monthly") or {}).get("date"),
         "warnings": warnings, "md": company.rel(company.file(start, MD_SUFFIX)),

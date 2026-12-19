@@ -162,3 +162,18 @@ def test_evaluate_end_to_end():
     r = W.evaluate(_rows(closes), tech, [])
     assert r["ok"] and 1 <= len(r["points"]) <= W.MAX_POINTS
     assert all(p["score"] >= W.MIN_SCORE for p in r["points"]) or len(r["points"]) == 1
+
+
+def test_reversal_point_scores_a_raised_stage_high():
+    import tr_reversal as R
+    rev = {"ok": True, "base": "down", "toward": "up", "stage": R.LIKELY, "level": 2, "since": None,
+           "signs": [{"timeframe": "日足", "text": "終値が戻り高値を上抜けた"}],
+           "confirm": {"label": "26週線", "price": 1100.0}, "negate": {"label": "直近の安値", "price": 900.0}}
+    raised = W.reversal_points(1000.0, 20.0, rev, {"kind": "上がった", "raised": True, "text": "初期の兆し → 転換の可能性が高い"})
+    assert raised[0]["score"] == W.REVERSAL_RAISED and raised[0]["kind"] == W.REVERSAL and "上がった" in raised[0]["title"]
+    assert raised[0]["prices"] == {"確認ライン": 1100.0, "否定ライン": 900.0} and raised[0]["conditions"]
+    kept = W.reversal_points(1000.0, 20.0, rev, {"kind": "変わらない", "raised": False, "text": "x"})
+    assert kept[0]["score"] == W.REVERSAL_HIGH
+    near = W.reversal_points(1080.0, 20.0, rev, None)
+    assert near[0]["score"] == W.REVERSAL_HIGH + W.REVERSAL_NEAR
+    assert W.reversal_points(1000.0, 20.0, {**rev, "stage": R.NONE, "level": 0}, None) == []

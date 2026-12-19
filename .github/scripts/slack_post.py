@@ -8,7 +8,8 @@ Usage: SLACK_BOT_TOKEN=xoxb-... SLACK_CHANNEL_ID=C0123 slack_post.py <command> -
   file --path PATH [--message TEXT] any file under companies/ or market/ (slack-post.yml)
 
 A company report HTML is posted with a comment holding the three horizon verdicts, STEP 1-3 and the price, read
-from the JSON next to it (a daily report: the close, the trend and the top points to watch; a weekly report: the
+from the JSON next to it (a daily report: the close, the trend, the turn of the trend — a bold line when its stage went
+up — and the top points to watch; a weekly report: the turn of the trend the same way and the
 week's move, the trend and its change; a market report: the caution level of Japan and the US and of each period,
 from {week}_judgment.json); any other file with its name and a link to it on main. Uses the Slack upload flow
 files.getUploadURLExternal -> upload -> files.completeUploadExternal (files.upload is retired); the bot needs the
@@ -121,11 +122,31 @@ def _pct(value, unit: str = "%") -> str:
     return "—" if value is None else f"{value:+.1f}{unit}"
 
 
+WORD = {"up": "上昇", "down": "下降"}
+
+
+def reversal_lines(report: dict, since: str) -> list[str]:
+    """The turn of the trend (tr_reversal): an emphasized line when its stage went up, else the stage in one line."""
+    rv = report.get("reversal") or {}
+    stage = rv.get("stage")
+    if not stage:
+        return []
+    base = WORD.get(rv.get("base") or "", "")
+    confirm = rv.get("confirm")
+    tail = f"・確認ライン {_price(confirm['price'])}（{confirm['label']}）" if confirm else ""
+    if rv.get("raised"):
+        return [f"*【転換の兆し】{since} {rv.get('prev_stage') or '—'} → {stage}*（{base}トレンド{tail}）"]
+    if stage == "兆しなし":
+        return []
+    return [f"転換の兆し {stage}（{base}トレンド{tail}）"]
+
+
 def daily_comment(report: dict, repo: str, run_url: str | None) -> str:
     p = report.get("price") or {}
     lines = [f"*日次レポート — {report.get('name') or report.get('company', '')}*（{report.get('date', '')}）",
              f"終値 {_price(p.get('close'), p.get('currency', ''))}（{p.get('date') or '—'}、前日比 {_pct(p.get('change_pct'))}）"
              f"・日足のトレンド {report.get('trend') or '—'}"]
+    lines[1:1] = reversal_lines(report, "前日から")
     points = report.get("points") or []
     if points:
         lines.append("注目ポイント:")
@@ -146,6 +167,7 @@ def weekly_comment(report: dict, repo: str, run_url: str | None) -> str:
              f"週末の終値 {_price(p.get('close'), p.get('currency', ''))}（前週末比 {_pct(p.get('change_pct'))}）"
              f"・指数との差 {_pct(report.get('vs_index'), ' ポイント')}",
              f"トレンド {t.get('label') or '判定保留'}（確度 {t.get('confidence') or '—'}）・前週から {report.get('trend_change') or '—'}"]
+    lines[1:1] = reversal_lines(report, "前週から")
     lines.append(_links(repo, report.get("md"), run_url))
     lines.append("見通しは条件で、予想・推奨ではない。添付の HTML はダウンロードしてブラウザで開く")
     return "\n".join(line for line in lines if line)

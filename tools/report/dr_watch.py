@@ -18,6 +18,10 @@ shown (at least one: when nothing reaches MIN_SCORE, the range between the neare
   値動き・出来高  a day's move of BIG_MOVE_ATR × ATR or more; volume VOLUME_SPIKE × its 20-day average or more
   開示・報道      disclosures (and the press the writer found, scored lower) dated within NEWS_DAYS days of the close
   決算発表       the next scheduled earnings date within EARNINGS_DAYS days of the report date
+  トレンド転換    the turn of the trend (tr_reversal): the stage raised since the day before (REVERSAL_RAISED; 転換
+                REVERSAL_TURNED), else a stage of 転換の可能性が高い or 転換 (REVERSAL_HIGH) or 初期の兆し
+                (REVERSAL_EARLY, under MIN_SCORE: the fixed line at the top shows it anyway); +REVERSAL_NEAR when the
+                close is within NEAR_ATR ATRs of the 確認ライン
 
 Every point carries the facts it stands on and the conditions to watch ("終値で X を上抜けると…"). They are conditions,
 not forecasts or advice; the writer only adds one or two sentences on what each condition would mean.
@@ -28,6 +32,7 @@ import datetime as dt
 
 import cr_patterns as P
 import cr_technicals as T
+import tr_reversal as RV
 
 VERSION = "1"
 MAX_POINTS, MIN_SCORE = 5, 50
@@ -47,12 +52,15 @@ NEWS_SCORE = {"業績修正": 85, "決算": 80, "配当・自社株": 72, "M&A�
 WEB_SCORE_CAP = 60        # press found by a web search: below the company's own disclosures
 EARNINGS_DAYS = ((0, 90), (3, 80), (10, 66), (14, 52))  # (days until, score): the first bound the gap fits
 RANGE_SCORE = 30
+REVERSAL_TURNED, REVERSAL_RAISED, REVERSAL_HIGH, REVERSAL_EARLY, REVERSAL_NEAR = 92, 86, 62, 45, 8
+MAX_REVERSAL_FACTS = 4
 WEEKLY_PENALTY = 5        # a weekly pattern scores this much below the same daily one
 HOURLY_PENALTY = 10       # an hourly level or pattern scores this much below the same daily one (shorter-lived)
 SAME_LEVEL_ATR = 0.25     # an hourly level this close to a daily level on the same side repeats it (dropped)
 
 LEVEL, HIGHLOW, MA, PATTERN, MOMENTUM, MOVE, NEWS, EARNINGS = ("水準", "高値・安値", "移動平均", "チャートパターン", "勢い",
                                                               "値動き・出来高", "開示・ニュース", "決算発表")
+REVERSAL = "トレンド転換"
 UP, DOWN, FLAT = P.UP, P.DOWN, P.FLAT
 
 
@@ -391,6 +399,30 @@ def earnings_points(earnings: dict | None, today: str) -> list[dict]:
 
 # ---------------------------------------------------------------- selection
 
+def reversal_points(close: float, atr: float, rev: dict | None, change: dict | None) -> list[dict]:
+    """The turn of the trend as a point to watch (see the module docstring)."""
+    if not rev or not rev.get("ok") or not rev.get("base") or rev["stage"] == RV.NONE:
+        return []
+    raised = bool((change or {}).get("raised"))
+    base, toward = RV.WORD[rev["base"]], RV.WORD[rev["toward"]]
+    if rev["stage"] == RV.TURNED:
+        title = f"週足のトレンドが{base}から{toward}に転換" + ("（今日判定が変わった）" if raised else f"（{rev['since']} の週から）")
+        score = REVERSAL_TURNED if raised else REVERSAL_HIGH
+    else:
+        title = (f"{base}トレンドの転換の兆しが「{rev['stage']}」に上がった" if raised
+                 else f"{base}トレンドの転換の兆し「{rev['stage']}」が続く")
+        score = REVERSAL_RAISED if raised else REVERSAL_HIGH if rev["stage"] == RV.LIKELY else REVERSAL_EARLY
+    c = rev.get("confirm")
+    if c and atr and abs(c["price"] - close) <= NEAR_ATR * atr:
+        score += REVERSAL_NEAR
+    facts = [f"{x['timeframe']}: {x['text']}" for x in rev.get("signs") or []][:MAX_REVERSAL_FACTS]
+    if change and change.get("kind"):
+        facts.append(f"前日から: {change['text']}")
+    prices = {k: v["price"] for k, v in (("確認ライン", c), ("否定ライン", rev.get("negate"))) if v}
+    return [_point("reversal", REVERSAL, title, rev["toward"], score, facts, RV.condition_lines(rev),
+                   timeframe="日足・週足", prices=prices)]
+
+
 def select(candidates: list[dict], limit: int = MAX_POINTS, floor: int = MIN_SCORE) -> list[dict]:
     """The highest-scoring points at or above floor (ties: the order the rules made them), numbered from 1.
     When none reaches floor, the single best candidate (the range between the levels, usually)."""
@@ -405,9 +437,10 @@ def select(candidates: list[dict], limit: int = MAX_POINTS, floor: int = MIN_SCO
 
 
 def evaluate(rows: list[dict], tech: dict | None, news: list[dict], earnings: dict | None = None,
-             today: str | None = None) -> dict:
+             today: str | None = None, reversal: dict | None = None, reversal_change: dict | None = None) -> dict:
     """The indicators and today's points to watch. ok is False when there are too few rows for an ATR.
-    earnings: {date, text} of the next scheduled release (news_daily.latest_earnings); today: the report date."""
+    earnings: {date, text} of the next scheduled release (news_daily.latest_earnings); today: the report date;
+    reversal / reversal_change: tr_reversal.evaluate of today and tr_reversal.change from the day before."""
     ind = indicators(rows)
     if not ind.get("ok") or not ind.get("atr"):
         return {"version": VERSION, "ok": False, "reason": "日々の株価が足りない（ATR を出せない）", "indicators": ind,
@@ -422,7 +455,8 @@ def evaluate(rows: list[dict], tech: dict | None, news: list[dict], earnings: di
                   + level_points(close, atr, hourly_levels, P.LABEL[P.HOURLY], HOURLY_PENALTY, levels)
                   + high_low_points(closes, atr) + ma_points(closes, dates)
                   + pattern_points(close, atr, tech or {}) + momentum_points(closes, ind) + move_points(rows, ind)
-                  + news_points(news, ind["date"]) + earnings_points(earnings, today or ind["date"]))
+                  + news_points(news, ind["date"]) + earnings_points(earnings, today or ind["date"])
+                  + reversal_points(close, atr, reversal, reversal_change))
     points = select(candidates)
     chosen = {p["key"] for p in points}
     others = sorted((c for c in candidates if c["key"] not in chosen), key=lambda c: -c["score"])[:MAX_POINTS]

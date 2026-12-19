@@ -59,6 +59,7 @@ import news_daily as ND  # noqa: E402
 import news_table as NT  # noqa: E402
 import stock_prices as SP  # noqa: E402
 import stock_prices_hourly as SPH  # noqa: E402
+import tr_reversal as RVS  # noqa: E402
 from common import atomic_write_text, utf8_stdout  # noqa: E402
 
 KIND = "daily-report"
@@ -174,13 +175,30 @@ def valuation_flips(company: S.Company) -> tuple[dict, str | None]:
     return ((found[1].get("flip_values") or {}), found[0]) if found else ({}, None)
 
 
+def patterns_of(tech: dict) -> dict:
+    """{"daily": [...], "weekly": [...]} of the saved technical analysis (the patterns tr_reversal would find again)."""
+    out = {}
+    for key in ("daily", "weekly"):
+        v = (tech or {}).get(key) or {}
+        if v.get("ok") and isinstance(v.get("patterns"), dict):
+            out[key] = v["patterns"].get("patterns") or []
+    return out
+
+
+def reversal(rows: list[dict], tech: dict | None = None) -> dict:
+    """{now, prev, change}: the turn of the trend today and on the trading day before (tr_reversal)."""
+    now = RVS.evaluate(rows, patterns_of(tech or {})) if rows else {"ok": False, "text": "株価が無い"}
+    prev = RVS.evaluate(rows[:-1]) if len(rows) > 1 else None
+    return {"version": RVS.VERSION, "now": now, "prev": prev, "change": RVS.change(prev, now)}
+
+
 def strategy(company: S.Company, rows: list[dict], tech: dict, hourly: dict, m: dict | None, outlook: dict,
-             trend_verdict: str | None = None) -> dict:
+             trend_verdict: str | None = None, turn: dict | None = None) -> dict:
     flips, vdate = valuation_flips(company)
     context = {"outlook": outlook.get("overall"), "week": outlook.get("week"), "review": F.next_review(company),
                "trend": trend_verdict if trend_verdict is not None else (CP.long_trend(rows).get("verdict") if rows else None)}
     short = (((m or {}).get("horizons") or {}).get("short") or {}).get("verdict")
-    out = DS.build(tech.get("daily") or {}, hourly, CT.evaluate(rows), flips, context, short)
+    out = DS.build(tech.get("daily") or {}, hourly, CT.evaluate(rows), flips, context, short, turn)
     return {**out, "valuation_date": vdate}
 
 
@@ -194,7 +212,8 @@ def build_facts(root: Path, company: S.Company, today: str, rows: list[dict], te
         earnings["days"] = (dt.date.fromisoformat(earnings["date"]) - dt.date.fromisoformat(today)).days
     hourly = hourly or {"ok": False, "label": CPT.LABEL[CPT.HOURLY], "date": None}
     hourly_prices = hourly_prices or {"ok": False, "skipped": True}
-    watch = W.evaluate(rows, {**tech, "hourly": hourly}, news_all, earnings, today)
+    rev = reversal(rows, tech)
+    watch = W.evaluate(rows, {**tech, "hourly": hourly}, news_all, earnings, today, rev["now"], rev["change"])
     ind = watch["indicators"]
     since = (dt.date.fromisoformat(today) - dt.timedelta(days=NEWS_SECTION_DAYS)).isoformat()
     m = monthly(company)
@@ -228,12 +247,13 @@ def build_facts(root: Path, company: S.Company, today: str, rows: list[dict], te
                       "alignment": tech.get("alignment"), "daily": _view(tech.get("daily")),
                       "weekly": _view(tech.get("weekly")), "daily_view": tech.get("daily") or {},
                       "hourly": {**_view(hourly), "date": hourly.get("date")}, "hourly_view": hourly},
+        "reversal": rev,
         "watch": {"version": W.VERSION, "ok": watch["ok"], "points": watch["points"],
                   "others": watch.get("others", []), "candidates": watch["candidates"]},
         "news": {"days": NEWS_SECTION_DAYS, "source": NEWS_SOURCE_JP if market == "日本" else NEWS_SOURCE_US,
                  "recent": [n for n in news_all if n["date"] >= since][:NEWS_SHOWN]},
         "monthly": m,
-        "strategy": strategy(company, rows, tech, hourly, m, outlook),
+        "strategy": strategy(company, rows, tech, hourly, m, outlook, turn=rev["now"]),
         "outlook": {**outlook, "overall": F.outlook_rows(root, outlook, market)["overall"] if outlook.get("path") else None},
         "earnings": earnings, "review_trigger": F.next_review(company), "warnings": warnings,
     }
@@ -317,6 +337,17 @@ def _target(company: S.Company, date: str | None) -> tuple[str, Path] | None:
     return files[-1] if files else None
 
 
+def reversal_json(facts: dict) -> dict | None:
+    """The turn of the trend in the report's json (Slack reads raised)."""
+    rv = facts.get("reversal")
+    if not rv:
+        return None
+    now, ch = rv.get("now") or {}, rv.get("change") or {}
+    return {"stage": now.get("stage"), "base": now.get("base"), "toward": now.get("toward"),
+            "prev_stage": (rv.get("prev") or {}).get("stage"), "change": ch.get("kind"), "raised": bool(ch.get("raised")),
+            "text": now.get("text"), "confirm": now.get("confirm"), "negate": now.get("negate")}
+
+
 def result_json(company: S.Company, facts: dict, date: str, warnings: list[str]) -> dict:
     ind, daily = facts["indicators"], facts["technical"]["daily"]
     trend = next((a["state"] for a in daily.get("aspects") or [] if a["key"] == "trend"), None)
@@ -324,7 +355,8 @@ def result_json(company: S.Company, facts: dict, date: str, warnings: list[str])
         "kind": KIND, "company": company.dirname, "name": facts["name"], "date": date, "market": facts["market"],
         "price": {"date": ind.get("date"), "close": ind.get("close"), "change_pct": ind.get("change_pct"),
                   "currency": facts["currency"]},
-        "trend": trend, "points": [{k: p[k] for k in ("no", "title", "kind", "bias", "score")} for p in facts["watch"]["points"]],
+        "trend": trend, "reversal": reversal_json(facts),
+        "points": [{k: p[k] for k in ("no", "title", "kind", "bias", "score")} for p in facts["watch"]["points"]],
         "news": len(facts["news"]["recent"]), "earnings": (facts.get("earnings") or {}).get("date"),
         "monthly": (facts.get("monthly") or {}).get("date"),
         "strategy": {k: (facts.get("strategy") or {}).get(k) for k in ("short_verdict", "daily_leading", "hourly_leading")},

@@ -24,6 +24,9 @@ Signs against the trend, on the daily and the weekly bars each (points; a group 
 Stages: 兆しなし under EARLY_POINTS; 初期の兆し from EARLY_POINTS; 転換の可能性が高い from LIKELY_POINTS with a strong
 sign (構造 or a completed pattern, either timeframe); 転換 as above.
 
+Hold (決定: 下がるのは遅く): a stage goes up at once and goes down only after HOLD_DAYS trading days in a row below
+it (evaluate; raw is one day alone).
+
 Lines: 確認ライン = the nearest of the 26週線 and the weekly swing high (low) still beyond the close: closing beyond it
 would confirm the turn. 否定ライン = the daily swing low (high) the move started from: closing beyond it the signs are
 gone. For 転換 the 否定ライン is the 26週線 when the close is on the new side. Conditions, not forecasts.
@@ -46,6 +49,8 @@ TURN_WEEKS = 4
 EARLY_POINTS, LIKELY_POINTS = 2, 5
 STRONG, MID, WEAK = 3, 2, 1
 GROUP_CAP = 3
+HOLD_DAYS = 3        # a stage goes down only after this many trading days in a row below it
+HOLD_WINDOW = 40     # trading days replayed to find the held stage
 RECENT = {P.DAILY: 5, P.WEEKLY: 2}
 SHORT_TURN = {P.DAILY: 5, P.WEEKLY: 2}   # bars over which the short line's slope is read
 VOLUME_RATIO, BIG_MOVE_ATR, VOLUME_BASE = 1.5, 1.5, 20
@@ -226,8 +231,9 @@ def lines(rows: list[dict], base: str, stage: str) -> tuple[dict | None, dict | 
 
 # ---------------------------------------------------------------- evaluate
 
-def evaluate(rows: list[dict], patterns: dict | None = None) -> dict:
-    """{ok, version, stage, level, base, toward, turned_from, since, points, signs, confirm, negate, text, note}.
+def raw(rows: list[dict], patterns: dict | None = None) -> dict:
+    """The stage of one day without the hold (see evaluate).
+    {ok, version, stage, level, base, toward, turned_from, since, points, signs, confirm, negate, text, note}.
     patterns: {"daily": [...], "weekly": [...]} already found (cr_tech_views.view's patterns), else detected here."""
     if len(rows) < V.MIN_ROWS:
         return {"ok": False, "version": VERSION, "stage": None, "level": None, "text": "株価の本数が足りず、転換の兆しは判定しない"}
@@ -261,6 +267,40 @@ def evaluate(rows: list[dict], patterns: dict | None = None) -> dict:
         text = f"{stage}（{WORD[base]}トレンドに対して、{SIDE[toward]}への転換の材料 {points}点）"
     return {**out, "stage": stage, "level": STAGES.index(stage), "signs": items, "points": points,
             "confirm": confirm, "negate": negate, "text": text}
+
+
+def evaluate(rows: list[dict], patterns: dict | None = None) -> dict:
+    """The stage with the hold (決定: 下がるのは遅く): a stage goes up on the day its conditions are met, and goes
+    down only after HOLD_DAYS trading days in a row below it (then to the highest of those days). A change of the
+    trend being challenged starts over. The signs, the points and the lines are always today's; held says the stage
+    is kept although today's signs are fewer."""
+    today = raw(rows, patterns)
+    if not today.get("ok") or not today.get("base"):
+        return {**today, "held": False, "raw_stage": today.get("stage")}
+    start = max(V.MIN_ROWS, len(rows) - HOLD_WINDOW)
+    days = [raw(rows[:k]) for k in range(start, len(rows))] + [today]
+    level, below = None, []
+    for d in days:
+        if not d.get("ok") or d.get("base") != today["base"]:
+            level, below = None, []
+            continue
+        if level is None or d["level"] >= level:
+            level, below = d["level"], []
+            continue
+        below.append(d["level"])
+        if len(below) >= HOLD_DAYS:
+            level, below = max(below), []
+    held = level is not None and level > today["level"]
+    if not held:
+        return {**today, "held": False, "raw_stage": today["stage"]}
+    stage = STAGES[level]
+    text = (f"{stage}（{WORD[today['base']]}トレンドに対して。今日の材料は {today['points']}点で「{today['stage']}」の水準だが、"
+            f"{HOLD_DAYS}営業日続くまで段階を下げない。あと{HOLD_DAYS - len(below)}営業日）")
+    out = {**today, "stage": stage, "level": level, "held": True, "raw_stage": today["stage"], "text": text,
+           "hold_left": HOLD_DAYS - len(below)}
+    if stage != TURNED:
+        out["confirm"], out["negate"] = lines(rows, today["base"], stage)
+    return out
 
 
 def condition_lines(r: dict) -> list[str]:
@@ -340,7 +380,8 @@ def retarget(row: dict, r: dict | None, levels: list[dict] | None = None) -> dic
     c = r["confirm"]["price"]
     target = row.get("target")
     if target is None or s * (target - c) <= c * 0.01:
-        beyond = [x["price"] for x in (levels or []) if s * (x["price"] - c) > c * 0.01]
+        name = r["confirm"]["label"]  # the same line computed another way (130日 vs 26 weekly closes) is not a target
+        beyond = [x["price"] for x in (levels or []) if s * (x["price"] - c) > c * 0.01 and name not in x["label"]]
         target = (min(beyond) if up else max(beyond)) if beyond else None
     neg = (r.get("negate") or {}).get("price", row.get("invalidation"))
     move = "上抜ける" if up else "割り込む"
