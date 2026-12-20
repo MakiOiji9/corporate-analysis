@@ -1,6 +1,6 @@
-# 地合い情報の最新版 — 2026-12-14_weekly
+# 地合い情報の最新版 — 2026-12-21_weekly
 
-**更新日時**: 2026-12-14T00:22
+**更新日時**: 2026-12-21T00:18
 
 > market_collect.py finalize が、セッションが完了するたびに上書きする。手で編集しない。
 > 地合い分析はここから始める。時系列は `market/data/`、文書の要旨は `market/policy/` が常に最新で、日程と指標表は下のセッションが最新。
@@ -9,15 +9,15 @@
 
 | 種類 | ファイル |
 |---|---|
-| 指標（日本） | market/sessions/2026-12-14_weekly/raw/indicators-japan.md |
-| 日程・市場指標（日本） | market/sessions/2026-12-14_weekly/raw/calendar-japan.md |
-| 文書ダイジェスト（日本 を含む） | market/sessions/2026-12-14_weekly/raw/policy-digest.md |
-| 収集ステータス（日本） | market/sessions/2026-12-14_weekly/status.md |
+| 指標（日本） | market/sessions/2026-12-21_weekly/raw/indicators-japan.md |
+| 日程・市場指標（日本） | market/sessions/2026-12-21_weekly/raw/calendar-japan.md |
+| 文書ダイジェスト（日本 を含む） | market/sessions/2026-12-21_weekly/raw/policy-digest.md |
+| 収集ステータス（日本） | market/sessions/2026-12-21_weekly/status.md |
 | 時系列 CSV（日本） | market/data/japan_series.csv |
-| 指標（米国） | market/sessions/2026-12-14_weekly/raw/indicators-us.md |
-| 日程・市場指標（米国） | market/sessions/2026-12-14_weekly/raw/calendar-us.md |
-| 文書ダイジェスト（米国 を含む） | market/sessions/2026-12-14_weekly/raw/policy-digest.md |
-| 収集ステータス（米国） | market/sessions/2026-12-14_weekly/status.md |
+| 指標（米国） | market/sessions/2026-12-21_weekly/raw/indicators-us.md |
+| 日程・市場指標（米国） | market/sessions/2026-12-21_weekly/raw/calendar-us.md |
+| 文書ダイジェスト（米国 を含む） | market/sessions/2026-12-21_weekly/raw/policy-digest.md |
+| 収集ステータス（米国） | market/sessions/2026-12-21_weekly/status.md |
 | 時系列 CSV（米国） | market/data/us_series.csv |
 
 ## 2. 監視項目ごとの最新の文書
@@ -27,7 +27,7 @@
 | 日本 | C | boj-minutes | 2026-11-05 | 金融政策決定会合議事要旨（9月17、18日開催分） | market/policy/japan/raw/2026-11-11_boj-minutes-2026-11-05.md |
 | 日本 | C | boj-opinions | 2026-11-10 | 金融政策決定会合における主な意見（10月29、30日開催分） | market/policy/japan/raw/2026-11-11_boj-opinions-2026-11-10.md |
 | 日本 | C | boj-outlook | 2026-10-30 | 日本銀行 経済・物価情勢の展望（基本的見解）（2026-10-01） | market/policy/japan/raw/2026-11-11_boj-outlook-2026-10-30.md |
-| 日本 | C | boj-statement | 2026-10-30 | 日本銀行 金融政策決定会合 公表文（2026-10-30） | market/policy/japan/raw/2026-11-11_boj-statement-2026-10-30.md |
+| 日本 | C | boj-statement | 2026-12-18 | 日本銀行 金融政策決定会合 公表文（2026-12-18） | market/policy/japan/raw/2026-12-21_boj-statement-2026-12-18.md |
 | 日本 | B | budget | 2025-08-08 | 令和８年度予算 | market/policy/japan/raw/2026-10-11_budget-2025-08-08.md |
 | 日本 | B | economic-measures | 2025-11-21 | （２）「強い経済」を実現する総合経済対策～日本と日本人の底力で不安を希望に変える～（令和７年11月21日閣議決定） (PDF形式:1.3MB) | market/policy/japan/raw/2026-10-11_economic-measures-2025-11-21.md |
 | 日本 | A | energy-plan | 2025-02-18 | 第7次エネルギー基本計画（PDF形式：690KB） | market/policy/japan/raw/2026-10-11_energy-plan-2025-02-18.md |
@@ -40,4 +40,4 @@
 | 米国 | C | beige-book | 2026-11-01 | ベージュブック（Beige Book）（2026-11-01） | market/policy/us/raw/2026-11-30_beige-book-2026-11-01.md |
 | 米国 | C | fomc-minutes | 2026-11-18 | Minutes of the Federal Open Market Committee, October 27-28, 2026 | market/policy/us/raw/2026-11-23_fomc-minutes-2026-11-18.md |
 | 米国 | C | fomc-statement | 2026-12-09 | Federal Reserve issues FOMC statement | market/policy/us/raw/2026-12-14_fomc-statement-2026-12-09.md |
-| 米国 | A | presidential-actions | 2026-12-11 | Providing for the Closing of Executive Departments and Agencies of the Federal Government on December 24, 2026 | market/policy/us/raw/2026-12-14_presidential-actions.md |
+| 米国 | A | presidential-actions | 2026-12-15 | The Trump Route for International Peace and Prosperity Accords Declaration | market/policy/us/raw/2026-12-21_presidential-actions.md |

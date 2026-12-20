@@ -1,0 +1,98 @@
+{
+ "session": "market/sessions/2026-12-21_weekly",
+ "collected": "2026-12-21",
+ "markets": [
+  "japan",
+  "us"
+ ],
+ "mode": "update",
+ "tasks": [
+  {
+   "type": "summarize-doc",
+   "docs": [
+    {
+     "market": "japan",
+     "title": "日本銀行 金融政策決定会合 公表文（2026-12-18）",
+     "doc_key": "boj-statement-2026-12-18",
+     "output": "market/policy/japan/raw/2026-12-21_boj-statement-2026-12-18.md",
+     "inputs": [
+      "market/policy/japan/sources/2026-12-21/k261218a.pdf.excerpt.txt",
+      "market/policy/japan/raw/2026-11-11_boj-statement-2026-10-30.md"
+     ],
+     "template": ".ai/templates/collect-market-info/raw/monetary-doc.md"
+    }
+   ],
+   "allowed_files": [
+    "market/policy/japan/raw/2026-12-21_boj-statement-2026-12-18.md"
+   ],
+   "id": "T01"
+  },
+  {
+   "type": "search-calendar",
+   "market": "japan",
+   "title": "政治・イベント日程（日本）",
+   "output": "market/sessions/2026-12-21_weekly/raw/calendar-japan.md",
+   "inputs": [],
+   "max_searches": 12,
+   "template": ".ai/templates/collect-market-info/raw/calendar.md",
+   "allowed_files": [
+    "market/sessions/2026-12-21_weekly/raw/calendar-japan.md"
+   ],
+   "id": "T02"
+  },
+  {
+   "type": "search-calendar",
+   "market": "us",
+   "title": "政治・イベント日程（米国）",
+   "output": "market/sessions/2026-12-21_weekly/raw/calendar-us.md",
+   "inputs": [],
+   "max_searches": 12,
+   "template": ".ai/templates/collect-market-info/raw/calendar.md",
+   "allowed_files": [
+    "market/sessions/2026-12-21_weekly/raw/calendar-us.md"
+   ],
+   "id": "T03"
+  }
+ ],
+ "new_docs": [
+  {
+   "doc_key": "boj-statement-2026-12-18",
+   "watch_key": "boj-statement",
+   "layer": "C",
+   "title": "日本銀行 金融政策決定会合 公表文（2026-12-18）",
+   "published": "2026-12-18",
+   "url": "https://www.boj.or.jp/mopo/mpmdeci/mpr_2026/k261218a.pdf",
+   "page_url": "",
+   "raw_path": "market/policy/japan/raw/2026-12-21_boj-statement-2026-12-18.md",
+   "collected": "2026-12-21",
+   "status": "pending",
+   "market": "japan"
+  },
+  {
+   "doc_key": "presidential-actions-2026-12-15",
+   "watch_key": "presidential-actions",
+   "layer": "A",
+   "title": "Doral Declaration",
+   "published": "2026-12-15",
+   "url": "https://www.whitehouse.gov/presidential-actions/2026/12/doral-declaration/",
+   "page_url": "",
+   "raw_path": "market/policy/us/raw/2026-12-21_presidential-actions.md",
+   "collected": "2026-12-21",
+   "status": "listed",
+   "market": "us"
+  },
+  {
+   "doc_key": "presidential-actions-2026-12-15-2",
+   "watch_key": "presidential-actions",
+   "layer": "A",
+   "title": "The Trump Route for International Peace and Prosperity Accords Declaration",
+   "published": "2026-12-15",
+   "url": "https://www.whitehouse.gov/presidential-actions/2026/12/the-trump-route-for-international-peace-and-prosperity-accords-declaration/",
+   "page_url": "",
+   "raw_path": "market/policy/us/raw/2026-12-21_presidential-actions.md",
+   "collected": "2026-12-21",
+   "status": "listed",
+   "market": "us"
+  }
+ ]
+}
