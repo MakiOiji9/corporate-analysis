@@ -135,7 +135,7 @@ def test_alignment_with_the_long_verdict():
 def test_validate_accepts_conditions_and_rejects_forecasts():
     t = T.evaluate(_rows(UP))
     table = T.table_rows(t)
-    ok = f"今の状態は{t['state']}。1,800円まで下がったら26週線を割り込む。"
+    ok = f"今の状態は{t['state']}。1,800円まで下がったら130日線を割り込む。"
     assert T.validate(ok, table, t) == []
     issues = T.validate("RSI が高い。2,000円まで上がる。", table, t)
     assert any("状態" in i for i in issues) and any("予想" in i for i in issues)

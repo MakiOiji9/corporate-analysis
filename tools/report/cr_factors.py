@@ -11,7 +11,7 @@ Each factor is {score: +1..−1 or None (no material), value, reason, source, pe
   valuation  the average score of the indicators without the one-sided net-cash ratio (it can only be 割安 or
              妥当); fewer than two scored indicators is 判定保留 (0); the raw STEP 3 verdict when no scores
   market     the outlook's row for the horizon (平常 +1, 注意 0, 警戒 −1)
-  price      中期: the technical score of cr_technicals (13・26・52週線 trend, momentum and position averaged; −1..+1);
+  price      中期: the technical score of cr_technicals (13・26・260日線 trend, momentum and position averaged; −1..+1);
              left out without a year of prices (no trend: the position and momentum alone are not a reading)
   trend_daily  短期: the daily trend of the technical analysis (付録B, cr_tech_views): 上昇 +1, もみ合い 0, 下降 −1,
              0 when its confidence is 低 (判定ルールの改定 3)

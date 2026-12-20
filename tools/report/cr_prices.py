@@ -16,8 +16,8 @@ import cr_technicals as T
 import mdparse as M
 
 WINDOWS = (("52週", 365), ("3年", 365 * 3 + 1), ("5年", 365 * 5 + 1), ("10年", 365 * 10 + 2))
-MA_DAYS = (("13週", 65), ("26週", 130), ("52週", 260))  # trading days (5 a week)
-CHART_MA = "26週"
+MA_DAYS = (("65日", 65), ("130日", 130), ("260日", 260))  # trading days (named by days: the 13・26・52週線 are the weekly bars' (cr_tech_views))
+CHART_MA = "130日"
 YEARLY_MAX = 10
 FALLBACK_KEY = "株価レンジ"
 YEAR_START_SLACK = "01-10"  # a first year starting after this day is a partial year
@@ -85,7 +85,7 @@ def averages(rows: list[dict]) -> list[dict]:
 
 
 def monthly(rows: list[dict]) -> dict:
-    """Month-end closes and the 26-week moving average at each month end (chart points)."""
+    """Month-end closes and the 130-day moving average at each month end (chart points)."""
     n = dict(MA_DAYS)[CHART_MA]
     closes: list[float] = []
     ends: dict[str, tuple[str, float, float | None]] = {}

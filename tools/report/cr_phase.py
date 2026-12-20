@@ -90,7 +90,7 @@ def evaluate(c: dict) -> dict:
             q_check,
             _check("割高（STEP 3 割高、または PER が過去レンジの上側）", f"STEP 3 {c.get('step3') or '—'}・PER の位置 "
                    f"{_num(pos, '%', False)}", rich),
-            _check(f"過熱（RSI {HOT_RSI:.0f} 以上、または26週線から +{HOT_MA_GAP:.0f}% 以上）",
-                   f"RSI {_num(c.get('rsi'), '', False)}・26週線との差 {_num(c.get('ma26_gap'))}", hot),
+            _check(f"過熱（RSI {HOT_RSI:.0f} 以上、または130日線から +{HOT_MA_GAP:.0f}% 以上）",
+                   f"RSI {_num(c.get('rsi'), '', False)}・130日線との差 {_num(c.get('ma26_gap'))}", hot),
             _check(f"株価の伸びが EPS の伸びを {AHEAD_PT:.0f}pt 超えて上回る", f"株価 {_num(price)}・EPS {_num(eps)}", ahead)]}
     return {"phase": phase, "verdict": NEITHER, "checks": checks}

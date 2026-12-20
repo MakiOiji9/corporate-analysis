@@ -57,3 +57,34 @@ def test_entries_stops_and_the_holder_levels():
 def test_no_views():
     out = DS.build({"ok": False}, {"ok": False}, {"ok": False}, None, {}, None)
     assert not out["ok"] and out["daily"] == [] and out["buys"] == []
+
+
+def _turn(stage: str = "転換の可能性が高い", toward: str = "up") -> dict:
+    import tr_reversal as R
+    base = "down" if toward == "up" else "up"
+    price = 1080.0 if toward == "up" else 930.0
+    return {"ok": True, "base": base, "toward": toward, "stage": stage, "level": R.STAGES.index(stage),
+            "confirm": {"label": "26週線", "price": price}, "negate": {"label": "直近の安値", "price": 920.0},
+            "since": None}
+
+
+def test_the_turn_does_not_move_the_confidence():
+    out = DS.build(_view(), _view(), _tech(), {}, {}, J.WATCH, _turn())
+    assert all(not r["moved"] for r in out["daily"]) and "転換" not in out["weight"]
+    passed = DS.build(_view(), _view(), _tech(), {}, {}, J.PASS, _turn())
+    assert {r["key"]: r for r in passed["daily"]}["bull"]["confidence"] == "低"  # only the monthly verdict moves it
+
+
+def test_the_turn_sets_the_trigger_adds_a_candidate_and_names_the_risk():
+    out = DS.build(_view(), _view(), _tech(), {}, {}, J.WATCH, _turn("初期の兆し"))
+    bull = next(r for r in out["daily"] if r["key"] == "bull")
+    assert bull["trigger"] == 1080.0 and bull["invalidation"] == 920.0 and bull["retargeted"]
+    assert {r["key"]: r for r in out["hourly"]}["bull"]["trigger"] == 1050.0  # the hourly ones stay
+    confirm = [b for b in out["buys"] if b["kind"] == "confirm"]
+    assert confirm and confirm[0]["price"] == 1080.0 and any("だまし" in x for x in confirm[0]["risks"])
+    assert all(any("転換の兆し" in x for x in b["risks"]) for b in out["buys"] if b["kind"] != "confirm")
+    down = DS.build(_view(), _view(), _tech(), {}, {}, J.WATCH, _turn("初期の兆し", "down"))
+    assert any("転換の確認ライン" in x["label"] and x["price"] == 930.0 for x in down["holder"]["exit"])
+    assert not any(b["kind"] == "confirm" for b in down["buys"])
+    none = DS.build(_view(), _view(), _tech(), {}, {}, J.WATCH, _turn("兆しなし"))
+    assert not any(b["kind"] == "confirm" for b in none["buys"]) and not any(r.get("retargeted") for r in none["daily"])

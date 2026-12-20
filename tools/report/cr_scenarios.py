@@ -106,6 +106,8 @@ def _risks(entry: dict, t: dict, context: dict, stop: dict) -> list[str]:
             out.append(f"方向感が出ていない位置で、下の支持線を割ると損切りの目安（{stop['price']:,.0f}）まで下がりうる")
     if "support" in kinds:
         out.append(f"支持線（{entry['label']}）を終値で割り込むと、次の支持線まで下がりやすい")
+    if "confirm" in kinds:
+        out.append("上抜けた直後に押し戻されると、だましの上抜けになる（終値で確かめる）")
     if "value" in kinds:
         out.append("割安圏の株価は予想EPS・BPS から計算している。業績予想の下方修正があると割安圏の株価そのものが下がる")
     if context.get("trend") == "下降トレンド":
@@ -131,6 +133,29 @@ def rr_summary(buys: list[dict]) -> str:
             if known and all(r < RR_MIN for r in known) else "")
 
 
+def _buy(e: dict, t: dict, flips: dict, context: dict) -> dict:
+    """One buy candidate: its stop, take-profit levels, downside / upside, reward-to-risk and risks."""
+    levels = t["levels"]
+    lines, atr = levels["lines"], levels["atr"]
+    stop = _stop(e["price"], lines, atr)
+    first, second = _targets(e["price"], lines, flips, atr)
+    down = _pct(stop["price"], e["price"])
+    up1 = _pct(first["price"], e["price"]) if first else None
+    return {"label": e["label"], "price": round(e["price"], 2), "basis": e["basis"], "stop": stop,
+            "target1": first, "target2": second, "down": down, "up1": up1,
+            "up2": _pct(second["price"], e["price"]) if second else None,
+            "rr": round(up1 / -down, 2) if up1 is not None and down < 0 else None,
+            "risks": _risks(e, t, context, stop), "kind": e["kind"]}
+
+
+def buy_at(t: dict, flips: dict, context: dict, label: str, price: float, basis: str, kind: str) -> dict | None:
+    """A buy candidate at a given price (the daily report's 確認ライン, tr_reversal), on the same rules as build's."""
+    levels = (t or {}).get("levels") or {}
+    if not (t or {}).get("ok") or not levels.get("atr") or not levels.get("lines"):
+        return None
+    return _buy({"label": label, "price": price, "basis": basis, "kind": kind}, t, flips or {}, context)
+
+
 def build(t: dict, flips: dict, context: dict) -> dict:
     """{ok, buys: [{label, price, basis, stop, target1, target2, down, up1, up2, rr, risks}], holder: {take, exit}}."""
     levels = (t or {}).get("levels") or {}
@@ -138,17 +163,7 @@ def build(t: dict, flips: dict, context: dict) -> dict:
         return {"ok": False, "buys": [], "holder": {"take": [], "exit": []}}
     atr, current = levels["atr"], t["current"]
     lines = levels["lines"]  # already named by their role now (cr_technicals.role)
-    buys = []
-    for e in _entries(t, flips or {}):
-        stop = _stop(e["price"], lines, atr)
-        first, second = _targets(e["price"], lines, flips or {}, atr)
-        down = _pct(stop["price"], e["price"])
-        up1 = _pct(first["price"], e["price"]) if first else None
-        buys.append({"label": e["label"], "price": round(e["price"], 2), "basis": e["basis"], "stop": stop,
-                     "target1": first, "target2": second, "down": down, "up1": up1,
-                     "up2": _pct(second["price"], e["price"]) if second else None,
-                     "rr": round(up1 / -down, 2) if up1 is not None and down < 0 else None,
-                     "risks": _risks(e, t, context, stop)})
+    buys = [_buy(e, t, flips or {}, context) for e in _entries(t, flips or {})]
     floor = max(current * ABOVE, current + atr)
     take = [x for x in lines if x["price"] > floor]
     take += [{"label": label, "price": flips[key]} for key, label in TAKE_LABELS.items()

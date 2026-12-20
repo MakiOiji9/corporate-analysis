@@ -49,7 +49,7 @@ WEIGHTS = {  # percent; each horizon sums to 100
     "long": {"market": 5, "valuation": 15, "growth": 15, "investment": 10, "profitability": 10, "cash_flow": 5,
              "safety": 5, "five_forces": 10, "three_c": 10, "moat": 10, "swot": 5},
 }
-FACTOR_LABELS = {"market": "地合い", "price": "株価のテクニカル（13・26・52週線・勢い・位置）",
+FACTOR_LABELS = {"market": "地合い", "price": "株価のテクニカル（13・26・260日線・勢い・位置）",
                  "trend_daily": "株価のテクニカル（日足のトレンド）", "progress": "直近の決算の進捗",
                  "valuation": "株価の割安さ（STEP 3）", "growth": "成長性", "investment": "投資の質（何に投資し、成果が出たか）",
                  "profitability": "収益性",
@@ -357,8 +357,8 @@ LADDERS = {  # the factor's words from −1 to +1 (a one-step move reads as a co
     "five_forces": ("低", "中", "高"), "three_c": ("なし", "あいまい", "明確"), "moat": ("なし", "狭い", "広い"),
     "swot": ("No", "条件付き", "Yes"), "market": ("警戒", "注意", "平常"), "valuation": ("割高", "妥当", "割安")}
 NUMERIC_MOVES = {
-    ("price", 1): "株価のテクニカル（13・26・52週線）が上向き（上昇トレンドへの転換・売られすぎからの反発）に変われば",
-    ("price", -1): "株価のテクニカル（13・26・52週線）が下向き（下降トレンド・買われすぎ）に変われば",
+    ("price", 1): "株価のテクニカル（13・26・260日線）が上向き（上昇トレンドへの転換・売られすぎからの反発）に変われば",
+    ("price", -1): "株価のテクニカル（13・26・260日線）が下向き（下降トレンド・買われすぎ）に変われば",
     ("progress", 1): "次の決算で営業利益の進捗が前年同期の110%以上になれば",
     ("progress", -1): "次の決算で営業利益の進捗が前年同期の90%を下回れば"}
 

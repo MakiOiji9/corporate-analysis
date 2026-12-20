@@ -12,6 +12,7 @@ from string import Template
 
 import dr_doc as D
 import outlook as O
+import tr_reversal as RV
 from an_fill import FILL_MARKER
 
 SUMMARY_LINES, SUMMARY_LIMIT = 3, 70
@@ -87,8 +88,30 @@ def trend_lines(trend: dict) -> list[str]:
     return lines
 
 
+def reversal_lines(facts: dict) -> list[str]:
+    """The turn of the trend (tr_reversal) under the trend lines; none in facts made before it."""
+    rv = facts.get("reversal")
+    if not rv:
+        return []
+    out = RV.summary_lines(rv["now"], rv.get("change"))
+    return [ln.replace("転換の兆しの変化: ", "転換の兆しの変化（前週から）: ") for ln in out]
+
+
 def outlook_lines(facts: dict) -> list[str]:
     lines = []
+    sc = facts.get("scenarios")
+    if sc:
+        for key in ("weekly", "daily"):
+            label = (facts["technical"].get(key) or {}).get("label") or key
+            for s in sc.get(key) or []:
+                lines.append(f"- {label}のシナリオ（{s['name']}、確度 {s['confidence']}）: {s['text']}")
+        if not lines:
+            lines.append("- シナリオ: 株価の本数が足りず出せない")
+        lines += [f"- {label}の{n[2:]}" for key in ("weekly", "daily")
+                  for label in [(facts["technical"].get(key) or {}).get("label") or key]
+                  for n in D.retarget_notes(sc.get(key) or [])]
+        o = facts.get("outlook") or {}
+        return lines + [f"- 次の決算: {D.earnings_text(facts)}", f"- 地合い: {o.get('overall') or '—'}（{o.get('week') or '—'} 週）"]
     for key in ("weekly", "daily"):
         v = facts["technical"].get(key) or {}
         for s in v.get("scenarios") or []:
@@ -106,7 +129,7 @@ def render_skeleton(template: str, facts: dict, brief_rel: str) -> str:
         company=facts["name"], start=facts["week"]["start"], end=facts["week"]["end"],
         days=(r.get("week") or {}).get("trading_days", 0) if r.get("ok") else 0, date=facts["date"],
         monthly=D.monthly_text(facts.get("monthly")), brief=brief_rel,
-        week_lines="\n".join(week_lines(r)), trend_lines="\n".join(trend_lines(facts["trend"])),
+        week_lines="\n".join(week_lines(r)), trend_lines="\n".join(trend_lines(facts["trend"]) + reversal_lines(facts)),
         outlook_lines="\n".join(outlook_lines(facts)))
 
 
@@ -142,7 +165,7 @@ def render_brief(facts: dict, md_rel: str) -> str:
         lines += ["- この週の開示・報道は無い"]
     if facts["news"].get("filled"):
         lines += [f"- 日次の開示・ニュースが無かった日（{'・'.join(facts['news']['filled'])}）の開示は、週次でスクリプトが取り直した（報道は含まない）"]
-    lines += ["", "## トレンドの判定（md の「トレンドの判定」と同じ）", ""] + trend_lines(facts["trend"]) + [""]
+    lines += ["", "## トレンドの判定（md の「トレンドの判定」と同じ）", ""] + trend_lines(facts["trend"]) + reversal_lines(facts) + [""]
     lines += ["## 見通し（md の「今後の見通し」と同じ）", ""] + outlook_lines(facts) + [""]
     lines += ["## 前提（月次の企業分析レポート。引用するだけで判定し直さない）", ""]
     if m:
@@ -190,6 +213,9 @@ def validate(text: str, skeleton: str, facts: dict, brief: str) -> tuple[list[st
             issues.append(f"{label}: 「- 」の行を{lo}〜{hi}行にする（{len(p[key])} 行）")
         warnings += [f"{label} {i} 行目: {len(ln)}字（目安 {LINE_LIMIT}字以内）"
                      for i, ln in enumerate(p[key], 1) if len(ln) > LINE_LIMIT]
+    stage = ((facts.get("reversal") or {}).get("now") or {}).get("stage")
+    if stage and stage != RV.NONE and not any(stage in ln for ln in p["summary"]):
+        issues.append(f"3行まとめ: 転換の兆しの段階（{stage}）が無い（2行目に入れる）")
     if not p["trend"]:
         issues.append("読み方: 空")
     elif len(p["trend"]) > TREND_LIMIT:

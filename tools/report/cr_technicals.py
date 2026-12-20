@@ -2,11 +2,12 @@
 
 Pure functions on cr_prices.load() rows ({date, high, low, close, volume} oldest first). Every threshold is a
 constant here, and the score replaces the report's old 株価の位置・勢い factor (cr_factors.price_factor):
-  trend     13週(65)・26週(130)・52週(260) moving averages: close > 13週 > 26週 > 52週 with the 26週 line rising
+  trend     65・130・260日 moving averages (named by days: the 13・26・52週線 are the weekly bars', cr_tech_views):
+            close > 65日 > 130日 > 260日 with the 130日 line rising
             over TREND_SLOPE_DAYS +1, the reverse order with it falling −1, otherwise 0
   momentum  RSI(14, Wilder) ≤ 30 +1 (売られすぎ), ≥ 70 −1 (買われすぎ), plus half a point in the direction of the
             MACD(12, 26, 9) histogram when it is widening; clipped to ±1
-  position  52週レンジの位置 ≤ 33% +1 / ≥ 67% −1, averaged with the gap to the 26週 line (beyond ±15% −1)
+  position  52週レンジの位置 ≤ 33% +1 / ≥ 67% −1, averaged with the gap to the 130日 line (beyond ±15% −1)
   score     the average of the three (a part without enough days is left out)
 Volume (20日/60日 average ratio) and the Bollinger band (20, ±2σ) are shown, not scored.
 
@@ -19,8 +20,8 @@ import datetime as dt
 import math
 import re
 
-MA_SHORT, MA_MID, MA_LONG = 65, 130, 260  # 13週・26週・52週 in trading days
-MA_LABELS = {MA_SHORT: "13週線", MA_MID: "26週線", MA_LONG: "52週線"}
+MA_SHORT, MA_MID, MA_LONG = 65, 130, 260  # about 13・26・52 weeks in trading days, named 65・130・260日線
+MA_LABELS = {MA_SHORT: "65日線", MA_MID: "130日線", MA_LONG: "260日線"}
 TREND_SLOPE_DAYS = 20
 CROSS_LOOKBACK = 60
 RSI_DAYS, RSI_LOW, RSI_HIGH = 14, 30.0, 70.0
@@ -181,13 +182,13 @@ def trend_part(closes: list[float], mas: dict[int, list], dates: list[str]) -> d
     slope = _pct(m, mas[MA_MID][-1 - TREND_SLOPE_DAYS])
     close = closes[-1]
     if close > s > m > lg and slope > 0:
-        score, order = 1.0, "上昇の並び（株価 > 13週線 > 26週線 > 52週線）"
+        score, order = 1.0, "上昇の並び（株価 > 65日線 > 130日線 > 260日線）"
     elif close < s < m < lg and slope < 0:
-        score, order = -1.0, "下降の並び（株価 < 13週線 < 26週線 < 52週線）"
+        score, order = -1.0, "下降の並び（株価 < 65日線 < 130日線 < 260日線）"
     else:
         score, order = 0.0, "移動平均の並びがそろわない"
     return {"score": score, "order": order, "slope": slope, "cross": cross,
-            "value": f"{order}、26週線の傾き {slope:+.1f}%（{TREND_SLOPE_DAYS}営業日前比）"}
+            "value": f"{order}、130日線の傾き {slope:+.1f}%（{TREND_SLOPE_DAYS}営業日前比）"}
 
 
 def momentum_part(closes: list[float], dates: list[str]) -> dict:
@@ -225,7 +226,7 @@ def position_part(rows: list[dict], ma_mid: float | None) -> dict:
     parts = [1.0 if pos <= LOW_ZONE else -1.0 if pos >= TOP_ZONE else 0.0]
     if gap is not None:
         parts.append(-1.0 if abs(gap) > MA_GAP_LIMIT else 0.0)
-    value = f"52週レンジの位置 {pos:.0f}%" + (f"、26週線との差 {gap:+.1f}%" if gap is not None else "")
+    value = f"52週レンジの位置 {pos:.0f}%" + (f"、130日線との差 {gap:+.1f}%" if gap is not None else "")
     return {"score": sum(parts) / len(parts), "position": round(pos, 1), "gap": gap, "value": value}
 
 
@@ -325,8 +326,8 @@ def signals(trend: dict, momentum: dict, close: float, band: tuple, volume: dict
     out = []
     cross = trend.get("cross")
     if cross:
-        word = "ゴールデンクロス（13週線が26週線を上抜け）" if cross["kind"] == "golden" else \
-            "デッドクロス（13週線が26週線を下抜け）"
+        word = "ゴールデンクロス（65日線が130日線を上抜け）" if cross["kind"] == "golden" else \
+            "デッドクロス（65日線が130日線を下抜け）"
         out.append(f"{word} {cross['date']}")
     mc = (momentum.get("macd") or {}).get("cross")
     if mc:
@@ -396,9 +397,9 @@ def value_text(t: dict) -> str:
     return f"{t['state']}。" + "、".join(t[k]["value"] for k in ("trend", "momentum", "position"))
 
 
-REASON = (f"トレンド（移動平均の並びと26週線の傾き ±1）・勢い（RSI {RSI_LOW:.0f} 以下 +1・{RSI_HIGH:.0f} 以上 −1、"
+REASON = (f"トレンド（移動平均の並びと130日線の傾き ±1）・勢い（RSI {RSI_LOW:.0f} 以下 +1・{RSI_HIGH:.0f} 以上 −1、"
           f"MACD の向きで ±{MACD_WEIGHT}）・位置（52週レンジ {LOW_ZONE:.0f}% 以下 +1・{TOP_ZONE:.0f}% 以上 −1、"
-          f"26週線との差 ±{MA_GAP_LIMIT:.0f}% 超 −1）の平均")
+          f"130日線との差 ±{MA_GAP_LIMIT:.0f}% 超 −1）の平均")
 
 
 # ---------------------------------------------------------------- md (6章) and build checks

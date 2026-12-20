@@ -63,7 +63,7 @@ def _facts(**over):
         "step3": {"verdict": "妥当"},
         "prices": {"ranges": [{"label": "52週", "position": 7.5, "from_high": -49.6},
                               {"label": "5年", "position": 26.4}, {"label": "10年", "position": 38.4}],
-                   "averages": [{"label": "26週", "gap": -28.4}]},
+                   "averages": [{"label": "130日", "gap": -28.4}]},
         "outlook": {"overall": "警戒", "rows": {"長期": {"judgment": "平常"}}},
     }
     for path, value in over.items():

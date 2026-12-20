@@ -95,19 +95,25 @@ def trend(facts: dict, parsed: dict) -> str:
             f'<div class="label">判定の決め方</div><p class="small">{esc(now["rule"])}</p></article>')
     lead = ("週足のトレンドで向きを決め、日足のトレンドが同じ向きなら確度を上げ、逆向きなら下げた。"
             "確度は根拠の向きがどれだけそろっているかの目安で、当たる確率ではない。")
+    turn = DR.reversal_card(facts.get("reversal"), "前週から")
     return section("trend", "03", "トレンドの判定", lead,
-                   card + table(["足", "向き", "状態", "確度", "見立て"], rows, nowrap=frozenset({0, 1, 3})))
+                   card + table(["足", "向き", "状態", "確度", "見立て"], rows, nowrap=frozenset({0, 1, 3}))
+                   + (f"<h3>転換の兆し</h3>{turn}" if turn else ""))
 
 
 def outlook(facts: dict, parsed: dict) -> str:
     rows = []
+    sc = facts.get("scenarios")
     for key in ("weekly", "daily"):
         v = facts["technical"].get(key) or {}
-        rows += [[esc(v["label"]), esc(s["name"]), esc(s["text"]), esc(s["confidence"])] for s in v.get("scenarios") or []]
+        items = (sc.get(key) or []) if sc else (v.get("scenarios") or [])
+        rows += [[esc(v.get("label") or key), esc(s["name"]), esc(s["text"]), esc(s["confidence"])] for s in items]
     lines = "".join(f"<li>{esc(x)}</li>" for x in parsed["outlook"])
     o = facts.get("outlook") or {}
     body = (f'<ul class="plain">{lines}</ul>'
             + (table(["足", "シナリオ", "条件（きっかけ・目安・崩れる条件）", "確度"], rows, nowrap=frozenset({0, 1, 3})) if rows else "")
+            + "".join(f'<p class="small">{esc(n[2:])}</p>' for key in ("weekly", "daily")
+                      for n in D.retarget_notes((sc or {}).get(key) or []))
             + f'<p>次の決算: {esc(D.earnings_text(facts))}。地合い: {esc(o.get("overall") or "—")}（{esc(o.get("week") or "—")} 週）</p>')
     lead = "テクニカル分析の強気・基本・弱気の3つの見方と、それぞれの条件の価格。どれになるかの予想ではない。"
     return section("outlook", "04", "今後の見通し", lead, body)

@@ -34,7 +34,7 @@ OK_MARK = {True: "○", False: "×", None: "不明"}
 NEAR_TERM = "5年以内"
 CF_RATIO_MIN = 0.8
 DROP_FROM_HIGH = -20.0  # 52週高値からの下落（バフェットの「悲観で安くなっている」の添え書き）
-MOVE = 5.0  # 売上の前年同期比・26週移動平均との差が ±5% を超えたら向きありとみなす
+MOVE = 5.0  # 売上の前年同期比・130日移動平均との差が ±5% を超えたら向きありとみなす
 LONG_LOW = 33.0  # 5年・10年レンジの位置がこれ以下なら長く安い
 HOT_ZONE = 80.0  # 52週レンジの位置がこれ以上で割高なら熱狂
 FCF_YEARS = 5
@@ -173,7 +173,7 @@ def _business_direction(facts: dict) -> tuple[str, str]:
 
 
 def _price_direction(prices: dict) -> tuple[str, float | None]:
-    gap = _average_gap(prices, "26週")
+    gap = _average_gap(prices, "130日")
     if gap is None:
         return UNKNOWN, None
     return (UP if gap > MOVE else DOWN if gap < -MOVE else FLAT), gap
@@ -188,7 +188,7 @@ def _soros_checks(facts: dict, s1: str, s1_value: str, s3: str, gap: float | Non
                "2-2 成長性（四半期の進捗）"),
         _check("S2", "市場の期待（評価倍率）の高さ", f"{s2 or UNKNOWN}（STEP 3 {_word(s3_word)}）",
                None if s2 is None else s2 != "高い", "3 バリュエーション"),
-        _check("S3", "株価の流れの向き", f"{s3}（26週移動平均との差 {gap if gap is not None else '—'}%）",
+        _check("S3", "株価の流れの向き", f"{s3}（130日移動平均との差 {gap if gap is not None else '—'}%）",
                {UP: True, DOWN: False}.get(s3), "株価の過去レンジ"),
         _check("S5", "逆回転を起こしやすい地合いでないか", f"注意の度合い {overall or '—'}",
                None if not overall else overall != "警戒", "地合い"),

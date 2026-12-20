@@ -121,7 +121,7 @@ def price_section(facts: dict) -> str:
     tracks = '<div class="panel ranges">' + "".join(_track(w) for w in p["ranges"]) + "</div>"
     trend = p.get("long_trend") or {}
     series = [{"label": "月末の終値", "points": p["monthly"]["close"]},
-              {"label": "26週移動平均", "points": p["monthly"]["ma"]}]
+              {"label": "130日移動平均", "points": p["monthly"]["ma"]}]
     if trend.get("line"):
         series.append({"label": f"長期の傾向線（{trend['basis']}）", "points": trend["line"]})
     legend = '<div class="legend">' + "".join(f'<span><i class="sw s{i}"></i>{esc(s["label"])}</span>'
@@ -218,14 +218,14 @@ def _tech_charts(t: dict) -> str:
     hlines = ([{"label": "押し目", "value": x["price"], "cls": "sup"} for x in lv["supports"]]
               + [{"label": "利益確定", "value": x["price"], "cls": "res"} for x in lv["resistances"]]
               + ([{"label": "損切り", "value": stop["price"], "cls": "stop"}] if stop else []))
-    series = [{"label": "終値", "points": ch["close"]}, {"label": "13週線", "points": ch["ma_short"]},
-              {"label": "26週線", "points": ch["ma_mid"]},
+    series = [{"label": "終値", "points": ch["close"]}, {"label": "65日線", "points": ch["ma_short"]},
+              {"label": "130日線", "points": ch["ma_mid"]},
               {"label": "ボリンジャーバンド +2σ", "points": ch["bb_upper"], "cls": "band"},
               {"label": "ボリンジャーバンド −2σ", "points": ch["bb_lower"], "cls": "band"}]
     drawn = {h["cls"] for h in hlines}
     levels = [("hl " + cls, text) for cls, text in (("sup", "押し目の目安"), ("res", "利益確定の目安"),
                                                      ("stop", "損切りの目安")) if cls in drawn]
-    legend = _legend_row([("s0", "終値"), ("s1", "13週線"), ("s2", "26週線"), ("band", "ボリンジャーバンド ±2σ"),
+    legend = _legend_row([("s0", "終値"), ("s1", "65日線"), ("s2", "130日線"), ("band", "ボリンジャーバンド ±2σ"),
                           *levels])
     price = (f'<figure class="chartbox tech"><figcaption><b>直近1年の株価と目安の水準</b>{legend}</figcaption>'
              f'{C.line_chart(series, "直近1年の株価と目安の水準", 0, hlines=hlines)}'
