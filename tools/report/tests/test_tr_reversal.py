@@ -78,16 +78,14 @@ def test_change_marks_a_raised_stage():
     assert R.change(None, b)["kind"] is None
 
 
-def test_shifts_and_retarget():
+def test_retarget():
     r = {"ok": True, "base": P.DOWN, "toward": P.UP, "stage": R.LIKELY, "level": 2,
          "confirm": {"label": "26週線", "price": 1100.0}, "negate": {"label": "直近の安値", "price": 900.0}}
-    assert R.shifts(r) == {"bull": 1, "bear": -1}
-    assert R.shifts({**r, "stage": R.EARLY, "level": 1}) == {}
     bull = {"key": "bull", "trigger": 1050.0, "target": 1080.0, "invalidation": 950.0, "text": "強気。"}
-    levels = [{"label": "26週線", "price": 1150.0}, {"label": "直近の高値", "price": 1200.0}]
+    levels = [{"label": "130日線", "price": 1090.0}, {"label": "直近の高値", "price": 1200.0}]
     out = R.retarget(bull, {**r, "stage": R.EARLY, "level": 1}, levels)
     assert out["trigger"] == 1100.0 and out["invalidation"] == 900.0 and out["retargeted"]
-    assert out["target"] == 1200.0  # the target is beyond the 確認ライン, and not the same-named line
+    assert out["target"] == 1200.0  # the original target is not beyond the 確認ライン: the next line beyond it
     assert "転換の確認" in out["text"]
     bear = {"key": "bear", "trigger": 950.0, "target": 900.0, "invalidation": 1050.0, "text": "弱気。"}
     assert R.retarget(bear, r, levels) == bear

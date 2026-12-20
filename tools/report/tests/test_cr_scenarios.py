@@ -10,10 +10,10 @@ sys.path[:0] = [str(REPORT), str(REPORT.parent / "analysis"), str(REPORT.parent 
 import cr_scenarios as SC  # noqa: E402
 
 LINES = [{"label": "52週安値", "price": 800.0}, {"label": "直近の安値（2026-08-01）", "price": 900.0},
-         {"label": "26週線", "price": 950.0}, {"label": "直近の高値（2026-09-01）", "price": 1100.0},
+         {"label": "130日線", "price": 950.0}, {"label": "直近の高値（2026-09-01）", "price": 1100.0},
          {"label": "52週高値", "price": 1300.0}]
 TECH = {"ok": True, "current": 1000.0, "date": "2026-11-10", "state": "もみ合い（方向感なし）",
-        "levels": {"lines": LINES, "atr": 20.0, "stop": {"label": "26週線の 1 ATR 下", "price": 930.0}}}
+        "levels": {"lines": LINES, "atr": 20.0, "stop": {"label": "130日線の 1 ATR 下", "price": 930.0}}}
 FLIPS = {"per_cheap": 850.0, "per_rich": 1500.0, "pbr_cheap": 960.0, "pbr_fair": 1200.0, "pbr_rich": 1440.0}
 CONTEXT = {"outlook": "警戒", "week": "2026-11-09", "review": "2027-01 の第3四半期決算", "trend": "レンジ"}
 
@@ -23,7 +23,7 @@ def test_three_entries_with_a_merged_level():
     assert [e["price"] for e in s["buys"]] == [1000.0, 950.0, 850.0]
     assert s["buys"][0]["label"] == "今の株価"
     # the 26-week line and the PBR cheap price (960, within 3%) are one entry with both reasons
-    assert "26週線" in s["buys"][1]["basis"] and "適正PBR" in s["buys"][1]["basis"]
+    assert "130日線" in s["buys"][1]["basis"] and "適正PBR" in s["buys"][1]["basis"]
     assert "PER" in s["buys"][2]["basis"]
 
 

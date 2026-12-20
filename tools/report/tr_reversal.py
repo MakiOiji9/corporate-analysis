@@ -31,9 +31,9 @@ Lines: 確認ライン = the nearest of the 26週線 and the weekly swing high (
 would confirm the turn. 否定ライン = the daily swing low (high) the move started from: closing beyond it the signs are
 gone. For 転換 the 否定ライン is the 26週線 when the close is on the new side. Conditions, not forecasts.
 
-The scenarios (日次の売買シナリオ・週次の見通し) use the result: shifts() moves the confidence of the scenario in the
-turn's direction one step up and the other one down from 転換の可能性が高い; retarget() puts the 確認ライン in as the
-trigger (and the 否定ライン as the invalidation) of the scenario in the turn's direction from 初期の兆し.
+The scenarios (日次の売買シナリオ・週次の見通し) use the result: retarget() puts the 確認ライン in as the trigger (and
+the 否定ライン as the invalidation) of the scenario in the turn's direction from 初期の兆し. The confidence is not moved
+(決定 2026-12-20: the backtest did not show the price moving the turn's way more often in the next 20 trading days).
 """
 from __future__ import annotations
 
@@ -352,21 +352,6 @@ def summary_lines(r: dict, ch: dict | None = None) -> list[str]:
 
 # ---------------------------------------------------------------- scenarios
 
-def shifts(r: dict | None) -> dict[str, int]:
-    """{bull, bear}: ±1 from 転換の可能性が高い (the turn's direction up, the other down), else {}."""
-    if not r or not r.get("ok") or (r.get("level") or 0) < STAGES.index(LIKELY) or not r.get("toward"):
-        return {}
-    return {"bull": 1, "bear": -1} if r["toward"] == P.UP else {"bull": -1, "bear": 1}
-
-
-def reason(r: dict | None) -> str | None:
-    s = shifts(r)
-    if not s:
-        return None
-    up, down = ("強気", "弱気") if r["toward"] == P.UP else ("弱気", "強気")
-    return f"転換の兆し（{r['stage']}）で{up}の確度を1段階上げ、{down}を1段階下げた"
-
-
 def retarget(row: dict, r: dict | None, levels: list[dict] | None = None) -> dict:
     """A scenario row ({key, trigger, target, invalidation, text}) with the 確認ライン as its trigger, when it is the
     scenario in the turn's direction and the stage is 初期の兆し or above with a 確認ライン; otherwise the row as is.
@@ -380,8 +365,7 @@ def retarget(row: dict, r: dict | None, levels: list[dict] | None = None) -> dic
     c = r["confirm"]["price"]
     target = row.get("target")
     if target is None or s * (target - c) <= c * 0.01:
-        name = r["confirm"]["label"]  # the same line computed another way (130日 vs 26 weekly closes) is not a target
-        beyond = [x["price"] for x in (levels or []) if s * (x["price"] - c) > c * 0.01 and name not in x["label"]]
+        beyond = [x["price"] for x in (levels or []) if s * (x["price"] - c) > c * 0.01]
         target = (min(beyond) if up else max(beyond)) if beyond else None
     neg = (r.get("negate") or {}).get("price", row.get("invalidation"))
     move = "上抜ける" if up else "割り込む"

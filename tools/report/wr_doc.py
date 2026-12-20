@@ -104,11 +104,12 @@ def outlook_lines(facts: dict) -> list[str]:
         for key in ("weekly", "daily"):
             label = (facts["technical"].get(key) or {}).get("label") or key
             for s in sc.get(key) or []:
-                moved = "（調整）" if s.get("moved") else ""
-                lines.append(f"- {label}のシナリオ（{s['name']}、確度 {s['confidence']}{moved}）: {s['text']}")
+                lines.append(f"- {label}のシナリオ（{s['name']}、確度 {s['confidence']}）: {s['text']}")
         if not lines:
             lines.append("- シナリオ: 株価の本数が足りず出せない")
-        lines.append(f"- 確度の調整: {sc['weight']}")
+        lines += [f"- {label}の{n[2:]}" for key in ("weekly", "daily")
+                  for label in [(facts["technical"].get(key) or {}).get("label") or key]
+                  for n in D.retarget_notes(sc.get(key) or [])]
         o = facts.get("outlook") or {}
         return lines + [f"- 次の決算: {D.earnings_text(facts)}", f"- 地合い: {o.get('overall') or '—'}（{o.get('week') or '—'} 週）"]
     for key in ("weekly", "daily"):

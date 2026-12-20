@@ -151,8 +151,7 @@ def build_facts(root: Path, company: S.Company, today: str, start: str, end: str
     trend = TR.evaluate(tech_now, tech_prev, rev_now)
     levels = ((CT.evaluate(upto).get("levels") or {}).get("lines")) if upto else None
     scenarios = {"weekly": DS.scenario_rows(tech_now.get("weekly") or {}, rev_now, levels),
-                 "daily": DS.scenario_rows(tech_now.get("daily") or {}, rev_now, levels),
-                 "weight": DS.weight_text(None, rev_now)}
+                 "daily": DS.scenario_rows(tech_now.get("daily") or {}, rev_now, levels)}
     news_dir = company.path / "raw" / "news"
     earnings = ND.latest_earnings(news_dir, today)
     if earnings:

@@ -68,17 +68,11 @@ def _turn(stage: str = "転換の可能性が高い", toward: str = "up") -> dic
             "since": None}
 
 
-def test_the_turn_moves_the_confidence_within_one_step_with_the_monthly_verdict():
+def test_the_turn_does_not_move_the_confidence():
     out = DS.build(_view(), _view(), _tech(), {}, {}, J.WATCH, _turn())
-    daily = {r["key"]: r for r in out["daily"]}
-    assert daily["bull"]["confidence"] == "高" and "転換の兆し" in out["weight"]
-    both = DS.build(_view(), _view(), _tech(), {}, {}, J.CONSIDER, _turn())
-    assert {r["key"]: r for r in both["daily"]}["bull"]["confidence"] == "高"  # +1 and +1 is one step
-    against = DS.build(_view(), _view(), _tech(), {}, {}, J.PASS, _turn())
-    assert {r["key"]: r for r in against["daily"]}["bull"]["confidence"] == "中"  # −1 and +1 cancel
-    assert "合わせて1段階まで" in against["weight"]
-    early = DS.build(_view(), _view(), _tech(), {}, {}, J.WATCH, _turn("初期の兆し"))
-    assert {r["key"]: r for r in early["daily"]}["bull"]["confidence"] == "中"  # 初期の兆し does not move it
+    assert all(not r["moved"] for r in out["daily"]) and "転換" not in out["weight"]
+    passed = DS.build(_view(), _view(), _tech(), {}, {}, J.PASS, _turn())
+    assert {r["key"]: r for r in passed["daily"]}["bull"]["confidence"] == "低"  # only the monthly verdict moves it
 
 
 def test_the_turn_sets_the_trigger_adds_a_candidate_and_names_the_risk():

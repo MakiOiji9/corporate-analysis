@@ -388,7 +388,7 @@ def phase_context(facts: dict) -> dict:
     w52 = next((w for w in p.get("ranges") or [] if w["label"] == "52週"), {})
     trend = p.get("long_trend") or {}
     t = p.get("technicals") or {}
-    ma26 = next((a["gap"] for a in p.get("averages") or [] if a["label"] == "26週"), None)
+    ma26 = next((a["gap"] for a in p.get("averages") or [] if a["label"] == "130日"), None)
     a = facts["analyses"]
     return {"from_high": w52.get("from_high"), "from_low": w52.get("from_low"), "pos52": w52.get("position"),
             "trend": trend.get("verdict"), "tech_state": t.get("state"),

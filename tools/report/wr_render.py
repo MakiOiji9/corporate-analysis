@@ -107,13 +107,13 @@ def outlook(facts: dict, parsed: dict) -> str:
     for key in ("weekly", "daily"):
         v = facts["technical"].get(key) or {}
         items = (sc.get(key) or []) if sc else (v.get("scenarios") or [])
-        rows += [[esc(v.get("label") or key), esc(s["name"]), esc(s["text"]),
-                  esc(s["confidence"] + ("（調整）" if s.get("moved") else ""))] for s in items]
+        rows += [[esc(v.get("label") or key), esc(s["name"]), esc(s["text"]), esc(s["confidence"])] for s in items]
     lines = "".join(f"<li>{esc(x)}</li>" for x in parsed["outlook"])
     o = facts.get("outlook") or {}
     body = (f'<ul class="plain">{lines}</ul>'
             + (table(["足", "シナリオ", "条件（きっかけ・目安・崩れる条件）", "確度"], rows, nowrap=frozenset({0, 1, 3})) if rows else "")
-            + (f'<p class="small">確度の調整: {esc(sc["weight"])}</p>' if sc else "")
+            + "".join(f'<p class="small">{esc(n[2:])}</p>' for key in ("weekly", "daily")
+                      for n in D.retarget_notes((sc or {}).get(key) or []))
             + f'<p>次の決算: {esc(D.earnings_text(facts))}。地合い: {esc(o.get("overall") or "—")}（{esc(o.get("week") or "—")} 週）</p>')
     lead = "テクニカル分析の強気・基本・弱気の3つの見方と、それぞれの条件の価格。どれになるかの予想ではない。"
     return section("outlook", "04", "今後の見通し", lead, body)

@@ -12,9 +12,8 @@ Pure functions; every price comes from the scripts, nothing is predicted or reco
               Shown whatever the short verdict; when it is 見送り a note says so.
   held        the take-profit and stop levels of the same build, plus the hourly view's nearest support and
               resistance (the first lines a few days' move meets).
-  reversal    the turn of the trend (tr_reversal.evaluate) shapes the daily scenarios and the candidates:
-              from 転換の可能性が高い it moves 強気 / 弱気 one step the turn's way, added to the monthly verdict's step and
-              kept within one step in all (決定: 合計で最大1段); from 初期の兆し the scenario in the turn's direction takes
+  reversal    the turn of the trend (tr_reversal.evaluate) shapes the daily scenarios and the candidates, not the
+              confidence (決定 2026-12-20): from 初期の兆し the scenario in the turn's direction takes
               the 確認ライン as its trigger and the 否定ライン as its invalidation (tr_reversal.retarget); a turn upward
               adds a candidate at the 確認ライン, a turn downward adds the 確認ライン to a holder's exits, and every
               candidate's risks name the stage.
@@ -39,17 +38,16 @@ def _shift(conf: str, step: int) -> str:
 
 
 def _rows(view: dict, verdict: str | None, reversal: dict | None = None, levels: list[dict] | None = None) -> list[dict]:
-    """The view's 強気・基本・弱気 with the confidence moved by the monthly short verdict and the turn of the trend
-    (one step at most in all), the scenario in the turn's direction re-triggered at the 確認ライン."""
+    """The view's 強気・基本・弱気 with the confidence moved by the monthly short verdict, the scenario in the turn's
+    direction re-triggered at the 確認ライン."""
     sc = ((view or {}).get("overall") or {}).get("scenarios") or {}
-    monthly, turn = SHIFT.get(verdict, {}), R.shifts(reversal)
+    monthly = SHIFT.get(verdict, {})
     out = []
     for key in KEYS:
         s = sc.get(key)
         if not s:
             continue
-        step = max(-1, min(1, monthly.get(key, 0) + turn.get(key, 0)))
-        conf = _shift(s["confidence"], step)
+        conf = _shift(s["confidence"], monthly.get(key, 0))
         row = {"key": key, "name": s["name"], "trigger": s.get("trigger"), "target": s.get("target"),
                "invalidation": s.get("invalidation"), "text": s["text"], "technical": s["confidence"],
                "confidence": conf, "moved": conf != s["confidence"]}
@@ -62,14 +60,9 @@ def scenario_rows(view: dict, reversal: dict | None, levels: list[dict] | None =
     return _rows(view, None, reversal, levels) if (view or {}).get("ok") else []
 
 
-def weight_text(verdict: str | None, reversal: dict | None) -> str:
-    parts = [{J.CONSIDER: "月次の判定で強気の確度を1段階上げ、弱気を1段階下げた",
-              J.PASS: "月次の判定で強気の確度を1段階下げ、弱気を1段階上げた"}.get(verdict, "")]
-    parts.append(R.reason(reversal) or "")
-    parts = [p for p in parts if p]
-    if not parts:
-        return "確度は変えていない（テクニカルのまま）"
-    return "。".join(parts) + ("（合わせて1段階まで）" if len(parts) > 1 else "")
+def weight_text(verdict: str | None) -> str:
+    return {J.CONSIDER: "強気の確度を1段階上げ、弱気を1段階下げた",
+            J.PASS: "強気の確度を1段階下げ、弱気を1段階上げた"}.get(verdict, "確度は変えていない（テクニカルのまま）")
 
 
 def _turn_risk(r: dict) -> str | None:
@@ -127,7 +120,7 @@ def build(daily: dict, hourly: dict, technicals: dict, flips: dict | None, conte
     trade = _with_turn(SC.build(technicals, flips or {}, context), technicals, flips or {}, context, reversal)
     return {
         "ok": bool(daily_rows or trade["ok"]), "short_verdict": short_verdict,
-        "weight": weight_text(short_verdict, reversal),
+        "weight": weight_text(short_verdict),
         "reversal": (reversal or {}).get("stage"),
         "daily": daily_rows, "daily_leading": _leading(daily_rows),
         "hourly": hourly_rows, "hourly_leading": _leading(hourly_rows),
