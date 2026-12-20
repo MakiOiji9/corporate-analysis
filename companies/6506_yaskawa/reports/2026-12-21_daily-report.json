@@ -1,0 +1,79 @@
+{
+ "kind": "daily-report",
+ "company": "6506_yaskawa",
+ "name": "安川電機（6506）",
+ "date": "2026-12-21",
+ "market": "日本",
+ "price": {
+  "date": "2026-12-18",
+  "close": 4091.0,
+  "change_pct": 0.05,
+  "currency": "円"
+ },
+ "trend": "方向感のないもみ合い",
+ "reversal": {
+  "stage": "転換の可能性が高い",
+  "base": "down",
+  "toward": "up",
+  "prev_stage": "転換の可能性が高い",
+  "change": "変わらない",
+  "raised": false,
+  "text": "転換の可能性が高い（下降トレンドに対して、上向きへの転換の材料 10点）",
+  "confirm": {
+   "label": "26週線",
+   "price": 4684.73
+  },
+  "negate": {
+   "label": "直近の安値",
+   "price": 3613.0
+  }
+ },
+ "points": [
+  {
+   "no": 1,
+   "title": "抵抗線 4,116 を上抜けるか",
+   "kind": "水準",
+   "bias": "up",
+   "score": 78
+  },
+  {
+   "no": 2,
+   "title": "支持線 3,908 を守れるか",
+   "kind": "水準",
+   "bias": "down",
+   "score": 76
+  },
+  {
+   "no": 3,
+   "title": "ベアフラッグ（日足）の失敗の線 4,196 に近い",
+   "kind": "チャートパターン",
+   "bias": "down",
+   "score": 75
+  },
+  {
+   "no": 4,
+   "title": "ブルフラッグ（日足）が完成。目標 4,606 へ向かうか",
+   "kind": "チャートパターン",
+   "bias": "up",
+   "score": 65
+  },
+  {
+   "no": 5,
+   "title": "下降トレンドの転換の兆し「転換の可能性が高い」が続く",
+   "kind": "トレンド転換",
+   "bias": "up",
+   "score": 62
+  }
+ ],
+ "news": 5,
+ "earnings": "2027-01-08",
+ "monthly": "2026-12-04",
+ "strategy": {
+  "short_verdict": "見送り",
+  "daily_leading": "弱気",
+  "hourly_leading": "強気"
+ },
+ "warnings": [],
+ "md": "companies/6506_yaskawa/reports/2026-12-21_daily-report.md",
+ "html": "companies/6506_yaskawa/reports/2026-12-21_daily-report.html"
+}
