@@ -1,0 +1,79 @@
+{
+ "kind": "daily-report",
+ "company": "3798_uls-group",
+ "name": "ULSグループ（3798）",
+ "date": "2026-12-22",
+ "market": "日本",
+ "price": {
+  "date": "2026-12-21",
+  "close": 544.0,
+  "change_pct": 4.02,
+  "currency": "円"
+ },
+ "trend": "下降トレンド",
+ "reversal": {
+  "stage": "初期の兆し",
+  "base": "down",
+  "toward": "up",
+  "prev_stage": "転換",
+  "change": "基準が変わった",
+  "raised": false,
+  "text": "初期の兆し（下降トレンドに対して、上向きへの転換の材料 6点）",
+  "confirm": {
+   "label": "週足の戻り高値",
+   "price": 570.0
+  },
+  "negate": {
+   "label": "直近の安値",
+   "price": 456.0
+  }
+ },
+ "points": [
+  {
+   "no": 1,
+   "title": "支持線 530 を守れるか",
+   "kind": "水準",
+   "bias": "down",
+   "score": 72
+  },
+  {
+   "no": 2,
+   "title": "1時間足の支持線 535 を守れるか",
+   "kind": "水準",
+   "bias": "down",
+   "score": 72
+  },
+  {
+   "no": 3,
+   "title": "200日線 525 を上抜けた",
+   "kind": "移動平均",
+   "bias": "up",
+   "score": 70
+  },
+  {
+   "no": 4,
+   "title": "抵抗線 558 を上抜けるか",
+   "kind": "水準",
+   "bias": "up",
+   "score": 67
+  },
+  {
+   "no": 5,
+   "title": "上昇ウェッジ（1時間足）の失敗の線 549 に近い",
+   "kind": "チャートパターン",
+   "bias": "down",
+   "score": 65
+  }
+ ],
+ "news": 0,
+ "earnings": null,
+ "monthly": "2026-12-04",
+ "strategy": {
+  "short_verdict": "ウォッチ",
+  "daily_leading": null,
+  "hourly_leading": "弱気"
+ },
+ "warnings": [],
+ "md": "companies/3798_uls-group/reports/2026-12-22_daily-report.md",
+ "html": "companies/3798_uls-group/reports/2026-12-22_daily-report.html"
+}
