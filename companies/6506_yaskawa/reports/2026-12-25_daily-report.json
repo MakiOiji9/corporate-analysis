@@ -1,0 +1,81 @@
+{
+ "kind": "daily-report",
+ "company": "6506_yaskawa",
+ "name": "安川電機（6506）",
+ "date": "2026-12-25",
+ "market": "日本",
+ "price": {
+  "date": "2026-12-24",
+  "close": 4541.0,
+  "change_pct": 4.01,
+  "currency": "円"
+ },
+ "trend": "方向感のないもみ合い",
+ "reversal": {
+  "stage": "転換の可能性が高い",
+  "base": "down",
+  "toward": "up",
+  "prev_stage": "転換の可能性が高い",
+  "change": "変わらない",
+  "raised": false,
+  "text": "転換の可能性が高い（下降トレンドに対して、上向きへの転換の材料 12点）",
+  "confirm": {
+   "label": "26週線",
+   "price": 4597.46
+  },
+  "negate": {
+   "label": "直近の安値",
+   "price": 3613.0
+  }
+ },
+ "points": [
+  {
+   "no": 1,
+   "title": "1時間足の支持線 4,492 を守れるか",
+   "kind": "水準",
+   "bias": "down",
+   "score": 76
+  },
+  {
+   "no": 2,
+   "title": "下降トレンドの転換の兆し「転換の可能性が高い」が続く",
+   "kind": "トレンド転換",
+   "bias": "up",
+   "score": 70
+  },
+  {
+   "no": 3,
+   "title": "1時間足の抵抗線 4,573 を上抜けるか",
+   "kind": "水準",
+   "bias": "up",
+   "score": 68
+  },
+  {
+   "no": 4,
+   "title": "ブルフラッグ（日足）が完成。目標 4,606 へ向かうか",
+   "kind": "チャートパターン",
+   "bias": "up",
+   "score": 65
+  },
+  {
+   "no": 5,
+   "title": "報道: 安川電機、ロボット事業が主力に「if文では書けない」領域でAI展開へ",
+   "kind": "開示・ニュース",
+   "bias": "flat",
+   "score": 60
+  }
+ ],
+ "news": 6,
+ "earnings": "2027-01-08",
+ "monthly": "2026-12-04",
+ "strategy": {
+  "short_verdict": "見送り",
+  "daily_leading": "基本（もみ合い）",
+  "hourly_leading": "弱気"
+ },
+ "warnings": [
+  "開示・ニュース 2 行目: 94字（目安 80字以内）"
+ ],
+ "md": "companies/6506_yaskawa/reports/2026-12-25_daily-report.md",
+ "html": "companies/6506_yaskawa/reports/2026-12-25_daily-report.html"
+}
