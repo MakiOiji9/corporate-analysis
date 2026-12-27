@@ -1,0 +1,207 @@
+{
+ "session": "market/sessions/2026-12-28_weekly",
+ "collected": "2026-12-28",
+ "markets": [
+  "japan",
+  "us"
+ ],
+ "mode": "update",
+ "tasks": [
+  {
+   "type": "summarize-doc",
+   "docs": [
+    {
+     "market": "japan",
+     "title": "税制改正の大綱（2026-12-25）",
+     "doc_key": "tax-reform-2026-12-25",
+     "output": "market/policy/japan/raw/2026-12-28_tax-reform-2026-12-25.md",
+     "inputs": [
+      "market/policy/japan/sources/2026-12-28/20261225taikou.pdf.excerpt.txt",
+      "market/policy/japan/raw/2026-10-11_tax-reform-2025-12-26.md"
+     ],
+     "template": ".ai/templates/collect-market-info/raw/policy-doc.md"
+    },
+    {
+     "market": "japan",
+     "title": "令和９年度予算",
+     "doc_key": "budget-2026-12-28",
+     "output": "market/policy/japan/raw/2026-12-28_budget-2026-12-28.md",
+     "inputs": [
+      "market/policy/japan/sources/2026-12-28/01.pdf.excerpt.txt",
+      "market/policy/japan/raw/2026-10-11_budget-2025-08-08.md"
+     ],
+     "template": ".ai/templates/collect-market-info/raw/policy-doc.md"
+    },
+    {
+     "market": "japan",
+     "title": "月例経済報告（2026-12-21）",
+     "doc_key": "monthly-report-2026-12-21",
+     "output": "market/policy/japan/raw/2026-12-28_monthly-report-2026-12-21.md",
+     "inputs": [
+      "market/policy/japan/sources/2026-12-28/main.pdf.excerpt.txt",
+      "market/policy/japan/raw/2026-11-30_monthly-report-2026-11-24.md"
+     ],
+     "template": ".ai/templates/collect-market-info/raw/policy-doc.md"
+    }
+   ],
+   "allowed_files": [
+    "market/policy/japan/raw/2026-12-28_tax-reform-2026-12-25.md",
+    "market/policy/japan/raw/2026-12-28_budget-2026-12-28.md",
+    "market/policy/japan/raw/2026-12-28_monthly-report-2026-12-21.md"
+   ],
+   "id": "T01"
+  },
+  {
+   "type": "summarize-doc",
+   "docs": [
+    {
+     "market": "japan",
+     "title": "金融政策決定会合議事要旨（10月29、30日開催分）",
+     "doc_key": "boj-minutes-2026-12-23",
+     "output": "market/policy/japan/raw/2026-12-28_boj-minutes-2026-12-23.md",
+     "inputs": [
+      "market/policy/japan/sources/2026-12-28/g261030.pdf.excerpt.txt",
+      "market/policy/japan/raw/2026-11-11_boj-minutes-2026-11-05.md"
+     ],
+     "template": ".ai/templates/collect-market-info/raw/monetary-doc.md"
+    }
+   ],
+   "allowed_files": [
+    "market/policy/japan/raw/2026-12-28_boj-minutes-2026-12-23.md"
+   ],
+   "id": "T02"
+  },
+  {
+   "type": "search-calendar",
+   "market": "japan",
+   "title": "政治・イベント日程（日本）",
+   "output": "market/sessions/2026-12-28_weekly/raw/calendar-japan.md",
+   "inputs": [],
+   "max_searches": 12,
+   "template": ".ai/templates/collect-market-info/raw/calendar.md",
+   "allowed_files": [
+    "market/sessions/2026-12-28_weekly/raw/calendar-japan.md"
+   ],
+   "id": "T03"
+  },
+  {
+   "type": "search-calendar",
+   "market": "us",
+   "title": "政治・イベント日程（米国）",
+   "output": "market/sessions/2026-12-28_weekly/raw/calendar-us.md",
+   "inputs": [],
+   "max_searches": 12,
+   "template": ".ai/templates/collect-market-info/raw/calendar.md",
+   "allowed_files": [
+    "market/sessions/2026-12-28_weekly/raw/calendar-us.md"
+   ],
+   "id": "T04"
+  }
+ ],
+ "new_docs": [
+  {
+   "doc_key": "tax-reform-2026-12-25",
+   "watch_key": "tax-reform",
+   "layer": "B",
+   "title": "税制改正の大綱（2026-12-25）",
+   "published": "2026-12-25",
+   "url": "https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2027/20261225taikou.pdf",
+   "page_url": "",
+   "raw_path": "market/policy/japan/raw/2026-12-28_tax-reform-2026-12-25.md",
+   "collected": "2026-12-28",
+   "status": "pending",
+   "market": "japan"
+  },
+  {
+   "doc_key": "budget-2026-12-28",
+   "watch_key": "budget",
+   "layer": "B",
+   "title": "令和９年度予算",
+   "published": "",
+   "url": "https://www.mof.go.jp/policy/budget/budger_workflow/budget/fy2027/seifuan2027/01.pdf",
+   "page_url": "https://www.mof.go.jp/policy/budget/budger_workflow/budget/fy2027/index.html",
+   "raw_path": "market/policy/japan/raw/2026-12-28_budget-2026-12-28.md",
+   "collected": "2026-12-28",
+   "status": "pending",
+   "market": "japan"
+  },
+  {
+   "doc_key": "monthly-report-2026-12-21",
+   "watch_key": "monthly-report",
+   "layer": "D",
+   "title": "月例経済報告（2026-12-21）",
+   "published": "2026-12-21",
+   "url": "https://www5.cao.go.jp/keizai3/getsurei/2026/1221getsurei/main.pdf",
+   "page_url": "",
+   "raw_path": "market/policy/japan/raw/2026-12-28_monthly-report-2026-12-21.md",
+   "collected": "2026-12-28",
+   "status": "pending",
+   "market": "japan"
+  },
+  {
+   "doc_key": "boj-minutes-2026-12-23",
+   "watch_key": "boj-minutes",
+   "layer": "C",
+   "title": "金融政策決定会合議事要旨（10月29、30日開催分）",
+   "published": "2026-12-23",
+   "url": "http://www.boj.or.jp/mopo/mpmsche_minu/minu_2026/g261030.pdf",
+   "page_url": "",
+   "raw_path": "market/policy/japan/raw/2026-12-28_boj-minutes-2026-12-23.md",
+   "collected": "2026-12-28",
+   "status": "pending",
+   "market": "japan"
+  },
+  {
+   "doc_key": "presidential-actions-2026-12-24",
+   "watch_key": "presidential-actions",
+   "layer": "A",
+   "title": "Protecting American Workers from the Corporate Offshoring of White-Collar Jobs",
+   "published": "2026-12-24",
+   "url": "https://www.whitehouse.gov/presidential-actions/2026/12/protecting-american-workers-from-the-corporate-offshoring-of-white-collar-jobs/",
+   "page_url": "",
+   "raw_path": "market/policy/us/raw/2026-12-28_presidential-actions.md",
+   "collected": "2026-12-28",
+   "status": "listed",
+   "market": "us"
+  },
+  {
+   "doc_key": "presidential-actions-2026-12-23",
+   "watch_key": "presidential-actions",
+   "layer": "A",
+   "title": "Continuing to Promote Pro-Science, Pro-Farmer Agricultural Practices and Research",
+   "published": "2026-12-23",
+   "url": "https://www.whitehouse.gov/presidential-actions/2026/12/continuing-to-promote-pro-science-pro-farmer-agricultural-practices-and-research/",
+   "page_url": "",
+   "raw_path": "market/policy/us/raw/2026-12-28_presidential-actions.md",
+   "collected": "2026-12-28",
+   "status": "listed",
+   "market": "us"
+  },
+  {
+   "doc_key": "presidential-actions-2026-12-23-2",
+   "watch_key": "presidential-actions",
+   "layer": "A",
+   "title": "PROTECTING THE INTEGRITY OF THE SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM",
+   "published": "2026-12-23",
+   "url": "https://www.whitehouse.gov/presidential-actions/2026/12/protecting-the-integrity-of-the-supplemental-nutrition-assistance-program/",
+   "page_url": "",
+   "raw_path": "market/policy/us/raw/2026-12-28_presidential-actions.md",
+   "collected": "2026-12-28",
+   "status": "listed",
+   "market": "us"
+  },
+  {
+   "doc_key": "presidential-actions-2026-12-21",
+   "watch_key": "presidential-actions",
+   "layer": "A",
+   "title": "ADJUSTING IMPORTS OF ANTHRACITE COAL INTO THE UNITED STATES",
+   "published": "2026-12-21",
+   "url": "https://www.whitehouse.gov/presidential-actions/2026/12/adjusting-imports-of-anthracite-coal-into-the-united-states/",
+   "page_url": "",
+   "raw_path": "market/policy/us/raw/2026-12-28_presidential-actions.md",
+   "collected": "2026-12-28",
+   "status": "listed",
+   "market": "us"
+  }
+ ]
+}
