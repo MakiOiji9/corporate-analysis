@@ -1,0 +1,79 @@
+{
+ "kind": "daily-report",
+ "company": "3798_uls-group",
+ "name": "ULSグループ（3798）",
+ "date": "2026-12-29",
+ "market": "日本",
+ "price": {
+  "date": "2026-12-28",
+  "close": 532.0,
+  "change_pct": -1.12,
+  "currency": "円"
+ },
+ "trend": "下降トレンド",
+ "reversal": {
+  "stage": "初期の兆し",
+  "base": "down",
+  "toward": "up",
+  "prev_stage": "初期の兆し",
+  "change": "変わらない",
+  "raised": false,
+  "text": "初期の兆し（下降トレンドに対して、上向きへの転換の材料 3点）",
+  "confirm": {
+   "label": "26週線",
+   "price": 532.23
+  },
+  "negate": {
+   "label": "直近の安値",
+   "price": 456.0
+  }
+ },
+ "points": [
+  {
+   "no": 1,
+   "title": "支持線 530 を守れるか",
+   "kind": "水準",
+   "bias": "down",
+   "score": 83
+  },
+  {
+   "no": 2,
+   "title": "1時間足の抵抗線 535 を上抜けるか",
+   "kind": "水準",
+   "bias": "up",
+   "score": 72
+  },
+  {
+   "no": 3,
+   "title": "ダブルトップ（週足）が完成。目標 416 へ向かうか",
+   "kind": "チャートパターン",
+   "bias": "down",
+   "score": 60
+  },
+  {
+   "no": 4,
+   "title": "ダブルボトムが成立するか（1時間足、548 を上抜けると成立）",
+   "kind": "チャートパターン",
+   "bias": "up",
+   "score": 60
+  },
+  {
+   "no": 5,
+   "title": "報道: ULSグループ子会社がAI業務改革支援サービス「AI×コア業務変革（CDX）」提供開始",
+   "kind": "開示・ニュース",
+   "bias": "flat",
+   "score": 60
+  }
+ ],
+ "news": 1,
+ "earnings": null,
+ "monthly": "2026-12-04",
+ "strategy": {
+  "short_verdict": "ウォッチ",
+  "daily_leading": null,
+  "hourly_leading": "基本（もみ合い）"
+ },
+ "warnings": [],
+ "md": "companies/3798_uls-group/reports/2026-12-29_daily-report.md",
+ "html": "companies/3798_uls-group/reports/2026-12-29_daily-report.html"
+}
