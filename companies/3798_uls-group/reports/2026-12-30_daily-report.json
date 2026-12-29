@@ -1,0 +1,79 @@
+{
+ "kind": "daily-report",
+ "company": "3798_uls-group",
+ "name": "ULSグループ（3798）",
+ "date": "2026-12-30",
+ "market": "日本",
+ "price": {
+  "date": "2026-12-29",
+  "close": 545.0,
+  "change_pct": 2.44,
+  "currency": "円"
+ },
+ "trend": "下降トレンド",
+ "reversal": {
+  "stage": "初期の兆し",
+  "base": "down",
+  "toward": "up",
+  "prev_stage": "初期の兆し",
+  "change": "変わらない",
+  "raised": false,
+  "text": "初期の兆し（下降トレンドに対して、上向きへの転換の材料 5点）",
+  "confirm": {
+   "label": "週足の戻り高値",
+   "price": 570.0
+  },
+  "negate": {
+   "label": "直近の安値",
+   "price": 456.0
+  }
+ },
+ "points": [
+  {
+   "no": 1,
+   "title": "1時間足の支持線 539 を守れるか",
+   "kind": "水準",
+   "bias": "down",
+   "score": 74
+  },
+  {
+   "no": 2,
+   "title": "1時間足の抵抗線 548 を上抜けるか",
+   "kind": "水準",
+   "bias": "up",
+   "score": 72
+  },
+  {
+   "no": 3,
+   "title": "支持線 530 を守れるか",
+   "kind": "水準",
+   "bias": "down",
+   "score": 70
+  },
+  {
+   "no": 4,
+   "title": "抵抗線 558 を上抜けるか",
+   "kind": "水準",
+   "bias": "up",
+   "score": 67
+  },
+  {
+   "no": 5,
+   "title": "ダブルトップ（週足）が完成。目標 416 へ向かうか",
+   "kind": "チャートパターン",
+   "bias": "down",
+   "score": 60
+  }
+ ],
+ "news": 1,
+ "earnings": null,
+ "monthly": "2026-12-04",
+ "strategy": {
+  "short_verdict": "ウォッチ",
+  "daily_leading": null,
+  "hourly_leading": null
+ },
+ "warnings": [],
+ "md": "companies/3798_uls-group/reports/2026-12-30_daily-report.md",
+ "html": "companies/3798_uls-group/reports/2026-12-30_daily-report.html"
+}
