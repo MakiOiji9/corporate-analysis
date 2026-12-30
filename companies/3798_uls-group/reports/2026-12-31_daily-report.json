@@ -1,0 +1,79 @@
+{
+ "kind": "daily-report",
+ "company": "3798_uls-group",
+ "name": "ULSグループ（3798）",
+ "date": "2026-12-31",
+ "market": "日本",
+ "price": {
+  "date": "2026-12-30",
+  "close": 557.0,
+  "change_pct": 2.2,
+  "currency": "円"
+ },
+ "trend": "下降トレンド",
+ "reversal": {
+  "stage": "初期の兆し",
+  "base": "down",
+  "toward": "up",
+  "prev_stage": "初期の兆し",
+  "change": "変わらない",
+  "raised": false,
+  "text": "初期の兆し（下降トレンドに対して、上向きへの転換の材料 6点）",
+  "confirm": {
+   "label": "週足の戻り高値",
+   "price": 570.0
+  },
+  "negate": {
+   "label": "直近の安値",
+   "price": 456.0
+  }
+ },
+ "points": [
+  {
+   "no": 1,
+   "title": "抵抗線 558 を上抜けるか",
+   "kind": "水準",
+   "bias": "up",
+   "score": 79
+  },
+  {
+   "no": 2,
+   "title": "1時間足の支持線 548 を守れるか",
+   "kind": "水準",
+   "bias": "down",
+   "score": 71
+  },
+  {
+   "no": 3,
+   "title": "ダブルボトム（1時間足）が完成。目標 579 へ向かうか",
+   "kind": "チャートパターン",
+   "bias": "up",
+   "score": 55
+  },
+  {
+   "no": 4,
+   "title": "ボリンジャーバンドの上限（+2σ）を上回った",
+   "kind": "勢い",
+   "bias": "up",
+   "score": 55
+  },
+  {
+   "no": 5,
+   "title": "下降トレンドの転換の兆し「初期の兆し」が続く",
+   "kind": "トレンド転換",
+   "bias": "up",
+   "score": 53
+  }
+ ],
+ "news": 1,
+ "earnings": "2027-02-05",
+ "monthly": "2026-12-04",
+ "strategy": {
+  "short_verdict": "ウォッチ",
+  "daily_leading": null,
+  "hourly_leading": null
+ },
+ "warnings": [],
+ "md": "companies/3798_uls-group/reports/2026-12-31_daily-report.md",
+ "html": "companies/3798_uls-group/reports/2026-12-31_daily-report.html"
+}
