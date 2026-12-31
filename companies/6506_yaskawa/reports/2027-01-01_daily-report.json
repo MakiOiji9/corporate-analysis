@@ -1,0 +1,76 @@
+{
+ "kind": "daily-report",
+ "company": "6506_yaskawa",
+ "name": "安川電機（6506）",
+ "date": "2027-01-01",
+ "market": "日本",
+ "price": {
+  "date": "2026-12-30",
+  "close": 4483.0,
+  "change_pct": -1.17,
+  "currency": "円"
+ },
+ "trend": "方向感のないもみ合い",
+ "reversal": {
+  "stage": "転換の可能性が高い",
+  "base": "down",
+  "toward": "up",
+  "prev_stage": "転換の可能性が高い",
+  "change": "変わらない",
+  "raised": false,
+  "text": "転換の可能性が高い（下降トレンドに対して、上向きへの転換の材料 12点）",
+  "confirm": null,
+  "negate": {
+   "label": "直近の安値",
+   "price": 3613.0
+  }
+ },
+ "points": [
+  {
+   "no": 1,
+   "title": "1時間足の支持線 4,472 を守れるか",
+   "kind": "水準",
+   "bias": "down",
+   "score": 79
+  },
+  {
+   "no": 2,
+   "title": "1時間足の抵抗線 4,492 を上抜けるか",
+   "kind": "水準",
+   "bias": "up",
+   "score": 69
+  },
+  {
+   "no": 3,
+   "title": "ブルフラッグが成立するか（1時間足、4,563 を上抜けると成立）",
+   "kind": "チャートパターン",
+   "bias": "up",
+   "score": 66
+  },
+  {
+   "no": 4,
+   "title": "決算発表（2027-01-08、7日後）",
+   "kind": "決算発表",
+   "bias": "flat",
+   "score": 66
+  },
+  {
+   "no": 5,
+   "title": "ブルフラッグ（日足）が完成。目標 4,606 へ向かうか",
+   "kind": "チャートパターン",
+   "bias": "up",
+   "score": 65
+  }
+ ],
+ "news": 2,
+ "earnings": "2027-01-08",
+ "monthly": "2026-12-04",
+ "strategy": {
+  "short_verdict": "見送り",
+  "daily_leading": "弱気",
+  "hourly_leading": "弱気"
+ },
+ "warnings": [],
+ "md": "companies/6506_yaskawa/reports/2027-01-01_daily-report.md",
+ "html": "companies/6506_yaskawa/reports/2027-01-01_daily-report.html"
+}
