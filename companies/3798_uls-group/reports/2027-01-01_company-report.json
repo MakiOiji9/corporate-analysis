@@ -2,28 +2,28 @@
  "rules_version": 4,
  "company": "3798_uls-group",
  "name": "ULSグループ（3798）",
- "date": "2026-12-02",
+ "date": "2027-01-01",
  "market": "日本",
  "horizons": {
   "short": {
-   "verdict": "ウォッチ",
+   "verdict": "見送り",
    "provisional": null,
-   "why": "重み付けの点数 -0.20（+0.25 以上 投資検討、-0.25 以下 見送り。見送りの境目（-0.25）まであと 0.05 点）。プラス: 株価の割安さ（STEP 3）・安全性／マイナス: 地合い・株価のテクニカル（日足のトレンド）",
-   "score": -0.2,
+   "why": "重み付けの点数 -0.25（+0.25 以上 投資検討、-0.25 以下 見送り。見送りの境目（-0.25）ちょうど（上回るとウォッチ））。プラス: 株価の割安さ（STEP 3）・安全性／マイナス: 地合い・株価のテクニカル（日足のトレンド）",
+   "score": -0.25,
    "coverage": 1.0
   },
   "mid": {
    "verdict": "ウォッチ",
    "provisional": null,
-   "why": "重み付けの点数 +0.21（+0.25 以上 投資検討、-0.25 以下 見送り。投資検討の境目（+0.25）まであと 0.04 点）。プラス: 株価の割安さ（STEP 3）・安全性／マイナス: キャッシュフロー・株価のテクニカル（13・26・52週線・勢い・位置）",
-   "score": 0.208,
+   "why": "重み付けの点数 +0.19（+0.25 以上 投資検討、-0.25 以下 見送り。投資検討の境目（+0.25）まであと 0.06 点）。プラス: 株価の割安さ（STEP 3）・安全性／マイナス: キャッシュフロー",
+   "score": 0.192,
    "coverage": 1.0
   },
   "long": {
-   "verdict": "投資検討",
+   "verdict": "ウォッチ",
    "provisional": null,
-   "why": "重み付けの点数 +0.28（+0.25 以上 投資検討、-0.25 以下 見送り。投資検討の境目（+0.25）を 0.03 点上回っている（下回るとウォッチ））。プラス: 株価の割安さ（STEP 3）・地合い／マイナス: キャッシュフロー",
-   "score": 0.275,
+   "why": "重み付けの点数 +0.24（+0.25 以上 投資検討、-0.25 以下 見送り。投資検討の境目（+0.25）まであと 0.01 点）。プラス: 株価の割安さ（STEP 3）・地合い／マイナス: キャッシュフロー",
+   "score": 0.237,
    "coverage": 1.0
   }
  },
@@ -43,18 +43,18 @@
   "note": "割安だが理由あり（キャッシュフロー）"
  },
  "price": {
-  "value": 465.0,
-  "date": "2026-12-01",
+  "value": 557.0,
+  "date": "2026-12-30",
   "currency": "円"
  },
  "legends": {
   "buffett": "避ける",
   "soros": "保留",
-  "rogers": "好む"
+  "rogers": "保留"
  },
  "technical": {
-  "state": "下降トレンド",
-  "score": -0.167
+  "state": "もみ合い（方向感なし）",
+  "score": 0.167
  },
  "projection": {
   "ok": true,
@@ -67,10 +67,10 @@
  },
  "price_range": {
   "source": "prices",
-  "current": 465.0,
+  "current": 557.0,
   "first": "2016-10-24",
-  "last": "2026-12-01",
-  "position_52w": 5.8
+  "last": "2026-12-30",
+  "position_52w": 41.2
  },
  "analyses": {
   "five_forces": {
@@ -110,16 +110,33 @@
    "verdict": "懸念"
   },
   "valuation": {
-   "date": "2026-12-02",
+   "date": "2027-01-01",
    "verdict": "割安"
   }
  },
- "outlook": "market/report/2026-11-30_outlook.md",
+ "figures": {
+  "price": 557.0,
+  "roe": 15.3,
+  "margin": 18.3,
+  "equity": 74.6612,
+  "sales_cagr": 14.2,
+  "per": 13.7023
+ },
+ "changes": {
+  "prev": "2026-12-04",
+  "changed": [
+   "長期の判定",
+   "短期の判定",
+   "テクニカルの状態"
+  ]
+ },
+ "outlook": "market/report/2026-12-28_outlook.md",
  "review": "2027年3月期 第3四半期決算の発表（日付は IR カレンダーで要確認）",
  "warnings": [
+  "6.2 が 314 字（目安 300 字以内）",
   "自動チェック（読みにくい書き方。レポートには出さない）: 2重の括弧が 1 か所（例: （良好の条件を満たさない））"
  ],
  "used_existing": [],
- "md": "companies/3798_uls-group/reports/2026-12-02_company-report.md",
- "html": "companies/3798_uls-group/reports/2026-12-02_company-report.html"
+ "md": "companies/3798_uls-group/reports/2027-01-01_company-report.md",
+ "html": "companies/3798_uls-group/reports/2027-01-01_company-report.html"
 }
