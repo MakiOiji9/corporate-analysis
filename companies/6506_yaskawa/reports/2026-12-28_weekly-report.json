@@ -1,0 +1,53 @@
+{
+ "kind": "weekly-report",
+ "company": "6506_yaskawa",
+ "name": "安川電機（6506）",
+ "date": "2027-01-02",
+ "week": {
+  "start": "2026-12-28",
+  "end": "2027-01-01"
+ },
+ "market": "日本",
+ "price": {
+  "close": 4483.0,
+  "change_pct": 2.5,
+  "last_day": "2026-12-30",
+  "currency": "円"
+ },
+ "vs_index": 1.1,
+ "vs_sector": 0.5,
+ "trend": {
+  "label": "下降",
+  "direction": "down",
+  "confidence": "中"
+ },
+ "trend_prev": {
+  "label": "下降",
+  "direction": "down",
+  "confidence": "中"
+ },
+ "trend_change": "転換の兆し",
+ "reversal": {
+  "stage": "転換の可能性が高い",
+  "base": "down",
+  "toward": "up",
+  "prev_stage": "転換の可能性が高い",
+  "change": "変わらない",
+  "raised": false,
+  "text": "転換の可能性が高い（下降トレンドに対して、上向きへの転換の材料 12点）",
+  "confirm": null,
+  "negate": {
+   "label": "直近の安値",
+   "price": 3613.0
+  }
+ },
+ "patterns": [],
+ "news": 2,
+ "earnings": "2027-01-08",
+ "monthly": "2027-01-01",
+ "warnings": [
+  "週の最後の終値が 2026-12-30（週の終わりは 2027-01-01）。株価が週の終わりまで取れていない可能性がある"
+ ],
+ "md": "companies/6506_yaskawa/reports/2026-12-28_weekly-report.md",
+ "html": "companies/6506_yaskawa/reports/2026-12-28_weekly-report.html"
+}
